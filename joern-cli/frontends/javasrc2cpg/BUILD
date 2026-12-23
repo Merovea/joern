@@ -20,7 +20,7 @@ scala_library(
 scala_test(
     name = "tests",
     srcs = glob(["src/test/scala/**/*.scala"]),
-    data = glob(["src/test/resources/**/*"]),
+    data = glob(["src/test/resources/**/*"]) + ["//:guardrail-data"],
     env = {
         "JAVA_HOME": "$(JAVABASE_ROOTPATH)",
     },
@@ -33,6 +33,8 @@ scala_test(
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
         "//semanticcpg",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
+        "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/guardrails",
         "@maven//:com_github_javaparser_javaparser_symbol_solver_core",
         "@maven//:com_github_scopt_scopt_3",
     ],

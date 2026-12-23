@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "binary": "abap2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "c2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "csharpsrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "ghidra2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "gosrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "javasrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "jimple2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern-export",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern-flow",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern-parse",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern-scan",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern-slice",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "joern-vectors",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "jssrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "kotlin2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "php2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "pysrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "rubysrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "rust2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    },
+    {
+      "binary": "swiftsrc2cpg",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "firstToken": "joern"
+    }
+  ]
+}

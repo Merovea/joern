@@ -39,10 +39,12 @@ scala_library(
 scala_test(
     name = "tests",
     srcs = glob(["src/test/scala/**/*.scala"]),
+    data = ["//:guardrail-data"],
     scalacopts = [
     ],
     deps = [
         ":dataflowengineoss",
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
     ],
 )

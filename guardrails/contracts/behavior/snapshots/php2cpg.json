@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "php2cpg",
+  "frontend": "php2cpg",
+  "language": "php",
+  "nodeCounts": {
+    "BLOCK": 3,
+    "CALL": 1,
+    "FILE": 2,
+    "IDENTIFIER": 2,
+    "LITERAL": 1,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 3,
+    "METHOD_PARAMETER_IN": 2,
+    "METHOD_PARAMETER_OUT": 2,
+    "METHOD_RETURN": 3,
+    "MODIFIER": 6,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 2,
+    "RETURN": 1,
+    "TYPE": 2,
+    "TYPE_DECL": 3
+  },
+  "edgeCounts": {
+    "ARGUMENT": 3,
+    "AST": 29,
+    "CALL": 1,
+    "CFG": 8,
+    "CONTAINS": 11,
+    "DOMINATE": 8,
+    "EVAL_TYPE": 15,
+    "PARAMETER_LINK": 2,
+    "POST_DOMINATE": 8,
+    "REF": 6,
+    "SOURCE_FILE": 5
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "hello",
+      "php2cpg.php:<global>"
+    ],
+    "calls": [
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "x",
+      "x"
+    ],
+    "files": [
+      "<unknown>",
+      "php2cpg.php"
+    ]
+  },
+  "dataflowFlows": []
+}

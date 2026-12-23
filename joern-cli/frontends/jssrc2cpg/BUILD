@@ -41,6 +41,7 @@ scala_library(
 scala_test(
     name = "tests",
     srcs = glob(["src/test/scala/**/*.scala"]),
+    data = ["//:guardrail-data"],
     resources = [
         "src/main/resources/log4j2.xml",
     ],
@@ -49,6 +50,7 @@ scala_test(
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
         "//semanticcpg",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
     ],
 )
 

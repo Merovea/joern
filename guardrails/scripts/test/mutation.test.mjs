@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from '../lib.mjs';
+import { checkMutation } from '../check-mutation.mjs';
+import { classifyOutcome, commandFor, runMutationSuite, scoreResults, selectMutants } from '../mutation.mjs';
+import { copyRel, withTemp } from './helpers.mjs';
+
+const files = [
+  'guardrails/mutation/config.json',
+  'guardrails/scripts/mutation.mjs',
+  'guardrails/scripts/sbt-test.mjs',
+  'semanticcpg/src/main/scala/io/shiftleft/semanticcpg/Overlays.scala',
+  'semanticcpg/src/main/scala/io/shiftleft/semanticcpg/language/SarifExtension.scala',
+  'dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/queryengine/Engine.scala',
+  'console/src/main/scala/io/joern/console/workspacehandling/WorkspaceManager.scala',
+  'console/src/main/scala/io/joern/console/workspacehandling/Project.scala'
+];
+
+test('checkMutation passes on the repository mutation manifest', () => {
+  assert.deepEqual(checkMutation(ROOT).violations, []);
+});
+
+test('selectMutants returns smoke six and full ten', () => {
+  const config = JSON.parse(readFileSync(join(ROOT, 'guardrails/mutation/config.json'), 'utf8'));
+  assert.equal(selectMutants(config, 'smoke').length, 6);
+  assert.equal(selectMutants(config, 'full').length, 10);
+  assert.equal(selectMutants(config, 'full').filter((mutant) => mutant.language === 'scala').length, 8);
+  assert.equal(selectMutants(config, 'full').filter((mutant) => mutant.language === 'javascript').length, 2);
+});
+
+test('mutation score and outcome classification are strict', () => {
+  assert.equal(scoreResults([{ status: 'killed' }, { status: 'survived' }, { status: 'killed' }, { status: 'killed' }]), 75);
+  assert.equal(scoreResults([{ status: 'invalid' }]), 0);
+  assert.equal(classifyOutcome(0, false, false), 'survived');
+  assert.equal(classifyOutcome(1, false, false), 'killed');
+  assert.equal(classifyOutcome(3, false, false), 'invalid');
+  assert.equal(classifyOutcome(1, true, false), 'invalid');
+  assert.equal(classifyOutcome(null, false, true), 'invalid');
+});
+
+test('commandFor selects default JavaScript and scala provider commands', () => {
+  const config = JSON.parse(readFileSync(join(ROOT, 'guardrails/mutation/config.json'), 'utf8'));
+  const scalaMutant = config.mutants.find((mutant) => mutant.language === 'scala');
+  const jsMutant = config.mutants.find((mutant) => mutant.language === 'javascript');
+  assert.equal(commandFor(scalaMutant)[0], 'node');
+  assert.equal(commandFor(jsMutant).includes('--test'), true);
+});
+
+test('checkMutation rejects a lowered floor and duplicate find literal', () => {
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const configPath = join(directory, 'guardrails/mutation/config.json');
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    config.floor = 50;
+    config.mutants[0].find = 'val';
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = checkMutation(directory);
+    assert.equal(result.violations.includes('mutation floor must be integer >= 80'), true);
+    assert.equal(result.violations.some((item) => item.includes('find literal occurs')), true);
+  });
+});
+
+test('checkMutation rejects an unknown mutant tier and missing script', () => {
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const configPath = join(directory, 'guardrails/mutation/config.json');
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    config.mutants[0].tier = 'nightly';
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = checkMutation(directory);
+    assert.equal(result.violations.some((item) => item.includes('tier invalid')), true);
+  });
+});
+
+test('runMutationSuite restores raw non-UTF8 bytes and kills the mutant', () => {
+  withTemp((directory) => {
+    mkdirSync(join(directory, 'guardrails/mutation'), { recursive: true });
+    const original = Buffer.concat([Buffer.from([0xff, 0xfe, 0x00]), Buffer.from('TOKEN'), Buffer.from([0x80, 0xff])]);
+    writeFileSync(join(directory, 'data.bin'), original);
+    const config = {
+      version: 1,
+      floor: 80,
+      timeoutMs: 30000,
+      mutants: [
+        {
+          id: 'byte-restore',
+          tier: 'smoke',
+          language: 'javascript',
+          file: 'data.bin',
+          find: 'TOKEN',
+          replace: 'MUTATED',
+          reason: 'Raw bytes must be restored exactly after mutation.',
+          providers: {
+            default: {
+              testCommand: ['node', '-e', "process.exit(require('fs').readFileSync('data.bin').includes('MUTATED') ? 1 : 0)"]
+            }
+          }
+        }
+      ]
+    };
+    writeFileSync(join(directory, 'guardrails/mutation/config.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = runMutationSuite(directory, 'smoke');
+    assert.deepEqual(result.violations, []);
+    assert.equal(result.report.mutants[0].status, 'killed');
+    assert.equal(readFileSync(join(directory, 'data.bin')).equals(original), true);
+  });
+});
+
+test('runMutationSuite rejects baseline precheck and missing commands', () => {
+  withTemp((directory) => {
+    mkdirSync(join(directory, 'guardrails/mutation'), { recursive: true });
+    writeFileSync(join(directory, 'data.bin'), 'TOKEN');
+    const config = {
+      version: 1,
+      floor: 80,
+      timeoutMs: 30000,
+      mutants: [
+        {
+          id: 'baseline-fails',
+          tier: 'smoke',
+          language: 'javascript',
+          file: 'data.bin',
+          find: 'TOKEN',
+          replace: 'MUTATED',
+          reason: 'Baseline precheck must reject a failing test command.',
+          providers: { default: { testCommand: ['node', '-e', 'process.exit(1)'] } }
+        }
+      ]
+    };
+    writeFileSync(join(directory, 'guardrails/mutation/config.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = runMutationSuite(directory, 'smoke');
+    assert.equal(result.violations.some((item) => item.includes('baseline precheck failed')), true);
+    assert.equal(result.report.mutants[0].status, 'invalid');
+    assert.equal(readFileSync(join(directory, 'data.bin'), 'utf8'), 'TOKEN');
+  });
+});

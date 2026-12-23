@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "rust2cpg",
+  "frontend": "rust2cpg",
+  "language": "rust",
+  "nodeCounts": {
+    "BINDING": 7,
+    "BLOCK": 6,
+    "CALL": 4,
+    "CONFIG_FILE": 3,
+    "FILE": 2,
+    "IDENTIFIER": 2,
+    "LITERAL": 2,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 5,
+    "METHOD_PARAMETER_IN": 6,
+    "METHOD_PARAMETER_OUT": 6,
+    "METHOD_RETURN": 5,
+    "MODIFIER": 1,
+    "NAMESPACE": 2,
+    "NAMESPACE_BLOCK": 2,
+    "TYPE": 12,
+    "TYPE_DECL": 12
+  },
+  "edgeCounts": {
+    "ARGUMENT": 6,
+    "AST": 51,
+    "BINDS": 7,
+    "CALL": 4,
+    "CFG": 14,
+    "CONTAINS": 16,
+    "DOMINATE": 14,
+    "EVAL_TYPE": 32,
+    "INHERITS_FROM": 6,
+    "PARAMETER_LINK": 6,
+    "POST_DOMINATE": 14,
+    "REF": 16,
+    "SOURCE_FILE": 4
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "<operator>.formatString",
+      "<operator>.formattedValue",
+      "rust2cpgtest::main",
+      "std::io::stdio::_print"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.formatString",
+      "<operator>.formattedValue",
+      "_print"
+    ],
+    "identifiers": [
+      "x",
+      "x"
+    ],
+    "files": [
+      "<unknown>",
+      "lib.rs"
+    ]
+  },
+  "dataflowFlows": []
+}

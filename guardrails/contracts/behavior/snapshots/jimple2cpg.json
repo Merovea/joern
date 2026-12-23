@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "jimple2cpg",
+  "frontend": "jimple2cpg",
+  "language": "jimple",
+  "nodeCounts": {
+    "BLOCK": 3,
+    "CALL": 1,
+    "FILE": 2,
+    "IDENTIFIER": 1,
+    "LITERAL": 1,
+    "META_DATA": 1,
+    "METHOD": 3,
+    "METHOD_PARAMETER_IN": 3,
+    "METHOD_PARAMETER_OUT": 3,
+    "METHOD_RETURN": 3,
+    "MODIFIER": 1,
+    "NAMESPACE": 2,
+    "NAMESPACE_BLOCK": 2,
+    "RETURN": 2,
+    "TYPE": 5,
+    "TYPE_DECL": 5
+  },
+  "edgeCounts": {
+    "ARGUMENT": 2,
+    "AST": 26,
+    "CALL": 1,
+    "CFG": 8,
+    "CONTAINS": 10,
+    "DOMINATE": 8,
+    "EVAL_TYPE": 15,
+    "INHERITS_FROM": 1,
+    "PARAMETER_LINK": 3,
+    "POST_DOMINATE": 8,
+    "RECEIVER": 1,
+    "REF": 8,
+    "SOURCE_FILE": 5
+  },
+  "queryResults": {
+    "methods": [
+      "GuardrailSample.<init>:void()",
+      "GuardrailSample.run:int()",
+      "java.lang.Object.<init>:void()"
+    ],
+    "calls": [
+      "<init>"
+    ],
+    "identifiers": [
+      "this"
+    ],
+    "files": [
+      "<unknown>",
+      "GuardrailSample.class"
+    ]
+  },
+  "dataflowFlows": []
+}

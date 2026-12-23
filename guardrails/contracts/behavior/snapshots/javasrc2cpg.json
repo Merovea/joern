@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "javasrc2cpg",
+  "frontend": "javasrc2cpg",
+  "language": "java",
+  "nodeCounts": {
+    "BINDING": 15,
+    "BLOCK": 4,
+    "CALL": 3,
+    "FILE": 2,
+    "IDENTIFIER": 6,
+    "LITERAL": 1,
+    "LOCAL": 2,
+    "META_DATA": 1,
+    "METHOD": 4,
+    "METHOD_PARAMETER_IN": 6,
+    "METHOD_PARAMETER_OUT": 6,
+    "METHOD_RETURN": 4,
+    "MODIFIER": 4,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 2,
+    "RETURN": 1,
+    "TYPE": 9,
+    "TYPE_DECL": 9
+  },
+  "edgeCounts": {
+    "ARGUMENT": 7,
+    "AST": 51,
+    "BINDS": 15,
+    "CALL": 3,
+    "CFG": 15,
+    "CONTAINS": 19,
+    "DOMINATE": 15,
+    "EVAL_TYPE": 30,
+    "INHERITS_FROM": 1,
+    "PARAMETER_LINK": 6,
+    "POST_DOMINATE": 15,
+    "REACHING_DEF": 45,
+    "RECEIVER": 1,
+    "REF": 17,
+    "SOURCE_FILE": 6
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "GuardrailFlow.<init>:void()",
+      "GuardrailFlow.run:int()",
+      "GuardrailFlow.sink:void(int)"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment",
+      "sink"
+    ],
+    "identifiers": [
+      "source",
+      "source",
+      "this",
+      "value",
+      "value",
+      "value"
+    ],
+    "files": [
+      "<unknown>",
+      "javasrc2cpg.java"
+    ]
+  },
+  "dataflowFlows": [
+    [
+      "int source = 1",
+      "int value = source",
+      "this.sink(value)",
+      "sink(this, int value)",
+      "RET",
+      "this.sink(value)"
+    ],
+    [
+      "int value = source",
+      "this.sink(value)",
+      "sink(this, int value)",
+      "RET",
+      "this.sink(value)"
+    ]
+  ]
+}

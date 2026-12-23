@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "abap2cpg",
+      "frontend": "abap2cpg",
+      "language": "abap",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/abap2cpg.clas.abap",
+      "snapshot": "guardrails/contracts/behavior/snapshots/abap2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/abap2cpg/src/test/scala/io/joern/abap2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "c2cpg",
+      "frontend": "c2cpg",
+      "language": "c",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/c2cpg.c",
+      "snapshot": "guardrails/contracts/behavior/snapshots/c2cpg.json",
+      "dataflow": true,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/c2cpg/src/test/scala/io/joern/c2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "csharpsrc2cpg",
+      "frontend": "csharpsrc2cpg",
+      "language": "csharp",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/csharpsrc2cpg.cs",
+      "snapshot": "guardrails/contracts/behavior/snapshots/csharpsrc2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/csharpsrc2cpg/src/test/scala/io/joern/csharpsrc2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "gosrc2cpg",
+      "frontend": "gosrc2cpg",
+      "language": "go",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/gosrc2cpg.go",
+      "snapshot": "guardrails/contracts/behavior/snapshots/gosrc2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/gosrc2cpg/src/test/scala/io/joern/go2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "javasrc2cpg",
+      "frontend": "javasrc2cpg",
+      "language": "java",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/javasrc2cpg.java",
+      "snapshot": "guardrails/contracts/behavior/snapshots/javasrc2cpg.json",
+      "dataflow": true,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/javasrc2cpg/src/test/scala/io/joern/javasrc2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "jssrc2cpg",
+      "frontend": "jssrc2cpg",
+      "language": "javascript",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/jssrc2cpg.js",
+      "snapshot": "guardrails/contracts/behavior/snapshots/jssrc2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/jssrc2cpg/src/test/scala/io/joern/jssrc2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "kotlin2cpg",
+      "frontend": "kotlin2cpg",
+      "language": "kotlin",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/kotlin2cpg.kt",
+      "snapshot": "guardrails/contracts/behavior/snapshots/kotlin2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/kotlin2cpg/src/test/scala/io/joern/kotlin2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "php2cpg",
+      "frontend": "php2cpg",
+      "language": "php",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/php2cpg.php",
+      "snapshot": "guardrails/contracts/behavior/snapshots/php2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/php2cpg/src/test/scala/io/joern/php2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "pysrc2cpg",
+      "frontend": "pysrc2cpg",
+      "language": "python",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/pysrc2cpg.py",
+      "snapshot": "guardrails/contracts/behavior/snapshots/pysrc2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/pysrc2cpg/src/test/scala/io/joern/pysrc2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "rubysrc2cpg",
+      "frontend": "rubysrc2cpg",
+      "language": "ruby",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/rubysrc2cpg.rb",
+      "snapshot": "guardrails/contracts/behavior/snapshots/rubysrc2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/rubysrc2cpg/src/test/scala/io/joern/rubysrc2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "rust2cpg",
+      "frontend": "rust2cpg",
+      "language": "rust",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/rust2cpg.rs",
+      "snapshot": "guardrails/contracts/behavior/snapshots/rust2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/rust2cpg/src/test/scala/io/joern/rust2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "swiftsrc2cpg",
+      "frontend": "swiftsrc2cpg",
+      "language": "swift",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/swiftsrc2cpg.swift",
+      "snapshot": "guardrails/contracts/behavior/snapshots/swiftsrc2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/swiftsrc2cpg/src/test/scala/io/joern/swiftsrc2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    },
+    {
+      "id": "jimple2cpg",
+      "frontend": "jimple2cpg",
+      "language": "jimple",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/jimple2cpg.java",
+      "snapshot": "guardrails/contracts/behavior/snapshots/jimple2cpg.json",
+      "dataflow": false,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailBehaviorContractTests",
+          "testName": "guardrail behavior snapshot",
+          "testPath": "joern-cli/frontends/jimple2cpg/src/test/scala/io/joern/jimple2cpg/guardrails/GuardrailBehaviorContractTests.scala"
+        }
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "frontend": "ghidra2cpg",
+      "reason": "Ghidra binary frontend needs native binaries and a shared Ghidra headless runtime that the core guardrail evidence job does not install."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "kotlin2cpg",
+  "frontend": "kotlin2cpg",
+  "language": "kotlin",
+  "nodeCounts": {
+    "BINDING": 2,
+    "BLOCK": 4,
+    "CALL": 1,
+    "FILE": 2,
+    "IDENTIFIER": 2,
+    "LITERAL": 1,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 4,
+    "METHOD_PARAMETER_IN": 4,
+    "METHOD_PARAMETER_OUT": 4,
+    "METHOD_RETURN": 4,
+    "MODIFIER": 3,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 2,
+    "RETURN": 1,
+    "TYPE": 8,
+    "TYPE_DECL": 9
+  },
+  "edgeCounts": {
+    "ARGUMENT": 3,
+    "AST": 39,
+    "BINDS": 2,
+    "CALL": 1,
+    "CFG": 9,
+    "CONTAINS": 15,
+    "DOMINATE": 9,
+    "EVAL_TYPE": 19,
+    "INHERITS_FROM": 2,
+    "PARAMETER_LINK": 4,
+    "POST_DOMINATE": 9,
+    "REF": 14,
+    "SOURCE_FILE": 8
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "Hello.<init>:void()",
+      "Hello.run:int()",
+      "kotlin2cpg.kt:<global>.global"
+    ],
+    "calls": [
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "x",
+      "x"
+    ],
+    "files": [
+      "<unknown>",
+      "kotlin2cpg.kt"
+    ]
+  },
+  "dataflowFlows": []
+}

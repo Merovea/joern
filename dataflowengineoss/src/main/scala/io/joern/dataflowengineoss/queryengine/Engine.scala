@@ -15,19 +15,39 @@ import scala.collection.mutable
 import scala.jdk.CollectionConverters.*
 import scala.util.{Failure, Success, Try}
 
+trait TaskExecutionScheduler {
+  def submit(task: TaskSolver): Unit
+  def take(): Try[TaskSummary]
+  def shutdown(): Unit
+}
+
+class ExecutorTaskScheduler(executorService: ExecutorService) extends TaskExecutionScheduler {
+  private val completionService = new ExecutorCompletionService[TaskSummary](executorService)
+
+  override def submit(task: TaskSolver): Unit = {
+    completionService.submit(task)
+    ()
+  }
+
+  override def take(): Try[TaskSummary] = Try(completionService.take().get)
+
+  override def shutdown(): Unit = executorService.shutdown()
+}
+
 /** The data flow engine allows determining paths to a set of sinks from a set of sources. To this end, it solves tasks
   * in parallel, creating and submitting new tasks upon completion of tasks. This class deals only with task scheduling,
   * while the creation of new tasks from existing tasks is handled by the class `TaskCreator`, and solving of tasks is
   * taken care of by the `TaskSolver`.
   */
-class Engine(context: EngineContext) {
+class Engine(
+  context: EngineContext,
+  scheduler: TaskExecutionScheduler = new ExecutorTaskScheduler(Executors.newWorkStealingPool()),
+  clockMillis: () => Long = () => System.currentTimeMillis()
+) {
 
   import Engine.*
 
-  private val logger: Logger                   = LoggerFactory.getLogger(this.getClass)
-  private val executorService: ExecutorService = Executors.newWorkStealingPool()
-  private val completionService                =
-    new ExecutorCompletionService[TaskSummary](executorService)
+  private val logger: Logger = LoggerFactory.getLogger(this.getClass)
 
   /** All results of tasks are accumulated in this table. At the end of the analysis, we extract results from the table
     * and return them.
@@ -95,9 +115,7 @@ class Engine(context: EngineContext) {
 
     def runUntilAllTasksAreSolved(): Unit = {
       while (numberOfTasksRunning > 0) {
-        Try {
-          completionService.take.get
-        } match {
+        scheduler.take() match {
           case Success(resultsOfTask) =>
             numberOfTasksRunning -= 1
             handleSummary(resultsOfTask)
@@ -110,16 +128,16 @@ class Engine(context: EngineContext) {
     }
 
     submitTasks(tasks.toVector, sources)
-    val startTimeSec: Long = System.currentTimeMillis / 1000
+    val startTimeSec: Long = clockMillis() / 1000
     runUntilAllTasksAreSolved()
-    val taskFinishTimeSec: Long = System.currentTimeMillis / 1000
+    val taskFinishTimeSec: Long = clockMillis() / 1000
     logger.debug(
       "Time measurement -----> Task processing done in " +
         (taskFinishTimeSec - startTimeSec) + " seconds"
     )
     new HeldTaskCompletion(held.toList, mainResultTable).completeHeldTasks()
     val dedupResult          = deduplicateFinal(extractResultsFromTable(sinks))
-    val allDoneTimeSec: Long = System.currentTimeMillis / 1000
+    val allDoneTimeSec: Long = clockMillis() / 1000
 
     logger.debug(
       "Time measurement -----> Task processing: " +
@@ -137,7 +155,7 @@ class Engine(context: EngineContext) {
       } else {
         started.add(task.fingerprint)
         numberOfTasksRunning += 1
-        completionService.submit(new TaskSolver(task, context, sources))
+        scheduler.submit(new TaskSolver(task, context, sources))
       }
     }
   }
@@ -181,7 +199,7 @@ class Engine(context: EngineContext) {
   /** This must be called when one is done using the engine.
     */
   def shutdown(): Unit = {
-    executorService.shutdown()
+    scheduler.shutdown()
   }
 
 }

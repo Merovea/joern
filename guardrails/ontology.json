@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "concepts": [
+    {
+      "id": "test-floors",
+      "unit": "suites and cases per project and test file",
+      "owner": "guardrails/thresholds.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/thresholds.json",
+        "check": "guardrails/scripts/check-inventory.mjs"
+      },
+      "invariant": "Suite and case counts stay at or above recorded project and file floors."
+    },
+    {
+      "id": "coverage",
+      "unit": "line and branch percentage",
+      "owner": "guardrails/thresholds.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/thresholds.json",
+        "check": "guardrails/scripts/coverage.mjs"
+      },
+      "invariant": "Overall line and branch floors and per-project line floors are met."
+    },
+    {
+      "id": "schema-contract",
+      "unit": "CPG vocabulary names",
+      "owner": "guardrails/contracts/cpg-schema.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/contracts/cpg-schema.json",
+        "check": "semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala"
+      },
+      "invariant": "Committed node, edge, property, language, and operator lists equal the generated vocabulary."
+    },
+    {
+      "id": "behavior-snapshot",
+      "unit": "normalized CPG output",
+      "owner": "guardrails/contracts/behavior/config.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/contracts/behavior/config.json",
+        "check": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails/BehaviorSnapshotSupport.scala"
+      },
+      "invariant": "Every configured source frontend and Jimple snapshot matches tree counts, query results, and flows."
+    },
+    {
+      "id": "cli-contract",
+      "unit": "staged CLI probes",
+      "owner": "guardrails/contracts/behavior/cli.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/contracts/behavior/cli.json",
+        "check": "guardrails/scripts/check_cli_contract.py"
+      },
+      "invariant": "Every staged launcher returns the recorded exit code and first output token."
+    },
+    {
+      "id": "statechart",
+      "unit": "workspace project states and transitions",
+      "owner": "guardrails/statecharts/workspace-project.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/statecharts/workspace-project.json",
+        "check": "guardrails/scripts/check-statechart.mjs"
+      },
+      "invariant": "Every simple path and rejected operation matches WorkspaceManager invariants and results."
+    },
+    {
+      "id": "fuzz",
+      "unit": "seeded hostile and valid inputs",
+      "owner": "guardrails/fuzz/config.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/fuzz/config.json",
+        "check": "guardrails/scripts/check-fuzz.mjs"
+      },
+      "invariant": "Valid inputs produce queryable CPGs, hostile failures stay NonFatal, and target floors hold."
+    },
+    {
+      "id": "mutation",
+      "unit": "killed over killed plus survived mutants",
+      "owner": "guardrails/mutation/config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/mutation/config.json",
+        "check": "guardrails/scripts/check-mutation.mjs"
+      },
+      "invariant": "Every mutant baseline precheck passes and the score stays at or above floor 80."
+    },
+    {
+      "id": "dst",
+      "unit": "deterministic simulation seeds",
+      "owner": "guardrails/dst/config.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/dst/config.json",
+        "check": "guardrails/scripts/check-dst.mjs"
+      },
+      "invariant": "Normalized flows stay equal across seeds, orderings, and clock jumps with no lost tasks."
+    },
+    {
+      "id": "model",
+      "unit": "TLA+ states and invariants",
+      "owner": "guardrails/model/WorkspaceLifecycle.tla",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/model/WorkspaceLifecycle.tla",
+        "check": "guardrails/scripts/check-model.mjs"
+      },
+      "invariant": "TLA+ and cfg equal generated text and TLC finds no violation."
+    },
+    {
+      "id": "chaos",
+      "unit": "dependency fault scenarios",
+      "owner": "guardrails/chaos/scenarios.json",
+      "mechanism": {
+        "type": "test",
+        "path": "guardrails/chaos/scenarios.json",
+        "check": "guardrails/scripts/check-chaos.mjs"
+      },
+      "invariant": "Workspace, loader, CPG, and network scenarios run their handlers and match expected degradation."
+    },
+    {
+      "id": "inventory",
+      "unit": "closures, scanners, and binaries",
+      "owner": "guardrails/inventory.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/inventory.json",
+        "check": "guardrails/scripts/check-inventory.mjs"
+      },
+      "invariant": "Every artifact closure has an existing check and every scanner or binary is covered or recorded."
+    },
+    {
+      "id": "slop-score",
+      "unit": "whole-tree SlopBuster score",
+      "owner": "slopbuster.config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "slopbuster.config.json",
+        "check": "guardrails/scripts/check-tooling.mjs"
+      },
+      "invariant": "The score stays at or above minScore and no baseline ledger count grows."
+    },
+    {
+      "id": "merge-gate",
+      "unit": "reported GitHub checks",
+      "owner": "slopbuster.config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "slopbuster.config.json",
+        "check": "guardrails/scripts/merge-gate.mjs"
+      },
+      "invariant": "Every reported and required check is latest green before merge."
+    },
+    {
+      "id": "private-boundary",
+      "unit": "tracked paths and generated artifacts",
+      "owner": "guardrails/policy.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/policy.json",
+        "check": "guardrails/scripts/check-policy.mjs"
+      },
+      "invariant": "External query pack paths, disallowed script locations, and generated binaries are never tracked."
+    },
+    {
+      "id": "planning",
+      "unit": "EGM headings, reports, and dispositions",
+      "owner": "docs/plans/joern-guardrails.md",
+      "mechanism": {
+        "type": "script",
+        "path": "docs/plans/joern-guardrails.md",
+        "check": "guardrails/scripts/check-planning.mjs"
+      },
+      "invariant": "Required headings and stage reports exist and open findings use valid dispositions."
+    },
+    {
+      "id": "assurance-lanes",
+      "unit": "six deep-risk lane names",
+      "values": ["chaos", "dst", "fuzz", "inventory", "model", "mutation"],
+      "owner": "guardrails/port-bar.json",
+      "mechanism": {
+        "type": "script",
+        "path": "slopbuster.config.json",
+        "check": "guardrails/scripts/check-tooling.mjs"
+      },
+      "invariant": "Every assurance lane is classified with evidence or a written waiver."
+    }
+  ]
+}

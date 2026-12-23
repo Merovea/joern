@@ -19,8 +19,10 @@ scala_library(
 scala_test(
     name = "tests",
     srcs = glob(["src/test/scala/**/*.scala"]),
+    data = ["//:guardrail-data"],
     deps = [
         ":semanticcpg",
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
+        "@maven//:com_lihaoyi_ujson_3",
     ],
 )

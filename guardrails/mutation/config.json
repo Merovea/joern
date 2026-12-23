@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "floor": 80,
+  "timeoutMs": 300000,
+  "mutants": [
+    {
+      "id": "overlays-append-suffix",
+      "tier": "smoke",
+      "language": "scala",
+      "file": "semanticcpg/src/main/scala/io/shiftleft/semanticcpg/Overlays.scala",
+      "find": "val newValue = metaData.overlays :+ overlayName",
+      "replace": "val newValue = metaData.overlays :+ (overlayName + \"_mutated\")",
+      "reason": "Overlay append is observable through appliedOverlays and metaData.overlays.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "semanticcpg", "*OverlaysTests"]
+        }
+      }
+    },
+    {
+      "id": "sarif-tool-name",
+      "tier": "smoke",
+      "language": "scala",
+      "file": "semanticcpg/src/main/scala/io/shiftleft/semanticcpg/language/SarifExtension.scala",
+      "find": "name = config.toolName,",
+      "replace": "name = config.toolName + \"-mutated\",",
+      "reason": "SARIF tool driver name is asserted by the SARIF contract tests.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "semanticcpg", "*SarifTests"]
+        }
+      }
+    },
+    {
+      "id": "engine-first-sink",
+      "tier": "smoke",
+      "language": "scala",
+      "file": "dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/queryengine/Engine.scala",
+      "find": "sinks.map(sink => ReachableByTask(",
+      "replace": "sinks.take(1).map(sink => ReachableByTask(",
+      "reason": "Dropping the second sink removes flows the DST comparison expects.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "dataflowengineoss", "*DataflowEngineSimulationTests"]
+        }
+      }
+    },
+    {
+      "id": "engine-empty-results",
+      "tier": "smoke",
+      "language": "scala",
+      "file": "dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/queryengine/Engine.scala",
+      "find": "val newResults = taskSummary.tableEntries",
+      "replace": "val newResults = Vector.empty[(TaskFingerprint, TableEntry)]",
+      "reason": "Discarding completed task result entries empties Engine.backwards output.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "dataflowengineoss", "*DataflowEngineSimulationTests"]
+        }
+      }
+    },
+    {
+      "id": "statechart-rejected-guard",
+      "tier": "smoke",
+      "language": "javascript",
+      "file": "guardrails/scripts/statechart.mjs",
+      "find": "if (entry.from !== 'absent' || !['open', 'close'].includes(entry.event))",
+      "replace": "if (false)",
+      "reason": "The rejected-row validator must reject malformed rejected entries.",
+      "providers": {
+        "default": {
+          "testCommand": ["node", "--test", "guardrails/scripts/test/statechart.test.mjs"]
+        }
+      }
+    },
+    {
+      "id": "merge-gate-failure-green",
+      "tier": "smoke",
+      "language": "javascript",
+      "file": "guardrails/scripts/merge-gate.mjs",
+      "find": "const GREEN = new Set(['SUCCESS', 'NEUTRAL']);",
+      "replace": "const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'FAILURE']);",
+      "reason": "The merge gate must fail when reported checks fail.",
+      "providers": {
+        "default": {
+          "testCommand": ["node", "--test", "guardrails/scripts/test/merge-gate.test.mjs"]
+        }
+      }
+    },
+    {
+      "id": "workspace-delete-result",
+      "tier": "full",
+      "language": "scala",
+      "file": "console/src/main/scala/io/joern/console/workspacehandling/WorkspaceManager.scala",
+      "find": "      case Some(p) =>\n        deleteProject(p)\n        Option[Unit](())\n      case None =>",
+      "replace": "      case Some(p) =>\n        deleteProject(p)\n        None\n      case None =>",
+      "reason": "Existing project deletion must report Some to the statechart driver.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "console", "*WorkspaceProjectStatechartTests"]
+        }
+      }
+    },
+    {
+      "id": "project-close-clears-cpg",
+      "tier": "full",
+      "language": "scala",
+      "file": "console/src/main/scala/io/joern/console/workspacehandling/Project.scala",
+      "find": "    cpg = None\n    this",
+      "replace": "    this",
+      "reason": "Closing a project must clear its CPG so the closed state has no active CPG.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "console", "*WorkspaceProjectStatechartTests"]
+        }
+      }
+    },
+    {
+      "id": "sarif-results-dropped",
+      "tier": "full",
+      "language": "scala",
+      "file": "semanticcpg/src/main/scala/io/shiftleft/semanticcpg/language/SarifExtension.scala",
+      "find": "val results              = findings.map(config.resultConverter.convertFindingToResult)",
+      "replace": "val results              = findings.take(0).map(config.resultConverter.convertFindingToResult)",
+      "reason": "Dropping SARIF result conversion empties the exported results.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "semanticcpg", "*SarifTests"]
+        }
+      }
+    },
+    {
+      "id": "engine-sink-depth",
+      "tier": "full",
+      "language": "scala",
+      "file": "dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/queryengine/Engine.scala",
+      "find": "sinks.map(sink => ReachableByTask(List(TaskFingerprint(sink, List(), 0)), Vector()))",
+      "replace": "sinks.map(sink => ReachableByTask(List(TaskFingerprint(sink, List(), 1)), Vector()))",
+      "reason": "Changing the sink fingerprint depth makes extraction return no result entries.",
+      "providers": {
+        "scala": {
+          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "dataflowengineoss", "*DataflowEngineSimulationTests"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "c2cpg",
+  "frontend": "c2cpg",
+  "language": "c",
+  "nodeCounts": {
+    "BINDING": 2,
+    "BLOCK": 5,
+    "CALL": 3,
+    "FILE": 3,
+    "IDENTIFIER": 5,
+    "LITERAL": 1,
+    "LOCAL": 2,
+    "META_DATA": 1,
+    "METHOD": 5,
+    "METHOD_PARAMETER_IN": 4,
+    "METHOD_PARAMETER_OUT": 4,
+    "METHOD_REF": 1,
+    "METHOD_RETURN": 5,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 3,
+    "RETURN": 1,
+    "TYPE": 4,
+    "TYPE_DECL": 5
+  },
+  "edgeCounts": {
+    "ARGUMENT": 6,
+    "AST": 43,
+    "BINDS": 2,
+    "CALL": 3,
+    "CFG": 16,
+    "CONTAINS": 25,
+    "DOMINATE": 16,
+    "EVAL_TYPE": 30,
+    "PARAMETER_LINK": 4,
+    "POST_DOMINATE": 16,
+    "REACHING_DEF": 35,
+    "REF": 15,
+    "SOURCE_FILE": 12
+  },
+  "queryResults": {
+    "methods": [
+      "<includes>:<global>",
+      "<operator>.assignment",
+      "c2cpg.c:<global>",
+      "main",
+      "sink"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment",
+      "sink"
+    ],
+    "identifiers": [
+      "source",
+      "source",
+      "value",
+      "value",
+      "value"
+    ],
+    "files": [
+      "<includes>",
+      "<unknown>",
+      "c2cpg.c"
+    ]
+  },
+  "dataflowFlows": [
+    [
+      "source = 1",
+      "value = source",
+      "sink(value)"
+    ],
+    [
+      "value = source",
+      "sink(value)"
+    ]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "joern-guardrails",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "slop": "slopbuster check --no-color",
+    "slop:markdown": "slopbuster check --format=markdown --no-color",
+    "slop:brief": "slopbuster brief --no-color",
+    "slop:pipeline": "slopbuster pipeline --no-color",
+    "slop:assurance": "slopbuster assurance --no-color",
+    "slop:doctor": "slopbuster doctor --no-color",
+    "guardrails:test": "node --test \"guardrails/scripts/test/*.test.mjs\"",
+    "guardrails:check": "node guardrails/scripts/check-all.mjs",
+    "guardrails:statechart": "node guardrails/scripts/check-statechart.mjs",
+    "guardrails:mutation": "node guardrails/scripts/mutation.mjs",
+    "guardrails:model": "node guardrails/scripts/check-model.mjs",
+    "guardrails:coverage": "node guardrails/scripts/coverage.mjs --run",
+    "merge:check": "node guardrails/scripts/merge-gate.mjs"
+  },
+  "devDependencies": {
+    "slopbuster": "0.2.0"
+  }
+}

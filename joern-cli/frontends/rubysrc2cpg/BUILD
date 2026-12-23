@@ -47,6 +47,7 @@ scala_test(
     # to not force downstream dependencies to incorporate it.
     data = [
         "@rubysrc2cpg_type_stubs//file",
+        "//:guardrail-data",
     ],
     resources = [
         "src/main/resources/log4j2.xml",
@@ -56,6 +57,7 @@ scala_test(
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
         "//semanticcpg",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
     ],
 )
 

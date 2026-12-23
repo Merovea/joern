@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "abap2cpg",
+  "frontend": "abap2cpg",
+  "language": "abap",
+  "nodeCounts": {
+    "BLOCK": 2,
+    "CALL": 2,
+    "FILE": 2,
+    "IDENTIFIER": 4,
+    "LOCAL": 2,
+    "META_DATA": 1,
+    "METHOD": 2,
+    "METHOD_PARAMETER_IN": 3,
+    "METHOD_PARAMETER_OUT": 3,
+    "METHOD_RETURN": 2,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 2,
+    "TYPE": 4,
+    "TYPE_DECL": 5
+  },
+  "edgeCounts": {
+    "ARGUMENT": 4,
+    "AST": 26,
+    "CALL": 2,
+    "CFG": 8,
+    "CONTAINS": 19,
+    "DOMINATE": 8,
+    "EVAL_TYPE": 18,
+    "PARAMETER_LINK": 3,
+    "POST_DOMINATE": 8,
+    "REF": 14,
+    "SOURCE_FILE": 8
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "zcl_guardrail::run"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "iv_input",
+      "lv_value",
+      "lv_value",
+      "rv_result"
+    ],
+    "files": [
+      "<unknown>",
+      "abap2cpg.clas.abap"
+    ]
+  },
+  "dataflowFlows": []
+}

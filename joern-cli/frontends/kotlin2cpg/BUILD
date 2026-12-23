@@ -30,7 +30,7 @@ scala_test(
     ] + glob([
         "src/test/resources/code/**/*",
         "src/test/resources/jars/*",
-    ]),
+    ]) + ["//:guardrail-data"],
     env = {
         "FILE_IN_PROJECT_ROOT": "joern-cli/frontends/kotlin2cpg",
         "GRADLE_USER_HOME": "/tmp/gradleTestHome",
@@ -45,6 +45,7 @@ scala_test(
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
         "//semanticcpg",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
     ],
 )
 

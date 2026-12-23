@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "minScore": 70,
+  "tolerance": 0.15,
+  "sources": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    "**/*.cts",
+    "**/*.js",
+    "**/*.mjs",
+    "**/*.cjs",
+    "**/*.jsx",
+    "**/*.py",
+    "**/*.go",
+    "**/*.rs",
+    "**/*.sh"
+  ],
+  "tests": [
+    "**/*Tests.scala",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test.js",
+    "**/*.test.mjs",
+    "**/*.spec.ts",
+    "**/*.spec.js",
+    "**/test_*.py",
+    "**/*_test.py",
+    "**/*_test.go",
+    "**/*_test.rs",
+    "**/test/**/*.ts",
+    "**/test/**/*.js",
+    "**/test/**/*.py",
+    "**/test/**/*.mjs",
+    "**/tests/**/*.ts",
+    "**/tests/**/*.js",
+    "**/tests/**/*.py"
+  ],
+  "docs": [
+    "**/*.md",
+    "**/*.mdx"
+  ],
+  "ignore": [
+    "target/",
+    "dist/",
+    "build/",
+    "out/",
+    "coverage/",
+    ".cache/",
+    ".slopbuster/cache/",
+    "*.lock",
+    "package-lock.json",
+    "*.zip",
+    "*.jar",
+    "*.class",
+    "tests/smoke-test-repos/",
+    "joern-cli/frontends/c2cpg/eclipse-cdt/",
+    "joern-cli/frontends/x2cpg/src/test/resources/code/",
+    "**/src/test/resources/**",
+    "guardrails/.cache/",
+    "guardrails/reports/",
+    ".slopbuster/",
+    "node_modules/"
+  ],
+  "dialects": {
+    ".scala": "c-like",
+    ".sc": "c-like"
+  },
+  "scopes": [
+    { "path": "guardrails/scripts", "minScore": 90 },
+    { "path": "guardrails", "minScore": 90 }
+  ],
+  "rules": {},
+  "gates": {},
+  "adapters": [
+    {
+      "id": "guardrails-fast",
+      "title": "Guardrails fast checks",
+      "detect": ["bin:node"],
+      "command": "node",
+      "args": ["guardrails/scripts/check-all.mjs"],
+      "parse": "exit",
+      "tier": "fast",
+      "weight": 0,
+      "blocking": true,
+      "timeoutMs": 600000
+    },
+    {
+      "id": "guardrails-evidence",
+      "title": "Guardrails JVM evidence",
+      "detect": ["bin:sbt", "file:build.sbt"],
+      "command": "node",
+      "args": ["guardrails/scripts/run-evidence.mjs"],
+      "parse": "exit",
+      "tier": "deep",
+      "weight": 0,
+      "blocking": true,
+      "timeoutMs": 3600000
+    }
+  ],
+  "invariants": [
+    {
+      "id": "neutral-fast-check-name",
+      "owner": "guardrails/port-bar.json",
+      "copies": ["slopbuster.config.json", "docs/guardrails/PORT_BAR.md"],
+      "pattern": "guardrails fast",
+      "reason": "The fast guardrail check name must stay identical in the port bar, SlopBuster required checks, and port documentation."
+    }
+  ],
+  "requiredChecks": [
+    "slop gate",
+    "guardrails fast",
+    "guardrails evidence",
+    "guardrails mutation",
+    "lint-and-format",
+    "validate-citation",
+    "test (ubuntu-latest)",
+    "test (windows-latest)",
+    "test (macos-latest)"
+  ],
+  "assurance": {
+    "mutation": {
+      "evidence": [
+        "guardrails/mutation/config.json",
+        "guardrails/scripts/mutation.mjs",
+        "guardrails/scripts/sbt-test.mjs"
+      ]
+    },
+    "fuzz": {
+      "evidence": [
+        "guardrails/fuzz/config.json",
+        "guardrails/fuzz/corpus.json",
+        "guardrails/scripts/check-fuzz.mjs",
+        "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails/GuardrailFuzzSupport.scala"
+      ]
+    },
+    "model": {
+      "evidence": [
+        "guardrails/model/WorkspaceLifecycle.tla",
+        "guardrails/model/WorkspaceLifecycle.cfg",
+        "guardrails/scripts/model-template.mjs",
+        "guardrails/scripts/check-model.mjs"
+      ]
+    },
+    "dst": {
+      "evidence": [
+        "guardrails/dst/config.json",
+        "guardrails/dst/README.md",
+        "guardrails/scripts/check-dst.mjs",
+        "dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/queryengine/DataflowEngineSimulationTests.scala",
+        "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala"
+      ]
+    },
+    "chaos": {
+      "evidence": [
+        "guardrails/chaos/scenarios.json",
+        "guardrails/scripts/check-chaos.mjs",
+        "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+        "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala"
+      ]
+    },
+    "inventory": {
+      "evidence": [
+        "guardrails/inventory.json",
+        "guardrails/thresholds.json",
+        "guardrails/scripts/check-inventory.mjs"
+      ]
+    }
+  },
+  "pipeline": {
+    "required": [
+      "planning",
+      "policy",
+      "tooling",
+      "contract",
+      "ontology",
+      "statechart",
+      "model",
+      "fuzz",
+      "mutation",
+      "dst",
+      "chaos",
+      "inventory"
+    ],
+    "planning": {
+      "evidence": [
+        "docs/plans/joern-guardrails.md",
+        "docs/plans/joern-guardrails-reviews/00_consolidated_review_report.md",
+        ".github/pull_request_template.md"
+      ],
+      "check": ["node", "guardrails/scripts/check-planning.mjs"]
+    },
+    "policy": {
+      "evidence": ["guardrails/policy.json", "guardrails/scripts/check-policy.mjs"],
+      "check": ["node", "guardrails/scripts/check-policy.mjs"]
+    },
+    "tooling": {
+      "evidence": [
+        "build.sbt",
+        "project/build.properties",
+        "package.json",
+        ".github/workflows/guardrails.yml"
+      ],
+      "check": ["node", "guardrails/scripts/check-tooling.mjs"]
+    },
+    "contract": {
+      "evidence": [
+        "guardrails/contracts/cpg-schema.json",
+        "guardrails/contracts/behavior/config.json",
+        "guardrails/contracts/behavior/cli.json",
+        "guardrails/scripts/check-contract.mjs"
+      ],
+      "check": ["node", "guardrails/scripts/check-contract.mjs"]
+    },
+    "ontology": {
+      "evidence": ["guardrails/ontology.json", "docs/guardrails/ONTOLOGY.md"],
+      "check": ["node", "guardrails/scripts/check-ontology.mjs"]
+    },
+    "statechart": {
+      "evidence": [
+        "guardrails/statecharts/workspace-project.json",
+        "docs/guardrails/README.md"
+      ],
+      "check": ["node", "guardrails/scripts/check-statechart.mjs"]
+    },
+    "model": {
+      "evidence": [
+        "guardrails/model/WorkspaceLifecycle.tla",
+        "guardrails/model/WorkspaceLifecycle.cfg"
+      ],
+      "check": ["node", "guardrails/scripts/check-model.mjs", "--static"]
+    },
+    "fuzz": {
+      "evidence": [
+        "guardrails/fuzz/config.json",
+        "guardrails/fuzz/corpus.json",
+        "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails/GuardrailFuzzSupport.scala"
+      ],
+      "check": ["node", "guardrails/scripts/check-fuzz.mjs"]
+    },
+    "mutation": {
+      "evidence": [
+        "guardrails/mutation/config.json",
+        "guardrails/scripts/mutation.mjs",
+        "guardrails/scripts/sbt-test.mjs"
+      ],
+      "check": ["node", "guardrails/scripts/check-mutation.mjs"]
+    },
+    "dst": {
+      "evidence": [
+        "guardrails/dst/config.json",
+        "guardrails/dst/README.md"
+      ],
+      "check": ["node", "guardrails/scripts/check-dst.mjs"]
+    },
+    "chaos": {
+      "evidence": [
+        "guardrails/chaos/scenarios.json",
+        "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+        "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala"
+      ],
+      "check": ["node", "guardrails/scripts/check-chaos.mjs"]
+    },
+    "inventory": {
+      "evidence": [
+        "guardrails/inventory.json",
+        "guardrails/thresholds.json",
+        "guardrails/scripts/check-inventory.mjs"
+      ],
+      "check": ["node", "guardrails/scripts/check-inventory.mjs"]
+    }
+  }
+}

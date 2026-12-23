@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "jssrc2cpg",
+  "frontend": "jssrc2cpg",
+  "language": "javascript",
+  "nodeCounts": {
+    "BINDING": 2,
+    "BLOCK": 3,
+    "CALL": 2,
+    "FILE": 1,
+    "IDENTIFIER": 3,
+    "LITERAL": 1,
+    "LOCAL": 2,
+    "META_DATA": 1,
+    "METHOD": 3,
+    "METHOD_PARAMETER_IN": 4,
+    "METHOD_PARAMETER_OUT": 4,
+    "METHOD_REF": 1,
+    "METHOD_RETURN": 3,
+    "MODIFIER": 2,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 1,
+    "RETURN": 1,
+    "TYPE": 3,
+    "TYPE_DECL": 3
+  },
+  "edgeCounts": {
+    "ARGUMENT": 5,
+    "AST": 31,
+    "BINDS": 2,
+    "CALL": 2,
+    "CFG": 11,
+    "CONTAINS": 15,
+    "DOMINATE": 11,
+    "EVAL_TYPE": 22,
+    "INHERITS_FROM": 2,
+    "PARAMETER_LINK": 4,
+    "POST_DOMINATE": 11,
+    "REF": 10,
+    "SOURCE_FILE": 5
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "jssrc2cpg.js::program",
+      "jssrc2cpg.js::program:hello"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "hello",
+      "x",
+      "x"
+    ],
+    "files": [
+      "jssrc2cpg.js"
+    ]
+  },
+  "dataflowFlows": []
+}
