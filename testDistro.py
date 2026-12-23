@@ -423,6 +423,10 @@ class TestRunner:
         else:
             self._joerncli_unix_test()
 
+    @stage
+    def cli_contract_test(self):
+        subprocess.run([sys.executable, "-u", "guardrails/scripts/check_cli_contract.py"], cwd=str(self.script_dir), check=True)
+
     def run_all_tests(self):
         """Run all test stages"""
         test_stages = [
@@ -434,7 +438,8 @@ class TestRunner:
             self.scan_test,
             self.slice_test,
             self.sarif_test,
-            self.schema_extender_test
+            self.schema_extender_test,
+            self.cli_contract_test
         ]
         
         for test_stage in test_stages:

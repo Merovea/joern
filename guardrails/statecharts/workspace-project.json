@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "workspace-project",
+  "initial": "absent",
+  "states": [
+    { "id": "absent", "terminal": false, "invariant": "absent-no-project" },
+    { "id": "closed", "terminal": false, "invariant": "closed-no-cpg" },
+    { "id": "open", "terminal": false, "invariant": "open-active-cpg" }
+  ],
+  "events": [
+    { "id": "create", "description": "Create or overwrite a workspace project" },
+    { "id": "open", "description": "Open a closed project and make it active" },
+    { "id": "close", "description": "Close an open project" },
+    { "id": "delete", "description": "Remove a project from the workspace" }
+  ],
+  "transitions": [
+    { "event": "create", "from": "absent", "to": "closed", "action": "create", "result": "some" },
+    { "event": "create", "from": "closed", "to": "closed", "action": "create", "result": "some" },
+    { "event": "create", "from": "open", "to": "closed", "action": "create", "result": "some" },
+    { "event": "open", "from": "closed", "to": "open", "action": "open", "result": "some" },
+    { "event": "open", "from": "open", "to": "open", "action": "open", "result": "some" },
+    { "event": "close", "from": "open", "to": "closed", "action": "close", "result": "some" },
+    { "event": "close", "from": "closed", "to": "closed", "action": "close", "result": "some" },
+    { "event": "delete", "from": "absent", "to": "absent", "action": "delete", "result": "none" },
+    { "event": "delete", "from": "closed", "to": "absent", "action": "delete", "result": "some" },
+    { "event": "delete", "from": "open", "to": "absent", "action": "delete", "result": "some" }
+  ],
+  "rejected": [
+    { "event": "open", "from": "absent", "expected": "noop" },
+    { "event": "close", "from": "absent", "expected": "noop" }
+  ],
+  "concurrency": {
+    "clients": 2,
+    "serialization": "workspace-session-mutex",
+    "statement": "WorkspaceManager calls are atomic within one console session, so concurrent clients serialize workspace operations through the session mutex and the TLA+ model explores every interleaving of those atomic calls."
+  }
+}

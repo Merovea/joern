@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "privatePathPrefixes": [
+    "guardrails/private/",
+    "guardrails/private-rules/",
+    "guardrails/query-packs/"
+  ],
+  "privateExtensions": [".sc"],
+  "governanceFiles": [
+    "docs/plans/joern-guardrails.md",
+    "docs/guardrails/README.md",
+    "docs/guardrails/ONTOLOGY.md",
+    "docs/guardrails/PORT_BAR.md",
+    ".github/pull_request_template.md",
+    "slopbuster.config.json",
+    "slopbuster.baseline.json",
+    "guardrails/inventory.json",
+    "guardrails/thresholds.json",
+    "guardrails/ontology.json",
+    "guardrails/policy.json",
+    "guardrails/port-bar.json",
+    "guardrails/evidence.json",
+    "guardrails/contracts/cpg-schema.json",
+    "guardrails/contracts/behavior/config.json",
+    "guardrails/contracts/behavior/cli.json",
+    "guardrails/scripts/check_cli_contract.py",
+    "guardrails/scripts/coverage/jacoco.json",
+    "guardrails/scripts/tlc.json",
+    "guardrails/statecharts/workspace-project.json",
+    "guardrails/fuzz/config.json",
+    "guardrails/fuzz/corpus.json",
+    "guardrails/chaos/scenarios.json",
+    "guardrails/dst/config.json",
+    "guardrails/dst/README.md",
+    "guardrails/mutation/config.json",
+    "guardrails/model/WorkspaceLifecycle.tla",
+    "guardrails/model/WorkspaceLifecycle.cfg",
+    ".github/workflows/guardrails.yml",
+    ".github/workflows/guardrails-deep.yml",
+    "package.json",
+    "package-lock.json"
+  ],
+  "forbiddenArtifacts": [
+    "guardrails/**/*.exe",
+    "guardrails/**/*.jar",
+    "guardrails/**/*.class",
+    "guardrails/**/*.bin",
+    "guardrails/**/cpg.bin",
+    "guardrails/**/*.zip"
+  ],
+  "allowedScGlobs": [
+    "joern-cli/src/main/resources/scripts/**/*.sc",
+    "joern-cli/frontends/ghidra2cpg/src/test/testbinaries/**/*.sc",
+    "console/src/test/resources/scripts/**/*.sc",
+    "integration-tests/src/test/resources/**/*.sc",
+    "tests/**/*.sc"
+  ]
+}

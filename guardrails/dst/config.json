@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "seeds": [1, 2, 3, 4],
+  "nightlySeeds": [11, 12, 13, 14, 15, 16, 17, 18],
+  "rules": [
+    { "id": "flow-equals-baseline", "description": "Every seed returns the same normalized flows" },
+    { "id": "no-lost-tasks", "description": "Every submitted task is completed or held explicitly" },
+    { "id": "all-cpg-closed", "description": "Every CPG opened by the simulation is closed" },
+    { "id": "artifact-outcome-contract", "description": "ArtifactFetcher fault outcomes match its documented contract" }
+  ],
+  "faults": [
+    { "id": "clock-jump", "description": "Virtual clock jumps between scheduler steps" },
+    { "id": "reverse-order", "description": "Sink and source ordering varies by seed" },
+    { "id": "network-faults", "description": "Loopback HTTP server returns scripted faults" }
+  ],
+  "scenarios": [
+    {
+      "id": "dataflow-engine-scheduler",
+      "rules": ["flow-equals-baseline", "no-lost-tasks", "all-cpg-closed"],
+      "faults": ["clock-jump", "reverse-order"],
+      "providers": {
+        "scala": {
+          "testClass": "DataflowEngineSimulationTests",
+          "testPath": "dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/queryengine/DataflowEngineSimulationTests.scala",
+          "testName": "dataflow-engine-scheduler"
+        }
+      }
+    },
+    {
+      "id": "artifact-network",
+      "rules": ["artifact-outcome-contract"],
+      "faults": ["network-faults"],
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "artifact-network"
+        }
+      }
+    }
+  ]
+}

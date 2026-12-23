@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "csharpsrc2cpg",
+  "frontend": "csharpsrc2cpg",
+  "language": "csharp",
+  "nodeCounts": {
+    "BLOCK": 2,
+    "CALL": 1,
+    "FILE": 2,
+    "IDENTIFIER": 1,
+    "LITERAL": 1,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 2,
+    "METHOD_PARAMETER_IN": 2,
+    "METHOD_PARAMETER_OUT": 2,
+    "METHOD_RETURN": 2,
+    "MODIFIER": 3,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 1,
+    "TYPE": 4,
+    "TYPE_DECL": 4
+  },
+  "edgeCounts": {
+    "ARGUMENT": 2,
+    "AST": 21,
+    "CALL": 1,
+    "CFG": 5,
+    "CONTAINS": 7,
+    "DOMINATE": 5,
+    "EVAL_TYPE": 12,
+    "PARAMETER_LINK": 2,
+    "POST_DOMINATE": 5,
+    "REF": 5,
+    "SOURCE_FILE": 3
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "Program.Main:System.Void()"
+    ],
+    "calls": [
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "x"
+    ],
+    "files": [
+      "<unknown>",
+      "csharpsrc2cpg.cs"
+    ]
+  },
+  "dataflowFlows": []
+}

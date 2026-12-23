@@ -1,0 +1,101 @@
+name: guardrails
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guardrails-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+env:
+  SBT_OPTS: -Xms1G -Xmx4G
+jobs:
+  slop-gate:
+    name: slop gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
+      - run: npm ci
+      - run: npm run slop
+      - run: npm run slop:assurance
+      - run: npm run slop:pipeline
+      - run: mkdir -p guardrails/reports && npm run slop:markdown > guardrails/reports/slopbuster.md || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: slop-gate-report
+          path: guardrails/reports/
+          if-no-files-found: ignore
+  guardrails-fast:
+    name: guardrails fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GUARDRAILS_BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
+      - run: npm ci
+      - run: npm run guardrails:test
+      - run: npm run guardrails:check -- --base-ref "$GUARDRAILS_BASE_REF"
+      - run: npm run slop:doctor -- --require guardrails-fast
+  guardrails-evidence:
+    name: guardrails evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895
+      - run: npm ci
+      - run: node guardrails/scripts/run-evidence.mjs
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: guardrails-evidence-report
+          path: guardrails/reports/evidence/
+          if-no-files-found: ignore
+  guardrails-mutation:
+    name: guardrails mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895
+      - run: npm ci
+      - run: npm run guardrails:mutation -- --smoke
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: guardrails-mutation-report
+          path: guardrails/reports/mutation.json
+          if-no-files-found: ignore

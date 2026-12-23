@@ -54,6 +54,7 @@ scala_test(
     # TODO tests should not depend on main resources
     data = [
         "//joern-cli/frontends/x2cpg/src/test/resources/code:x2cpg-test-resource-code",
+        "//:guardrail-data",
     ] + glob([
         "src/test/resources/**/*",
         "src/main/resources/**/*",
@@ -67,6 +68,7 @@ scala_test(
     deps = [
         ":x2cpg",
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
         "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/testfixtures",
         "@maven//:com_lihaoyi_ujson_3",
         "@maven//:org_apache_commons_commons_lang3",

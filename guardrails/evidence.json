@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "id": "schema-contract",
+      "module": "semanticcpg",
+      "testOnly": "*CpgSchemaContractTests",
+      "class": "io.shiftleft.semanticcpg.contract.CpgSchemaContractTests",
+      "testPath": "semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*CpgSchemaContractTests" }
+      }
+    },
+    {
+      "id": "workspace-statechart",
+      "module": "console",
+      "testOnly": "*WorkspaceProjectStatechartTests",
+      "class": "io.joern.console.workspacehandling.WorkspaceProjectStatechartTests",
+      "testPath": "console/src/test/scala/io/joern/console/workspacehandling/WorkspaceProjectStatechartTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*WorkspaceProjectStatechartTests" }
+      }
+    },
+    {
+      "id": "fault-injection",
+      "module": "console",
+      "testOnly": "*FaultInjectionTests",
+      "class": "io.joern.console.FaultInjectionTests",
+      "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*FaultInjectionTests" }
+      }
+    },
+    {
+      "id": "artifact-fetcher-faults",
+      "module": "x2cpg",
+      "testOnly": "*ArtifactFetcherFaultTests",
+      "class": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests",
+      "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*ArtifactFetcherFaultTests" }
+      }
+    },
+    {
+      "id": "dataflow-dst",
+      "module": "dataflowengineoss",
+      "testOnly": "*DataflowEngineSimulationTests",
+      "class": "io.joern.dataflowengineoss.queryengine.DataflowEngineSimulationTests",
+      "testPath": "dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/queryengine/DataflowEngineSimulationTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*DataflowEngineSimulationTests" }
+      }
+    }
+  ]
+}

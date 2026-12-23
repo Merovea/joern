@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "pysrc2cpg",
+  "frontend": "pysrc2cpg",
+  "language": "python",
+  "nodeCounts": {
+    "BINDING": 2,
+    "BLOCK": 3,
+    "CALL": 2,
+    "FILE": 2,
+    "IDENTIFIER": 3,
+    "LITERAL": 1,
+    "LOCAL": 2,
+    "META_DATA": 1,
+    "METHOD": 3,
+    "METHOD_PARAMETER_IN": 2,
+    "METHOD_PARAMETER_OUT": 2,
+    "METHOD_REF": 1,
+    "METHOD_RETURN": 3,
+    "MODIFIER": 3,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 3,
+    "RETURN": 1,
+    "TYPE": 3,
+    "TYPE_DECL": 3
+  },
+  "edgeCounts": {
+    "ARGUMENT": 5,
+    "AST": 30,
+    "BINDS": 2,
+    "CALL": 2,
+    "CFG": 11,
+    "CONTAINS": 15,
+    "DOMINATE": 11,
+    "EVAL_TYPE": 19,
+    "INHERITS_FROM": 2,
+    "PARAMETER_LINK": 2,
+    "POST_DOMINATE": 11,
+    "REF": 11,
+    "SOURCE_FILE": 7
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "pysrc2cpg.py:<module>",
+      "pysrc2cpg.py:<module>.hello"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "hello",
+      "x",
+      "x"
+    ],
+    "files": [
+      "A",
+      "pysrc2cpg.py"
+    ]
+  },
+  "dataflowFlows": []
+}

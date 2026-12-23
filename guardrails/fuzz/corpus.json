@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "valid": {
+    "abap2cpg": [
+      "CLASS zcl_guardrail DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    METHODS run\n      IMPORTING\n        iv_input TYPE string\n      RETURNING\n        VALUE(rv_result) TYPE string.\nENDCLASS.\nCLASS zcl_guardrail IMPLEMENTATION.\n  METHOD run.\n    DATA lv_value TYPE string.\n    lv_value = iv_input.\n    rv_result = lv_value.\n  ENDMETHOD.\nENDCLASS.\n",
+      "CLASS zcl_guardrail_two DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    METHODS run\n      IMPORTING\n        iv_input TYPE string\n      RETURNING\n        VALUE(rv_result) TYPE string.\nENDCLASS.\nCLASS zcl_guardrail_two IMPLEMENTATION.\n  METHOD run.\n    rv_result = iv_input.\n  ENDMETHOD.\nENDCLASS.\n"
+    ],
+    "c2cpg": [
+      "int main(void) { int x = 1; return x; }\n",
+      "void f(void) { int a = 2; int b = a; }\n"
+    ],
+    "csharpsrc2cpg": [
+      "class Program { static void Main() { int x = 1; } }\n",
+      "class Helper { int Run() { return 2; } }\n"
+    ],
+    "gosrc2cpg": [
+      "package main\nfunc main() { x := 1\n _ = x }\n",
+      "package helper\nfunc Add(a int, b int) int { return a + b }\n"
+    ],
+    "javasrc2cpg": [
+      "class Hello { int run() { int x = 1; return x; } }\n",
+      "class Helper { void go() { String s = \"hi\"; } }\n"
+    ],
+    "jssrc2cpg": [
+      "function hello() { const x = 1; return x; }\n",
+      "const value = 2; function get() { return value; }\n"
+    ],
+    "kotlin2cpg": [
+      "class Hello { fun run(): Int { val x = 1; return x } }\n",
+      "fun add(a: Int, b: Int): Int = a + b\n"
+    ],
+    "php2cpg": [
+      "<?php function hello() { $x = 1; return $x; }\n",
+      "<?php class Helper { public function run() { return 2; } }\n"
+    ],
+    "pysrc2cpg": [
+      "def hello():\n    x = 1\n    return x\n",
+      "class Helper:\n    def run(self):\n        return 2\n"
+    ],
+    "rubysrc2cpg": [
+      "def hello\n  x = 1\n  x\nend\n",
+      "class Helper\n  def run\n    2\n  end\nend\n"
+    ],
+    "rust2cpg": [
+      "fn main() { let x = 1; println!(\"{}\", x); }\n",
+      "pub fn add(a: i32, b: i32) -> i32 { a + b }\n"
+    ],
+    "swiftsrc2cpg": [
+      "func hello() -> Int { let x = 1; return x }\n",
+      "class Helper { func run() -> Int { return 2 } }\n"
+    ],
+    "jimple2cpg": [
+      "base64:yv66vgAAADsAFQoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWBwAIAQADRm9vAQAEQ29kZQEAD0xpbmVOdW1iZXJUYWJsZQEAEkxvY2FsVmFyaWFibGVUYWJsZQEABHRoaXMBAAVMRm9vOwEAA2FkZAEABShJSSlJAQABeAEAAUkBAAF5AQAKU291cmNlRmlsZQEACEZvby5qYXZhACEABwACAAAAAAACAAEABQAGAAEACQAAAC8AAQABAAAABSq3AAGxAAAAAgAKAAAABgABAAAAAQALAAAADAABAAAABQAMAA0AAAAJAA4ADwABAAkAAAA4AAIAAgAAAAQaG2CsAAAAAgAKAAAABgABAAAABAALAAAAFgACAAAABAAQABEAAAAAAAQAEgARAAEAAQATAAAAAgAU",
+      "base64:UEsDBBQACAgIAGFrH1MAAAAAAAAAAAAAAAAJAAQATUVUQS1JTkYv/soAAAMAUEsHCAAAAAACAAAAAAAAAFBLAwQUAAgICABhax9TAAAAAAAAAAAAAAAAFAAAAE1FVEEtSU5GL01BTklGRVNULk1G803My0xLLS7RDUstKs7Mz7NSMNQz4OVyLkpNLElN0XWqBAqY6hnomShoOFaV5igEVxaXpOYW6yh45iXrafJy8XIBAFBLBwg2f0UJQwAAAEIAAABQSwMEFAAICAgA12ofUwAAAAAAAAAAAAAAAAkAAABGb28uY2xhc3NdTk1PwkAQfQPbFioC4sdBT97Ag72SQLyYkDRp5KDh7Lbd6JLaTWoh+p+4cCLx4A/wRxlnF05usvPmzbw3Mz+/X98AJjgP0UAzgOjAg0/oL+VaRoUsX6J5ulRZTfCnutT1HaE5HC0CtDiZGUMQ9yZXhF6iS/WwektV9STTgiuDxGSyWMhKW34oivpVvxO8hL0THiHznNkwjkcxgT74W/wkhI9mVWVqpq2rxepbexKuEfCl9jVA9laObWYRIzF6NzvQ1rVDjr4rEo44dvYCxmPGNrroHcxjVtuh4vLqefPPK5z3Yt9HHyduucCAM7vy1OnP/gBQSwcIuo6S8vMAAABKAQAAUEsDBBQACAgIANhqH1MAAAAAAAAAAAAAAAANAAAAcGFjL0Jhci5jbGFzc11Ou07DQBCcjc92bAIJ4VFARZdQ4DZSIgqQkCxZUIDSn50TXGRs5NgI/omGKlIKPoCPQuxdXOWk29nHzO78/m1+AExxEqIDx4fowYVHGCzlu4xyWTxHD+lSZTXBm+lC19cEZzSe++gS/DeZRTeyIojbcqEI/UQX6r55TVX1JNOcO8OkzGQ+l5U2ddsU9YteEYKk1U9556pJCe4ojscxgT74G/wkhI9lU2XqThtll9lXxhou4LNj8zog45ljwFXESIzu5Rr0bcchR882Hexx7G0JjPuMAQ7Qb8UTZpul4ux88bWj9az2dDvHAIf2uMCQM3PyyPKP/wFQSwcIfslCevcAAABSAQAAUEsBAhQAFAAICAgAYWsfUwAAAAACAAAAAAAAAAkABAAAAAAAAAAAAAAAAAAAAE1FVEEtSU5GL/7KAABQSwECFAAUAAgICABhax9TNn9FCUMAAABCAAAAFAAAAAAAAAAAAAAAAAA9AAAATUVUQS1JTkYvTUFOSUZFU1QuTUZQSwECFAAUAAgICADXah9Tuo6S8vMAAABKAQAACQAAAAAAAAAAAAAAAADCAAAARm9vLmNsYXNzUEsBAhQAFAAICAgA2GofU37JQnr3AAAAUgEAAA0AAAAAAAAAAAAAAAAA7AEAAHBhYy9CYXIuY2xhc3NQSwUGAAAAAAQABADvAAAAHgMAAAAA"
+    ]
+  },
+  "hostile": {
+    "abap2cpg": [
+      "",
+      "\u0000\u0001\u0002",
+      "REPORT z.",
+      "CLASS broken DEFINITION"
+    ],
+    "c2cpg": [
+      "",
+      "int main(void) {",
+      "\u0000\u0001",
+      "void f(){int x = ;}"
+    ],
+    "csharpsrc2cpg": [
+      "",
+      "class Program {",
+      "\u0000\u0001",
+      "class { invalid }"
+    ],
+    "gosrc2cpg": [
+      "",
+      "package main\nfunc main() {",
+      "\u0000\u0001",
+      "package main\nfunc ((("
+    ],
+    "javasrc2cpg": [
+      "",
+      "class Hello {",
+      "\u0000\u0001",
+      "class Hello { void f( { }"
+    ],
+    "jssrc2cpg": [
+      "",
+      "function hello( {",
+      "\u0000\u0001",
+      "const = ;"
+    ],
+    "kotlin2cpg": [
+      "",
+      "class Hello {",
+      "\u0000\u0001",
+      "fun broken( : ="
+    ],
+    "php2cpg": [
+      "",
+      "<?php function (",
+      "\u0000\u0001",
+      "<?php class {"
+    ],
+    "pysrc2cpg": [
+      "",
+      "def broken(",
+      "\u0000\u0001",
+      "def f(:\n    pass\n"
+    ],
+    "rubysrc2cpg": [
+      "",
+      "def broken(",
+      "\u0000\u0001",
+      "class Helper\n  def ("
+    ],
+    "rust2cpg": [
+      "",
+      "fn main() {",
+      "\u0000\u0001",
+      "fn broken( ->"
+    ],
+    "swiftsrc2cpg": [
+      "",
+      "func hello() -> {",
+      "\u0000\u0001",
+      "class Helper { func ("
+    ],
+    "jimple2cpg": [
+      "base64:bm90IGEgY2xhc3M=",
+      "base64:UEsDBHRydW5jYXRlZA==",
+      "base64:VUVzRkJnQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBPT0="
+    ]
+  }
+}

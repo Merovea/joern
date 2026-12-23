@@ -2,6 +2,18 @@ load("@bazel_tooling//scalafix:defs.bzl", "scalafix")
 
 exports_files([".scalafmt.conf"])
 
+filegroup(
+    name = "guardrail-data",
+    srcs = ["build.sbt"] + glob([
+        "guardrails/**/*.json",
+        "guardrails/**/*.tla",
+        "guardrails/**/*.cfg",
+        "guardrails/contracts/behavior/fixtures/**",
+        "docs/guardrails/**",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
 alias(
     name = "format",
     actual = "//bazel/format",

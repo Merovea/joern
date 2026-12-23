@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "handlers": [
+    { "id": "workspace-missing-input", "description": "Create a project from a missing input path and assert no workspace record appears." },
+    { "id": "workspace-delete-absent", "description": "Delete a project that is not present and assert a reported None without workspace mutation." },
+    { "id": "loader-returns-none", "description": "Open a project whose loader returns None and assert no open CPG remains." },
+    { "id": "loader-throws-open", "description": "Open a project whose loader throws a RuntimeException and assert the project stays closed." },
+    { "id": "loader-deletes-project-during-open", "description": "Let the loader delete the project being opened and assert openProject returns None with no record left." },
+    { "id": "cpg-bin-removed-before-open", "description": "Remove cpg.bin before openProject and assert it refuses to open with no active CPG." },
+    { "id": "corrupt-cpg", "description": "Write corrupt bytes to cpg.bin and assert opening the project reports failure rather than an active CPG." },
+    { "id": "http-404", "description": "Loopback artifact server returns 404 and ArtifactFetcher returns None." },
+    { "id": "http-429", "description": "Loopback artifact server returns 429 and ArtifactFetcher throws RetryableDownloadException." },
+    { "id": "http-500", "description": "Loopback artifact server returns 500 and ArtifactFetcher throws RetryableDownloadException." },
+    { "id": "http-503", "description": "Loopback artifact server returns 503 and ArtifactFetcher throws RetryableDownloadException." },
+    { "id": "wrong-hash", "description": "Loopback artifact server returns bytes with a wrong hash and ArtifactFetcher returns None without writing the target." },
+    { "id": "dropped-connection", "description": "Loopback server closes the connection mid-response and ArtifactFetcher reports an IOException." },
+    { "id": "refused-port", "description": "Connect to a closed loopback port and ArtifactFetcher reports an IOException or an ExecutionException wrapping IOException." }
+  ],
+  "scenarios": [
+    {
+      "id": "missing-input",
+      "dependency": "workspace",
+      "handler": "workspace-missing-input",
+      "fault": "createProject receives a path that does not exist",
+      "expected": "createProject returns None and numberOfProjects stays zero",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "workspace-missing-input"
+        }
+      }
+    },
+    {
+      "id": "delete-absent",
+      "dependency": "workspace",
+      "handler": "workspace-delete-absent",
+      "fault": "deleteProject receives an absent project name",
+      "expected": "deleteProject returns None and workspace state is unchanged",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "workspace-delete-absent"
+        }
+      }
+    },
+    {
+      "id": "loader-none",
+      "dependency": "loader",
+      "handler": "loader-returns-none",
+      "fault": "openProject loader returns None",
+      "expected": "openProject returns None and the project remains inactive",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "loader-returns-none"
+        }
+      }
+    },
+    {
+      "id": "loader-throws",
+      "dependency": "loader",
+      "handler": "loader-throws-open",
+      "fault": "openProject loader throws RuntimeException during loading",
+      "expected": "RuntimeException surfaces while the project stays closed with no CPG",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "loader-throws-open"
+        }
+      }
+    },
+    {
+      "id": "loader-deletes",
+      "dependency": "loader",
+      "handler": "loader-deletes-project-during-open",
+      "fault": "loader deletes the project from the workspace while openProject is loading",
+      "expected": "openProject returns None and the workspace has no project record",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "loader-deletes-project-during-open"
+        }
+      }
+    },
+    {
+      "id": "cpg-removed",
+      "dependency": "cpg",
+      "handler": "cpg-bin-removed-before-open",
+      "fault": "cpg.bin is removed before openProject",
+      "expected": "openProject returns None and no CPG is loaded",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "cpg-bin-removed-before-open"
+        }
+      }
+    },
+    {
+      "id": "cpg-corrupt",
+      "dependency": "cpg",
+      "handler": "corrupt-cpg",
+      "fault": "corrupt bytes replace cpg.bin before openProject",
+      "expected": "openProject returns None and leaves the project closed",
+      "providers": {
+        "scala": {
+          "testClass": "FaultInjectionTests",
+          "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
+          "testName": "corrupt-cpg"
+        }
+      }
+    },
+    {
+      "id": "artifact-404",
+      "dependency": "network",
+      "handler": "http-404",
+      "fault": "artifact server returns HTTP 404",
+      "expected": "ArtifactFetcher returns None",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "http-404"
+        }
+      }
+    },
+    {
+      "id": "artifact-429",
+      "dependency": "network",
+      "handler": "http-429",
+      "fault": "artifact server returns HTTP 429",
+      "expected": "ArtifactFetcher throws RetryableDownloadException",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "http-429"
+        }
+      }
+    },
+    {
+      "id": "artifact-500",
+      "dependency": "network",
+      "handler": "http-500",
+      "fault": "artifact server returns HTTP 500",
+      "expected": "ArtifactFetcher throws RetryableDownloadException",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "http-500"
+        }
+      }
+    },
+    {
+      "id": "artifact-503",
+      "dependency": "network",
+      "handler": "http-503",
+      "fault": "artifact server returns HTTP 503",
+      "expected": "ArtifactFetcher throws RetryableDownloadException",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "http-503"
+        }
+      }
+    },
+    {
+      "id": "artifact-hash",
+      "dependency": "network",
+      "handler": "wrong-hash",
+      "fault": "artifact server returns content whose SHA-256 differs from the requested hash",
+      "expected": "ArtifactFetcher returns None and no target file exists",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "wrong-hash"
+        }
+      }
+    },
+    {
+      "id": "artifact-drop",
+      "dependency": "network",
+      "handler": "dropped-connection",
+      "fault": "artifact server closes the socket mid-response",
+      "expected": "ArtifactFetcher throws IOException",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "dropped-connection"
+        }
+      }
+    },
+    {
+      "id": "artifact-refused",
+      "dependency": "network",
+      "handler": "refused-port",
+      "fault": "artifact URL points at a loopback port with no listener",
+      "expected": "ArtifactFetcher throws IOException or ExecutionException wrapping IOException",
+      "providers": {
+        "scala": {
+          "testClass": "ArtifactFetcherFaultTests",
+          "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
+          "testName": "refused-port"
+        }
+      }
+    }
+  ]
+}

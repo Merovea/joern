@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "gosrc2cpg",
+  "frontend": "gosrc2cpg",
+  "language": "go",
+  "nodeCounts": {
+    "BLOCK": 3,
+    "CALL": 2,
+    "FILE": 3,
+    "IDENTIFIER": 2,
+    "LITERAL": 1,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 3,
+    "METHOD_PARAMETER_IN": 2,
+    "METHOD_PARAMETER_OUT": 2,
+    "METHOD_RETURN": 3,
+    "MODIFIER": 1,
+    "NAMESPACE": 2,
+    "NAMESPACE_BLOCK": 2,
+    "TYPE_DECL": 1
+  },
+  "edgeCounts": {
+    "ARGUMENT": 3,
+    "AST": 22,
+    "CALL": 2,
+    "CFG": 8,
+    "CONTAINS": 11,
+    "DOMINATE": 8,
+    "PARAMETER_LINK": 2,
+    "POST_DOMINATE": 8,
+    "REF": 4,
+    "SOURCE_FILE": 5
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "gosrc2cpg.go:main.gosrc2cpg.go",
+      "main.main"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "x",
+      "x"
+    ],
+    "files": [
+      "/",
+      "<unknown>",
+      "gosrc2cpg.go"
+    ]
+  },
+  "dataflowFlows": []
+}

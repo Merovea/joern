@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "swiftsrc2cpg",
+  "frontend": "swiftsrc2cpg",
+  "language": "swift",
+  "nodeCounts": {
+    "BINDING": 1,
+    "BLOCK": 3,
+    "CALL": 1,
+    "FILE": 2,
+    "IDENTIFIER": 2,
+    "LITERAL": 1,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 3,
+    "METHOD_PARAMETER_IN": 2,
+    "METHOD_PARAMETER_OUT": 2,
+    "METHOD_REF": 1,
+    "METHOD_RETURN": 3,
+    "MODIFIER": 4,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 2,
+    "RETURN": 1,
+    "TYPE": 16,
+    "TYPE_DECL": 17
+  },
+  "edgeCounts": {
+    "ARGUMENT": 3,
+    "AST": 42,
+    "BINDS": 1,
+    "CALL": 1,
+    "CFG": 9,
+    "CONTAINS": 13,
+    "DOMINATE": 9,
+    "EVAL_TYPE": 16,
+    "PARAMETER_LINK": 2,
+    "POST_DOMINATE": 9,
+    "REF": 22,
+    "SOURCE_FILE": 20
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "swiftsrc2cpg.swift:<global>",
+      "swiftsrc2cpg.swift:<global>.hello:()->Swift.Int"
+    ],
+    "calls": [
+      "<operator>.assignment"
+    ],
+    "identifiers": [
+      "x",
+      "x"
+    ],
+    "files": [
+      "builtintypes",
+      "swiftsrc2cpg.swift"
+    ]
+  },
+  "dataflowFlows": []
+}

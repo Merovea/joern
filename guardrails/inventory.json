@@ -1,0 +1,768 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "joerncli",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli",
+          "testGlob": "joern-cli/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "querydb",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "querydb",
+          "testGlob": "querydb/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "console",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "console",
+          "testGlob": "console/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "dataflowengineoss",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "dataflowengineoss",
+          "testGlob": "dataflowengineoss/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "macros",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "macros",
+          "testGlob": "macros/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "semanticcpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "semanticcpg",
+          "testGlob": "semanticcpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "integrationTests",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "integration-tests",
+          "testGlob": "integration-tests/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "linterRules",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "linter-rules",
+          "testGlob": "linter-rules/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "linterRulesInput",
+      "kind": "fixture",
+      "providers": {
+        "scala": {
+          "path": "linter-rules/input",
+          "testGlob": "linter-rules/input/src/main/scala/**/*TestCases.scala"
+        }
+      }
+    },
+    {
+      "id": "c2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/c2cpg",
+          "testGlob": "joern-cli/frontends/c2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "ghidra2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/ghidra2cpg",
+          "testGlob": "joern-cli/frontends/ghidra2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "x2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/x2cpg",
+          "testGlob": "joern-cli/frontends/x2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "pysrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/pysrc2cpg",
+          "testGlob": "joern-cli/frontends/pysrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "php2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/php2cpg",
+          "testGlob": "joern-cli/frontends/php2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "jssrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/jssrc2cpg",
+          "testGlob": "joern-cli/frontends/jssrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "swiftsrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/swiftsrc2cpg",
+          "testGlob": "joern-cli/frontends/swiftsrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "javasrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/javasrc2cpg",
+          "testGlob": "joern-cli/frontends/javasrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "jimple2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/jimple2cpg",
+          "testGlob": "joern-cli/frontends/jimple2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "kotlin2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/kotlin2cpg",
+          "testGlob": "joern-cli/frontends/kotlin2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "rubysrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/rubysrc2cpg",
+          "testGlob": "joern-cli/frontends/rubysrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "gosrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/gosrc2cpg",
+          "testGlob": "joern-cli/frontends/gosrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "csharpsrc2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/csharpsrc2cpg",
+          "testGlob": "joern-cli/frontends/csharpsrc2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "abap2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/abap2cpg",
+          "testGlob": "joern-cli/frontends/abap2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    },
+    {
+      "id": "rust2cpg",
+      "kind": "sbt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/rust2cpg",
+          "testGlob": "joern-cli/frontends/rust2cpg/src/test/scala/**/*Tests.scala"
+        }
+      }
+    }
+  ],
+  "frontends": [
+    {
+      "id": "abap2cpg",
+      "category": "source",
+      "language": "abap",
+      "fuzzTarget": "abap2cpg",
+      "behaviorSnapshot": "abap2cpg",
+      "extension": ".abap",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/abap2cpg",
+          "fixtureClass": "Abap2CpgSuite",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "c2cpg",
+      "category": "source",
+      "language": "c",
+      "fuzzTarget": "c2cpg",
+      "behaviorSnapshot": "c2cpg",
+      "extension": ".c",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/c2cpg",
+          "fixtureClass": "C2CpgSuite",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "csharpsrc2cpg",
+      "category": "source",
+      "language": "csharp",
+      "fuzzTarget": "csharpsrc2cpg",
+      "behaviorSnapshot": "csharpsrc2cpg",
+      "extension": ".cs",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/csharpsrc2cpg",
+          "fixtureClass": "CSharpCode2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "gosrc2cpg",
+      "category": "source",
+      "language": "go",
+      "fuzzTarget": "gosrc2cpg",
+      "behaviorSnapshot": "gosrc2cpg",
+      "extension": ".go",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/gosrc2cpg",
+          "fixtureClass": "GoCodeToCpgSuite",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "javasrc2cpg",
+      "category": "source",
+      "language": "java",
+      "fuzzTarget": "javasrc2cpg",
+      "behaviorSnapshot": "javasrc2cpg",
+      "extension": ".java",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/javasrc2cpg",
+          "fixtureClass": "JavaSrcCode2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "jssrc2cpg",
+      "category": "source",
+      "language": "javascript",
+      "fuzzTarget": "jssrc2cpg",
+      "behaviorSnapshot": "jssrc2cpg",
+      "extension": ".js",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/jssrc2cpg",
+          "fixtureClass": "JsSrc2CpgSuite",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "kotlin2cpg",
+      "category": "source",
+      "language": "kotlin",
+      "fuzzTarget": "kotlin2cpg",
+      "behaviorSnapshot": "kotlin2cpg",
+      "extension": ".kt",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/kotlin2cpg",
+          "fixtureClass": "KotlinCode2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "php2cpg",
+      "category": "source",
+      "language": "php",
+      "fuzzTarget": "php2cpg",
+      "behaviorSnapshot": "php2cpg",
+      "extension": ".php",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/php2cpg",
+          "fixtureClass": "PhpCode2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "pysrc2cpg",
+      "category": "source",
+      "language": "python",
+      "fuzzTarget": "pysrc2cpg",
+      "behaviorSnapshot": "pysrc2cpg",
+      "extension": ".py",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/pysrc2cpg",
+          "fixtureClass": "PySrc2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "rubysrc2cpg",
+      "category": "source",
+      "language": "ruby",
+      "fuzzTarget": "rubysrc2cpg",
+      "behaviorSnapshot": "rubysrc2cpg",
+      "extension": ".rb",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/rubysrc2cpg",
+          "fixtureClass": "RubyCode2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "rust2cpg",
+      "category": "source",
+      "language": "rust",
+      "fuzzTarget": "rust2cpg",
+      "behaviorSnapshot": "rust2cpg",
+      "extension": ".rs",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/rust2cpg",
+          "fixtureClass": "Rust2CpgSuite",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "swiftsrc2cpg",
+      "category": "source",
+      "language": "swift",
+      "fuzzTarget": "swiftsrc2cpg",
+      "behaviorSnapshot": "swiftsrc2cpg",
+      "extension": ".swift",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/swiftsrc2cpg",
+          "fixtureClass": "SwiftSrc2CpgSuite",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileSourceFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "jimple2cpg",
+      "category": "bytecode",
+      "language": "jimple",
+      "fuzzTarget": "jimple2cpg",
+      "behaviorSnapshot": "jimple2cpg",
+      "extension": ".class",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/jimple2cpg",
+          "fixtureClass": "JimpleCode2CpgFixture",
+          "behaviorTestClass": "GuardrailBehaviorContractTests",
+          "fuzzTestClass": "GuardrailHostileBytecodeFuzzTests"
+        }
+      }
+    },
+    {
+      "id": "ghidra2cpg",
+      "category": "binary",
+      "language": "ghidra",
+      "fuzzTarget": null,
+      "behaviorSnapshot": null,
+      "extension": ".bin",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/ghidra2cpg",
+          "fixtureClass": "GhidraBinToCpgSuite",
+          "behaviorTestClass": null,
+          "fuzzTestClass": null
+        }
+      }
+    },
+    {
+      "id": "x2cpg",
+      "category": "framework",
+      "language": "framework",
+      "fuzzTarget": null,
+      "behaviorSnapshot": null,
+      "extension": "",
+      "providers": {
+        "scala": {
+          "path": "joern-cli/frontends/x2cpg",
+          "fixtureClass": "Code2CpgFixture",
+          "behaviorTestClass": null,
+          "fuzzTestClass": null
+        }
+      }
+    }
+  ],
+  "querydb": {
+    "scannerGlobs": [
+      "querydb/src/main/scala/io/joern/scanners/**/*.scala"
+    ],
+    "knownUntested": [
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/c/MissingLengthCheck.scala",
+        "reason": "Upstream query bundle MissingLengthCheck ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/java/CertificateChecks.scala",
+        "reason": "Upstream query bundle CertificateChecks ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/java/CrossSiteScripting.scala",
+        "reason": "Upstream query bundle CrossSiteScripting ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/java/SQLInjection.scala",
+        "reason": "Upstream query bundle SQLInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/java/SpringExpressionLanguageInjection.scala",
+        "reason": "Upstream query bundle SpringExpressionLanguageInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/php/PhpJoern.scala",
+        "reason": "Upstream query bundle PhpJoern ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/php/SQLInjection.scala",
+        "reason": "Upstream query bundle SQLInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/php/ShellExec.scala",
+        "reason": "Upstream query bundle ShellExec ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/php/TwigTemplateInjection.scala",
+        "reason": "Upstream query bundle TwigTemplateInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      }
+    ]
+  },
+  "cli": [
+    {
+      "binary": "joern",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/console/ReplBridge.scala",
+        "joern-cli/src/universal/joern*"
+      ],
+      "evidenceToken": "applicationName = \"joern\""
+    },
+    {
+      "binary": "joern-parse",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/JoernParse.scala",
+        "joern-cli/src/universal/joern-parse*"
+      ],
+      "evidenceToken": "joern-parse"
+    },
+    {
+      "binary": "joern-export",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/JoernExport.scala",
+        "joern-cli/src/universal/joern-export*"
+      ],
+      "evidenceToken": "JoernExport"
+    },
+    {
+      "binary": "joern-flow",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/JoernFlow.scala",
+        "joern-cli/src/universal/joern-flow*"
+      ],
+      "evidenceToken": "joern-flow"
+    },
+    {
+      "binary": "joern-slice",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/JoernSlice.scala",
+        "joern-cli/src/universal/joern-slice*"
+      ],
+      "evidenceToken": "joern-slice"
+    },
+    {
+      "binary": "joern-vectors",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/JoernVectors.scala",
+        "joern-cli/src/universal/joern-vectors*"
+      ],
+      "evidenceToken": "joern-vectors"
+    },
+    {
+      "binary": "joern-scan",
+      "evidenceGlobs": [
+        "joern-cli/src/main/scala/io/joern/joerncli/JoernScan.scala",
+        "joern-cli/src/universal/joern-scan*"
+      ],
+      "evidenceToken": "joern-scan"
+    },
+    {
+      "binary": "abap2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/abap2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/abap2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "c2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/c2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/c2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "csharpsrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/csharpsrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/csharpsrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "gosrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/gosrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/gosrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "javasrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/javasrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/javasrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "ghidra2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/ghidra2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/ghidra2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "jssrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/jssrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/jssrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "kotlin2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/kotlin2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/kotlin2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "php2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/php2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/php2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "pysrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/pysrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/pysrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "rubysrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/rubysrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/rubysrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "rust2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/rust2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/rust2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "swiftsrc2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/swiftsrc2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/swiftsrc2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    },
+    {
+      "binary": "jimple2cpg",
+      "evidenceGlobs": [
+        "joern-cli/frontends/jimple2cpg/src/main/scala/**/Main.scala",
+        "joern-cli/src/universal/jimple2cpg*"
+      ],
+      "evidenceToken": "X2CpgMain"
+    }
+  ],
+  "cliKnownUncovered": [
+    {
+      "binary": "joern-cpg2scpg",
+      "reason": "The upstream universal launcher points at bin/cpg-2-scpg, which has no Scala main or packaged executable in this repository, so it is recorded as uncovered debt rather than probed."
+    }
+  ],
+  "closures": [
+    {
+      "artifact": "guardrails/contracts/cpg-schema.json",
+      "check": "semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala"
+    },
+    {
+      "artifact": "guardrails/contracts/behavior/config.json",
+      "check": "guardrails/scripts/check-contract.mjs"
+    },
+    {
+      "artifact": "guardrails/statecharts/workspace-project.json",
+      "check": "guardrails/scripts/check-statechart.mjs"
+    },
+    {
+      "artifact": "guardrails/fuzz/config.json",
+      "check": "guardrails/scripts/check-fuzz.mjs"
+    },
+    {
+      "artifact": "guardrails/mutation/config.json",
+      "check": "guardrails/scripts/check-mutation.mjs"
+    },
+    {
+      "artifact": "guardrails/dst/config.json",
+      "check": "guardrails/scripts/check-dst.mjs"
+    },
+    {
+      "artifact": "guardrails/chaos/scenarios.json",
+      "check": "guardrails/scripts/check-chaos.mjs"
+    },
+    {
+      "artifact": "guardrails/model/WorkspaceLifecycle.tla",
+      "check": "guardrails/scripts/check-model.mjs"
+    },
+    {
+      "artifact": "guardrails/ontology.json",
+      "check": "guardrails/scripts/check-ontology.mjs"
+    },
+    {
+      "artifact": "guardrails/policy.json",
+      "check": "guardrails/scripts/check-policy.mjs"
+    },
+    {
+      "artifact": "guardrails/port-bar.json",
+      "check": "guardrails/scripts/check-tooling.mjs"
+    },
+    {
+      "artifact": "guardrails/evidence.json",
+      "check": "guardrails/scripts/run-evidence.mjs"
+    },
+    {
+      "artifact": "guardrails/inventory.json",
+      "check": "guardrails/scripts/check-inventory.mjs"
+    },
+    {
+      "artifact": "guardrails/thresholds.json",
+      "check": "guardrails/scripts/check-inventory.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-guardrails.md",
+      "check": "guardrails/scripts/check-planning.mjs"
+    }
+  ]
+}

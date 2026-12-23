@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "casesPerSeed": 4,
+  "nightlySeeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+  ],
+  "nightlyCasesPerSeed": 12,
+  "maxInputBytes": 8192,
+  "corpus": "guardrails/fuzz/corpus.json",
+  "targets": [
+    {
+      "frontend": "abap2cpg",
+      "kind": "source",
+      "language": "abap",
+      "corpusKeys": [
+        "abap2cpg"
+      ],
+      "validKeys": [
+        "abap2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/abap2cpg/src/test/scala/io/joern/abap2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "Abap2CpgSuite",
+          "extension": ".clas.abap",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "c2cpg",
+      "kind": "source",
+      "language": "c",
+      "corpusKeys": [
+        "c2cpg"
+      ],
+      "validKeys": [
+        "c2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/c2cpg/src/test/scala/io/joern/c2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "C2CpgSuite",
+          "extension": ".c",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "csharpsrc2cpg",
+      "kind": "source",
+      "language": "csharp",
+      "corpusKeys": [
+        "csharpsrc2cpg"
+      ],
+      "validKeys": [
+        "csharpsrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/csharpsrc2cpg/src/test/scala/io/joern/csharpsrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "CSharpCode2CpgFixture",
+          "extension": ".cs",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "gosrc2cpg",
+      "kind": "source",
+      "language": "go",
+      "corpusKeys": [
+        "gosrc2cpg"
+      ],
+      "validKeys": [
+        "gosrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/gosrc2cpg/src/test/scala/io/joern/go2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "GoCodeToCpgSuite",
+          "extension": ".go",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "javasrc2cpg",
+      "kind": "source",
+      "language": "java",
+      "corpusKeys": [
+        "javasrc2cpg"
+      ],
+      "validKeys": [
+        "javasrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/javasrc2cpg/src/test/scala/io/joern/javasrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "JavaSrcCode2CpgFixture",
+          "extension": ".java",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "jssrc2cpg",
+      "kind": "source",
+      "language": "javascript",
+      "corpusKeys": [
+        "jssrc2cpg"
+      ],
+      "validKeys": [
+        "jssrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/jssrc2cpg/src/test/scala/io/joern/jssrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "JsSrc2CpgSuite",
+          "extension": ".js",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "kotlin2cpg",
+      "kind": "source",
+      "language": "kotlin",
+      "corpusKeys": [
+        "kotlin2cpg"
+      ],
+      "validKeys": [
+        "kotlin2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/kotlin2cpg/src/test/scala/io/joern/kotlin2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "KotlinCode2CpgFixture",
+          "extension": ".kt",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "php2cpg",
+      "kind": "source",
+      "language": "php",
+      "corpusKeys": [
+        "php2cpg"
+      ],
+      "validKeys": [
+        "php2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/php2cpg/src/test/scala/io/joern/php2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "PhpCode2CpgFixture",
+          "extension": ".php",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "pysrc2cpg",
+      "kind": "source",
+      "language": "python",
+      "corpusKeys": [
+        "pysrc2cpg"
+      ],
+      "validKeys": [
+        "pysrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/pysrc2cpg/src/test/scala/io/joern/pysrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "PySrc2CpgFixture",
+          "extension": ".py",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "rubysrc2cpg",
+      "kind": "source",
+      "language": "ruby",
+      "corpusKeys": [
+        "rubysrc2cpg"
+      ],
+      "validKeys": [
+        "rubysrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/rubysrc2cpg/src/test/scala/io/joern/rubysrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "RubyCode2CpgFixture",
+          "extension": ".rb",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "rust2cpg",
+      "kind": "source",
+      "language": "rust",
+      "corpusKeys": [
+        "rust2cpg"
+      ],
+      "validKeys": [
+        "rust2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/rust2cpg/src/test/scala/io/joern/rust2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "Rust2CpgSuite",
+          "extension": ".rs",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "swiftsrc2cpg",
+      "kind": "source",
+      "language": "swift",
+      "corpusKeys": [
+        "swiftsrc2cpg"
+      ],
+      "validKeys": [
+        "swiftsrc2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileSourceFuzzTests",
+          "testPath": "joern-cli/frontends/swiftsrc2cpg/src/test/scala/io/joern/swiftsrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
+          "fixtureClass": "SwiftSrc2CpgSuite",
+          "extension": ".swift",
+          "handler": "handleInput"
+        }
+      }
+    },
+    {
+      "frontend": "jimple2cpg",
+      "kind": "bytecode",
+      "language": "jimple",
+      "corpusKeys": [
+        "jimple2cpg"
+      ],
+      "validKeys": [
+        "jimple2cpg"
+      ],
+      "minCpgInputs": 2,
+      "providers": {
+        "scala": {
+          "testClass": "GuardrailHostileBytecodeFuzzTests",
+          "testPath": "joern-cli/frontends/jimple2cpg/src/test/scala/io/joern/jimple2cpg/guardrails/GuardrailHostileBytecodeFuzzTests.scala",
+          "fixtureClass": "JimpleCode2CpgFixture",
+          "extension": ".class",
+          "handler": "handleBytecode",
+          "validBaseline": [
+            "joern-cli/frontends/jimple2cpg/src/test/resources/unpacking/helloworld/Foo.class",
+            "joern-cli/frontends/jimple2cpg/src/test/resources/unpacking/HelloWorld.jar"
+          ]
+        }
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "frontend": "ghidra2cpg",
+      "reason": "Ghidra binary analysis needs native test binaries and the Ghidra runtime, so hostile input fuzzing stays in upstream integration suites."
+    }
+  ]
+}

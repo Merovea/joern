@@ -78,8 +78,17 @@ jobs:
         with:
           toolchain: 1.100.0
           components: rust-src
+      - name: Set up Node
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
       - name: Run tests
+        if: matrix.os != 'ubuntu-latest'
         run: sbt "testFull"
+      - name: Run tests with coverage and JUnit floors
+        if: matrix.os == 'ubuntu-latest'
+        run: node guardrails/scripts/coverage.mjs --run
 
   integration-tests:
     runs-on: ${{ matrix.os }}

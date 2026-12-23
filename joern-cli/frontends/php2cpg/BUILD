@@ -28,6 +28,7 @@ scala_test(
     name = "tests",
     srcs = glob(["src/test/scala/**/*.scala"]),
     data = [
+        "//:guardrail-data",
     ],
     # TODO Make hermetic
     # Use system path instead of the restrict PATH that Bazel usually uses then running.
@@ -42,6 +43,7 @@ scala_test(
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
         "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/testfixtures",
         "//semanticcpg",
+        "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
         "@maven//:com_github_scopt_scopt_3",
     ],
 )

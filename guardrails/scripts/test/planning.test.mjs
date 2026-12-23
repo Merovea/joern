@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from '../lib.mjs';
+import { checkPlanning, parseConsolidatedTable } from '../check-planning.mjs';
+import { copyRel, withTemp } from './helpers.mjs';
+
+const consolidated = 'docs/plans/joern-guardrails-reviews/00_consolidated_review_report.md';
+const plan = 'docs/plans/joern-guardrails.md';
+
+test('checkPlanning passes on the repository plan and reviews', () => {
+  assert.deepEqual(checkPlanning(ROOT).violations, []);
+});
+
+test('parseConsolidatedTable reads severity and disposition rows', () => {
+  const rows = parseConsolidatedTable(readFileSync(join(ROOT, consolidated), 'utf8'));
+  assert.equal(Array.isArray(rows), true);
+  assert.equal(rows.length > 0, true);
+  for (const row of rows) {
+    assert.equal(typeof row.id, 'string');
+    assert.equal(typeof row.finding, 'string');
+    assert.equal(typeof row.citation, 'string');
+  }
+});
+
+test('checkPlanning fails when a required heading is removed', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['docs/plans']);
+    const path = join(directory, plan);
+    const text = readFileSync(path, 'utf8').replace('## Non-functional requirements', '## Removed heading');
+    writeFileSync(path, text, 'utf8');
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.includes('plan missing heading ## Non-functional requirements'), true);
+  });
+});
+
+test('checkPlanning rejects an open Blocker and an invalid disposition', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['docs/plans']);
+    const path = join(directory, consolidated);
+    const text = readFileSync(path, 'utf8').replace(/\| Blocker \|([^|]*)\|[^|]*\| fix \|/, '| Blocker |$1|x| accept |');
+    writeFileSync(path, text, 'utf8');
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.some((item) => item.includes('Blocker must have disposition fix')), true);
+  });
+});
+
+test('checkPlanning fails for a missing plan', () => {
+  withTemp((directory) => {
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.includes('missing docs/plans/joern-guardrails.md'), true);
+  });
+});

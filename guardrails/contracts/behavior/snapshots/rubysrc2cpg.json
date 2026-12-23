@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "rubysrc2cpg",
+  "frontend": "rubysrc2cpg",
+  "language": "ruby",
+  "nodeCounts": {
+    "BINDING": 1,
+    "BLOCK": 4,
+    "CALL": 3,
+    "DEPENDENCY": 95,
+    "FIELD_IDENTIFIER": 1,
+    "FILE": 2,
+    "IDENTIFIER": 3,
+    "LITERAL": 1,
+    "LOCAL": 1,
+    "META_DATA": 1,
+    "METHOD": 4,
+    "METHOD_PARAMETER_IN": 6,
+    "METHOD_PARAMETER_OUT": 6,
+    "METHOD_REF": 1,
+    "METHOD_RETURN": 4,
+    "MODIFIER": 4,
+    "NAMESPACE": 1,
+    "NAMESPACE_BLOCK": 2,
+    "RETURN": 1,
+    "TYPE": 4,
+    "TYPE_DECL": 5
+  },
+  "edgeCounts": {
+    "ARGUMENT": 7,
+    "AST": 45,
+    "BINDS": 1,
+    "CALL": 3,
+    "CFG": 14,
+    "CONTAINS": 17,
+    "DOMINATE": 14,
+    "EVAL_TYPE": 28,
+    "PARAMETER_LINK": 6,
+    "POST_DOMINATE": 14,
+    "REF": 11,
+    "SOURCE_FILE": 5
+  },
+  "queryResults": {
+    "methods": [
+      "<operator>.assignment",
+      "<operator>.fieldAccess",
+      "rubysrc2cpg.rb:<main>",
+      "rubysrc2cpg.rb:<main>.hello"
+    ],
+    "calls": [
+      "<operator>.assignment",
+      "<operator>.assignment",
+      "<operator>.fieldAccess"
+    ],
+    "identifiers": [
+      "self",
+      "x",
+      "x"
+    ],
+    "files": [
+      "<unknown>",
+      "rubysrc2cpg.rb"
+    ]
+  },
+  "dataflowFlows": []
+}
