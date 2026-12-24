@@ -5,7 +5,9 @@
     "guardrails/private-rules/",
     "guardrails/query-packs/"
   ],
-  "privateExtensions": [".sc"],
+  "privateExtensions": [
+    ".sc"
+  ],
   "governanceFiles": [
     "docs/plans/joern-guardrails.md",
     "docs/guardrails/README.md",
@@ -38,7 +40,12 @@
     ".github/workflows/guardrails.yml",
     ".github/workflows/guardrails-deep.yml",
     "package.json",
-    "package-lock.json"
+    "package-lock.json",
+    "docs/plans/joern-deep-pr-checks.md",
+    "docs/plans/joern-deep-pr-checks-reviews/00_consolidated_review_report.md",
+    "guardrails/scripts/check-coverage-score.mjs",
+    ".github/workflows/guardrails-nightly.yml",
+    ".github/CODEOWNERS"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

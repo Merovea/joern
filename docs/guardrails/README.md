@@ -15,16 +15,18 @@ TLC jars fetched with SHA-256 verification.
 - `npm run slop:doctor -- --require guardrails-fast`
 - `npm run guardrails:mutation -- --smoke`
 - `npm run guardrails:model -- --static`
+- `npm run guardrails:coverage-score`
 - `npm run guardrails:coverage -- --measure`
 - `npm run guardrails:coverage`
 - `npm run merge:check -- <pr>`
 
-Required checks are `slop gate`, `guardrails fast`, `guardrails evidence`, `guardrails mutation`, the upstream
-`lint-and-format` and `validate-citation` checks, and the matrix-suffixed `test (ubuntu-latest)`,
-`test (windows-latest)`, and `test (macos-latest)` checks. Deep lanes run from `guardrails-deep.yml` nightly and by
-dispatch: `guardrails assurance nightly`, `guardrails mutation full`,
-`guardrails fuzz nightly (ubuntu-latest)`, `guardrails fuzz nightly (windows-latest)`,
-`guardrails fuzz nightly (macos-latest)`, `guardrails dst nightly`, and `guardrails model nightly`.
+Required checks are `slop gate`, `guardrails fast`, `guardrails evidence`, `guardrails mutation`, the six required deep checks
+`guardrails model nightly`, `guardrails mutation full`, `guardrails fuzz nightly (ubuntu-latest)`,
+`guardrails fuzz nightly (windows-latest)`, `guardrails fuzz nightly (macos-latest)`, and `guardrails dst nightly`,
+the upstream `lint-and-format` and `validate-citation` checks, and the matrix-suffixed `test (ubuntu-latest)`,
+`test (windows-latest)`, and `test (macos-latest)` checks. `guardrails-deep.yml` runs those six deep checks on pull
+requests, schedule, and dispatch. `guardrails assurance nightly` remains scheduled and dispatch-only in
+`guardrails-nightly.yml` because it repeats checks already required by the PR lanes.
 
 ## Concurrency assumption
 
@@ -38,9 +40,17 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
 - `guardrails/fuzz/config.json` and `corpus.json` own seeded hostile source and Jimple bytecode inputs.
 - `guardrails/chaos/scenarios.json` owns workspace, loader, CPG, and loopback network fault handlers.
 - `guardrails/dst/config.json` and `guardrails/dst/README.md` own deterministic scheduling and network fault scope.
-- `guardrails/mutation/config.json` owns the smoke and full mutation manifests and the floor of 80.
+- `guardrails/mutation/config.json` owns the smoke and full mutation manifests, score floor 80, and execution coverage floor 100.
 - `guardrails/inventory.json` and `guardrails/thresholds.json` own projects, frontends, querydb scanners, CLI probes,
-  closures, and test/coverage/fuzz/DST floors.
+  closures, and test/coverage/fuzz/DST/model/guardrail-coverage floors.
+- `guardrails/scripts/check-coverage-score.mjs` writes `guardrails/reports/coverage-score/summary.json`. Its headline
+  is the weakest evidence-surface percentage with an informational average and explicit uncovered debt; `coverage`
+  alone still refers to JaCoCo line and branch coverage. Deep-lane summaries are written under
+  `guardrails/reports/model/summary.json`, `guardrails/reports/fuzz/summary.json`, and
+  `guardrails/reports/dst/summary.json`; mutation writes `guardrails/reports/mutation.json`.
+- `.github/CODEOWNERS` documents owned guardrail, workflow, package, and plan paths for trusted review. Branch
+  protection verification checks required contexts; enforced code-owner approval is an accepted residual risk in this
+  single-maintainer fork.
 - `guardrails/evidence.json` owns the core JVM evidence suites run by `guardrails evidence`.
 - `guardrails/policy.json` owns the tracked-path boundary and generated-artifact allowlist.
 

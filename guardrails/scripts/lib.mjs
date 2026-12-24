@@ -121,7 +121,7 @@ export function listTestSourceFiles(root) {
   return walkFiles(root).filter((rel) => rel.endsWith('Tests.scala'));
 }
 
-const CASE_PATTERN = /(?:\bin\s*(?:\{|\(|new\b|[A-Za-z_][\w.]*\s*[({])|\btest\s*\(|\bignore\s*\{|\brunAllTests\s*\()/g;
+const CASE_PATTERN = /(?:\bin\s*(?:\{|\(|new\b|[A-Za-z_][\w.]*\s*[({])|\bit\s*\(|\btest\s*\(|\bignore\s*\{|\brunAllTests\s*\()/g;
 
 export function countTestCases(source) {
   return (source.match(CASE_PATTERN) ?? []).length;

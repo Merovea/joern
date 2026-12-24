@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../lib.mjs';
 import { checkMutation } from '../check-mutation.mjs';
-import { classifyOutcome, commandFor, runMutationSuite, scoreResults, selectMutants } from '../mutation.mjs';
+import { classifyOutcome, commandFor, coverageResults, runMutationSuite, scoreResults, selectMutants } from '../mutation.mjs';
 import { copyRel, withTemp } from './helpers.mjs';
 
 const files = [
@@ -33,6 +33,8 @@ test('selectMutants returns smoke six and full ten', () => {
 test('mutation score and outcome classification are strict', () => {
   assert.equal(scoreResults([{ status: 'killed' }, { status: 'survived' }, { status: 'killed' }, { status: 'killed' }]), 75);
   assert.equal(scoreResults([{ status: 'invalid' }]), 0);
+  assert.equal(coverageResults([{ status: 'killed' }, { status: 'survived' }, { status: 'invalid' }]), (2 / 3) * 100);
+  assert.equal(coverageResults([]), 0);
   assert.equal(classifyOutcome(0, false, false), 'survived');
   assert.equal(classifyOutcome(1, false, false), 'killed');
   assert.equal(classifyOutcome(3, false, false), 'invalid');
@@ -82,6 +84,7 @@ test('runMutationSuite restores raw non-UTF8 bytes and kills the mutant', () => 
     const config = {
       version: 1,
       floor: 80,
+      coverageFloor: 100,
       timeoutMs: 30000,
       mutants: [
         {
@@ -104,7 +107,81 @@ test('runMutationSuite restores raw non-UTF8 bytes and kills the mutant', () => 
     const result = runMutationSuite(directory, 'smoke');
     assert.deepEqual(result.violations, []);
     assert.equal(result.report.mutants[0].status, 'killed');
+    assert.equal(result.report.coverage, 100);
+    assert.equal(result.report.coverageFloor, 100);
+    assert.equal(result.report.selected, 1);
+    assert.equal(result.report.configured, 1);
     assert.equal(readFileSync(join(directory, 'data.bin')).equals(original), true);
+  });
+});
+
+test('runMutationSuite rejects a missing coverageFloor and invalid mutant results', () => {
+  withTemp((directory) => {
+    mkdirSync(join(directory, 'guardrails/mutation'), { recursive: true });
+    writeFileSync(join(directory, 'data.bin'), 'TOKEN');
+    const config = {
+      version: 1,
+      floor: 80,
+      timeoutMs: 30000,
+      mutants: [
+        {
+          id: 'missing-floor',
+          tier: 'smoke',
+          language: 'javascript',
+          file: 'data.bin',
+          find: 'TOKEN',
+          replace: 'MUTATED',
+          reason: 'Missing coverage floor must fail closed.',
+          providers: { default: { testCommand: ['node', '-e', "process.exit(require('fs').readFileSync('data.bin').includes('MUTATED') ? 1 : 0)"] } }
+        }
+      ]
+    };
+    writeFileSync(join(directory, 'guardrails/mutation/config.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = runMutationSuite(directory, 'smoke');
+    assert.equal(result.violations.includes('mutation coverageFloor must be 100'), true);
+    assert.equal(result.report.coverageFloor, null);
+    assert.equal(result.report.mutants[0].status, 'killed');
+    assert.equal(result.report.coverage, 100);
+  });
+});
+
+test('runMutationSuite permits two survivors in a full floor-80 manifest', () => {
+  withTemp((directory) => {
+    mkdirSync(join(directory, 'guardrails/mutation'), { recursive: true });
+    writeFileSync(join(directory, 'data.bin'), 'T0T1T2T3T4T5T6T7T8T9');
+    const mutants = Array.from({ length: 10 }, (_, index) => ({
+      id: `mutant-${index}`,
+      tier: index < 6 ? 'smoke' : 'full',
+      language: 'javascript',
+      file: 'data.bin',
+      find: `T${index}`,
+      replace: `X${index}`,
+      reason: 'Count survivors against score floor 80.',
+      providers: {
+        default: {
+          testCommand: ['node', '-e', "process.exit(/X[0-7]/.test(require('fs').readFileSync('data.bin')) ? 1 : 0)"]
+        }
+      }
+    }));
+    const config = { version: 1, floor: 80, coverageFloor: 100, timeoutMs: 30000, mutants };
+    writeFileSync(join(directory, 'guardrails/mutation/config.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = runMutationSuite(directory, 'full');
+    assert.equal(result.violations.some((item) => item.includes('mutation score')), false);
+    assert.equal(result.report.score, 80);
+    assert.equal(result.report.coverage, 100);
+    assert.equal(result.report.mutants.filter((entry) => entry.status === 'survived').length, 2);
+  });
+});
+
+test('checkMutation rejects a missing or lowered coverageFloor', () => {
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const configPath = join(directory, 'guardrails/mutation/config.json');
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    config.coverageFloor = 99;
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = checkMutation(directory);
+    assert.equal(result.violations.includes('mutation coverageFloor must be integer 100'), true);
   });
 });
 
@@ -115,6 +192,7 @@ test('runMutationSuite rejects baseline precheck and missing commands', () => {
     const config = {
       version: 1,
       floor: 80,
+      coverageFloor: 100,
       timeoutMs: 30000,
       mutants: [
         {

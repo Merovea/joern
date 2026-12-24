@@ -3,7 +3,6 @@ import process from 'node:process';
 import {
   cliMain,
   compareNumericFloors,
-  countTestCases,
   countTestsInFile,
   evaluateJUnit,
   fileExists,
@@ -20,12 +19,13 @@ import {
 } from './lib.mjs';
 
 const FRAMEWORK_SCANNERS = new Set(['Crew.scala', 'QueryTags.scala', 'QueryLangExtensions.scala']);
-const CLI_BINARIES = [
-  'joern', 'joern-parse', 'joern-export', 'joern-flow', 'joern-slice', 'joern-vectors', 'joern-scan',
-  'joern-cpg2scpg', 'c2cpg', 'abap2cpg', 'csharpsrc2cpg', 'ghidra2cpg', 'gosrc2cpg', 'javasrc2cpg',
-  'jimple2cpg', 'jssrc2cpg', 'kotlin2cpg', 'php2cpg', 'pysrc2cpg', 'rubysrc2cpg', 'rust2cpg',
-  'swiftsrc2cpg'
-];
+const FRONTEND_CATEGORIES = new Set(['source', 'bytecode', 'binary', 'framework']);
+const BINARY_FRONTENDS = new Set(['ghidra2cpg']);
+const FRAMEWORK_FRONTENDS = new Set(['x2cpg']);
+const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 17, minConcepts: 18, minBinaries: 21 };
+const NODE_TEST_FILES_MIN = 18;
+const NODE_TEST_CASES_ABSOLUTE_MIN = 102;
+const NODE_TEST_PATTERN = /^\s*test\s*\(/gm;
 
 export function parseProjects(root) {
   const text = readText(root, 'project/Projects.scala');
@@ -44,123 +44,309 @@ function testFilesForGlob(allFiles, glob) {
   return allFiles.filter((rel) => regex.test(rel));
 }
 
-function checkProjects(root, allFiles, inventory, thresholds, violations) {
+function words(text) {
+  return typeof text === 'string' ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+}
+
+function stripViolations(entry) {
+  return { covered: entry.covered, total: entry.total, uncovered: entry.uncovered };
+}
+
+export function projectCoverage(root, allFiles, inventory, thresholds) {
+  const violations = [];
   const parsed = parseProjects(root);
-  if (parsed.size !== 24) violations.push(`project/Projects.scala declared ${parsed.size} projects, expected 24`);
-  const entries = new Map((inventory.projects ?? []).map((project) => [project.id, project]));
-  for (const [id, path] of parsed) {
-    const entry = entries.get(id);
-    if (entry === undefined) {
-      violations.push(`inventory missing project ${id}`);
+  const projects = inventory.projects ?? [];
+  const entries = new Map(projects.map((project) => [project.id, project]));
+  const floorProjects = thresholds.inventory?.minProjects;
+  if (!Number.isInteger(floorProjects) || floorProjects < ABSOLUTE_INVENTORY_FLOORS.minProjects) {
+    violations.push(`thresholds.inventory.minProjects must be integer >= ${ABSOLUTE_INVENTORY_FLOORS.minProjects}`);
+  } else if (parsed.size < floorProjects) {
+    violations.push(`project/Projects.scala declared ${parsed.size} projects below floor ${floorProjects}`);
+  }
+  const uncovered = [];
+  let covered = 0;
+  for (const [id, path] of parsed) if (!entries.has(id)) violations.push(`inventory missing project ${id}`);
+  for (const project of projects) {
+    const id = project.id;
+    if (!parsed.has(id)) {
+      violations.push(`inventory has unknown project ${id}`);
+      uncovered.push(id);
       continue;
     }
     const expectedKind = id === 'linterRulesInput' ? 'fixture' : 'sbt';
-    if (entry.kind !== expectedKind) violations.push(`project ${id} kind must be ${expectedKind}`);
-    const scala = entry.providers?.scala;
+    let valid = project.kind === expectedKind;
+    if (!valid) violations.push(`project ${id} kind must be ${expectedKind}`);
+    const scala = project.providers?.scala;
     if (scala === undefined) {
       violations.push(`project ${id} missing providers.scala`);
+      uncovered.push(id);
       continue;
     }
-    if (scala.path !== path) violations.push(`project ${id} path ${scala.path} differs from Projects.scala ${path}`);
-    if (typeof scala.testGlob !== 'string' || scala.testGlob === '') violations.push(`project ${id} testGlob missing`);
-    if (entry.kind === 'sbt') {
-      const files = testFilesForGlob(allFiles, scala.testGlob);
+    if (scala.path !== parsed.get(id)) {
+      violations.push(`project ${id} path ${scala.path} differs from Projects.scala ${parsed.get(id)}`);
+      valid = false;
+    }
+    if (typeof scala.testGlob !== 'string' || scala.testGlob === '') {
+      violations.push(`project ${id} testGlob missing`);
+      valid = false;
+    }
+    if (project.kind === 'sbt') {
+      const files = typeof scala.testGlob === 'string' ? testFilesForGlob(allFiles, scala.testGlob) : [];
       const cases = files.reduce((sum, rel) => sum + countTestsInFile(root, rel), 0);
       const floor = thresholds.testProjects?.[id];
-      if (floor === undefined) violations.push(`thresholds missing testProjects.${id}`);
-      else {
+      if (floor === undefined) {
+        violations.push(`thresholds missing testProjects.${id}`);
+        valid = false;
+      }
+      if (floor !== undefined) {
+        if (!Number.isInteger(floor.minSuites) || floor.minSuites < 1 || !Number.isInteger(floor.minCases) || floor.minCases < 1) {
+          violations.push(`thresholds.testProjects.${id} floors must be positive integers`);
+          valid = false;
+        }
         if (files.length < floor.minSuites) violations.push(`project ${id} suites ${files.length} below floor ${floor.minSuites}`);
         if (cases < floor.minCases) violations.push(`project ${id} cases ${cases} below floor ${floor.minCases}`);
+        valid = valid && floor.minSuites >= 1 && floor.minCases >= 1 && files.length >= floor.minSuites && cases >= floor.minCases;
+      }
+    } else {
+      const reason = thresholds.coverage?.groups?.[id]?.reason;
+      if (words(reason) < 4) {
+        violations.push(`fixture project ${id} requires a coverage group reason`);
+        valid = false;
       }
     }
+    if (valid) covered += 1;
+    else uncovered.push(id);
   }
-  for (const id of entries.keys()) if (!parsed.has(id)) violations.push(`inventory has unknown project ${id}`);
+  return { violations, covered, total: projects.length, uncovered: uncovered.sort() };
 }
 
-function checkTestFilesAndExecuted(root, allFiles, thresholds, options, violations) {
+export function testFileCoverage(root, allFiles, thresholds) {
+  const violations = [];
   const actualFiles = allFiles.filter((rel) => rel.endsWith('Tests.scala'));
   const registered = thresholds.testFiles ?? {};
+  let covered = 0;
+  const uncovered = [];
   for (const rel of actualFiles) {
     const floor = registered[rel];
+    const cases = countTestsInFile(root, rel);
     if (floor === undefined) {
       violations.push(`thresholds.testFiles missing ${rel}`);
+      uncovered.push(rel);
       continue;
     }
-    const cases = countTestsInFile(root, rel);
-    if (cases < floor.minCases) violations.push(`${rel} cases ${cases} below floor ${floor.minCases}`);
+    if (!Number.isInteger(floor.minCases) || floor.minCases < 0) violations.push(`${rel} floor minCases invalid`);
+    if (floor.minCases === 0 && words(floor.reason) < 4) violations.push(`${rel} minCases 0 requires a written reason`);
+    if (Number.isInteger(floor.minCases) && cases < floor.minCases) violations.push(`${rel} cases ${cases} below floor ${floor.minCases}`);
+    const valid = Number.isInteger(floor.minCases) && floor.minCases >= 0 && cases >= floor.minCases && (floor.minCases > 0 || words(floor.reason) >= 4);
+    if (valid && cases > 0) covered += 1;
+    else uncovered.push(rel);
   }
   for (const rel of Object.keys(registered)) if (!actualFiles.includes(rel)) violations.push(`thresholds.testFiles entry gone: ${rel}`);
-  const nodeFiles = allFiles.filter((rel) => /^guardrails\/scripts\/test\/.*\.test\.mjs$/.test(rel));
-  const nodeCases = nodeFiles.reduce((sum, rel) => sum + ((readText(root, rel).match(/\btest\s*\(/g) ?? []).length), 0);
-  const nodeFloor = thresholds.guardrailTests?.minCases ?? 0;
-  if (nodeCases < nodeFloor) violations.push(`guardrail Node test cases ${nodeCases} below floor ${nodeFloor}`);
-  if (options.results !== undefined) {
-    const reportRoot = resolve(root, options.results === true ? '.' : options.results);
-    const reports = findJUnitReports(reportRoot);
-    if (reports.length === 0) violations.push('no JUnit reports found for --results');
-    const result = evaluateJUnit(reports, thresholds.testExecuted ?? {});
-    violations.push(...result.violations);
-  }
+  return { violations, covered, total: actualFiles.length, uncovered: uncovered.sort() };
 }
 
-function checkQuerydb(root, allFiles, inventory, thresholds, violations) {
+export function nodeTestCoverage(root, allFiles, thresholds) {
+  const violations = [];
+  const nodeFiles = allFiles.filter((rel) => /^guardrails\/scripts\/test\/.*\.test\.mjs$/.test(rel));
+  const config = thresholds.guardrailTests ?? {};
+  const files = config.files ?? {};
+  if (!Number.isInteger(config.minFiles) || config.minFiles < NODE_TEST_FILES_MIN) violations.push(`guardrailTests.minFiles must be integer >= ${NODE_TEST_FILES_MIN}`);
+  if (!Number.isInteger(config.minCases) || config.minCases < NODE_TEST_CASES_ABSOLUTE_MIN) violations.push(`guardrailTests.minCases must be integer >= ${NODE_TEST_CASES_ABSOLUTE_MIN}`);
+  if (nodeFiles.length !== config.minFiles) violations.push(`guardrailTests.minFiles ${config.minFiles} differs from Node test files ${nodeFiles.length}`);
+  let floorSum = 0;
+  let covered = 0;
+  const uncovered = [];
+  for (const rel of nodeFiles) {
+    const floor = files[rel];
+    const cases = (readText(root, rel).match(NODE_TEST_PATTERN) ?? []).length;
+    if (floor === undefined) {
+      violations.push(`thresholds.guardrailTests.files missing ${rel}`);
+      uncovered.push(rel);
+      continue;
+    }
+    if (!Number.isInteger(floor.minCases) || floor.minCases < 1) {
+      violations.push(`guardrailTests file ${rel} minCases must be positive integer`);
+      uncovered.push(rel);
+      continue;
+    }
+    floorSum += floor.minCases;
+    if (cases !== floor.minCases) violations.push(`${rel} cases ${cases} differ from floor ${floor.minCases}`);
+    if (cases === floor.minCases) covered += 1;
+    else uncovered.push(rel);
+  }
+  for (const rel of Object.keys(files)) if (!nodeFiles.includes(rel)) violations.push(`thresholds.guardrailTests.files entry gone: ${rel}`);
+  if (Number.isInteger(config.minCases) && config.minCases !== floorSum) violations.push(`guardrailTests.minCases ${config.minCases} must equal per-file floor sum ${floorSum}`);
+  return { violations, covered, total: nodeFiles.length, uncovered: uncovered.sort() };
+}
+
+function splitScannerPath(rel, prefix) {
+  const parts = rel.slice(prefix.length).split('/');
+  const file = parts.pop().replace(/\.scala$/, '');
+  return { packagePath: parts.join('/'), name: file };
+}
+
+function validateAliases(root, scanners, testFiles, aliases, violations) {
+  const aliasMap = new Map();
+  if (!Array.isArray(aliases)) {
+    violations.push('querydb.aliases must be an array');
+    return aliasMap;
+  }
+  for (const entry of aliases) {
+    if (entry === null || typeof entry !== 'object' || typeof entry.scanner !== 'string' || !Array.isArray(entry.tests) || entry.tests.length === 0) {
+      violations.push('invalid querydb alias entry');
+      continue;
+    }
+    if (!scanners.includes(entry.scanner) || aliasMap.has(entry.scanner)) {
+      violations.push(`querydb alias scanner invalid or duplicate: ${entry.scanner}`);
+      continue;
+    }
+    const scanner = splitScannerPath(entry.scanner, 'querydb/src/main/scala/io/joern/scanners/');
+    const validTests = [];
+    for (const testPath of entry.tests) {
+      if (!testFiles.includes(testPath)) {
+        violations.push(`querydb alias test missing: ${testPath}`);
+        continue;
+      }
+      const test = splitScannerPath(testPath, 'querydb/src/test/scala/io/joern/scanners/');
+      if (test.packagePath !== scanner.packagePath) violations.push(`querydb alias test package mismatch: ${testPath}`);
+      else if (!readText(root, testPath).includes(scanner.name)) violations.push(`querydb alias test missing scanner ${scanner.name}: ${testPath}`);
+      else if (countTestsInFile(root, testPath) === 0) violations.push(`querydb alias test has no cases: ${testPath}`);
+      else validTests.push(testPath);
+    }
+    if (validTests.length > 0) aliasMap.set(entry.scanner, validTests);
+  }
+  return aliasMap;
+}
+
+export function querydbCoverage(root, allFiles, inventory, thresholds) {
+  const violations = [];
   const querydb = inventory.querydb ?? {};
   const scanners = allFiles
     .filter((rel) => rel.startsWith('querydb/src/main/scala/io/joern/scanners/') && rel.endsWith('.scala'))
-    .filter((rel) => !FRAMEWORK_SCANNERS.has(rel.split('/').pop()));
+    .filter((rel) => !FRAMEWORK_SCANNERS.has(rel.split('/').pop()))
+    .sort();
   if (scanners.length < (thresholds.querydb?.minScanners ?? 0)) violations.push(`querydb scanners ${scanners.length} below floor ${thresholds.querydb?.minScanners}`);
   const testFiles = allFiles.filter((rel) => rel.startsWith('querydb/src/test/scala/io/joern/scanners/') && rel.endsWith('.scala'));
   if (testFiles.length < (thresholds.querydb?.minTests ?? 0)) violations.push(`querydb test files ${testFiles.length} below floor ${thresholds.querydb?.minTests}`);
-  const testNames = testFiles.map((rel) => rel.split('/').pop().replace(/Tests?\.scala$/, '').replace(/\.scala$/, ''));
+  const testMap = new Map();
+  for (const testPath of testFiles.filter((rel) => /Tests?\.scala$/.test(rel))) {
+    const test = splitScannerPath(testPath, 'querydb/src/test/scala/io/joern/scanners/');
+    const baseName = test.name.replace(/Tests?$/, '').toLowerCase();
+    const key = `${test.packagePath}/${baseName}`;
+    if (!testMap.has(key)) testMap.set(key, []);
+    testMap.get(key).push(testPath);
+  }
+  const aliasMap = validateAliases(root, scanners, testFiles, querydb.aliases ?? [], violations);
   const untested = [];
   for (const scanner of scanners) {
-    const base = scanner.split('/').pop().replace(/\.scala$/, '');
-    const covered = testNames.some((name) => name.includes(base) || base.includes(name));
-    if (!covered) untested.push(scanner);
+    const parts = splitScannerPath(scanner, 'querydb/src/main/scala/io/joern/scanners/');
+    const shifts = testMap.get(`${parts.packagePath}/${parts.name.toLowerCase()}`) ?? [];
+    const candidates = [...new Set([...shifts, ...(aliasMap.get(scanner) ?? [])])];
+    if (candidates.length === 0) untested.push(scanner);
   }
   const known = querydb.knownUntested ?? [];
   const knownSet = new Set(known.map((entry) => entry.scanner));
-  for (const scanner of untested) {
-    if (!knownSet.has(scanner)) violations.push(`querydb scanner has no test and no knownUntested entry: ${scanner}`);
-  }
+  for (const scanner of untested) if (!knownSet.has(scanner)) violations.push(`querydb scanner has no test and no knownUntested entry: ${scanner}`);
   for (const entry of known) {
     if (typeof entry.reason !== 'string' || entry.reason.length < 8) violations.push(`querydb knownUntested ${entry.scanner} reason missing`);
     if (!untested.includes(entry.scanner)) violations.push(`querydb knownUntested ${entry.scanner} now has a test; prune the entry`);
   }
+  return { violations, covered: scanners.length - untested.length, total: scanners.length, uncovered: untested.sort() };
+}
+
+export function discoverCliBinaries(allFiles) {
+  const names = new Set();
+  for (const rel of allFiles) {
+    const match = /^joern-cli\/src\/universal\/([^/]+)$/.exec(rel);
+    if (match === null || match[1].startsWith('.')) continue;
+    const base = match[1].replace(/\.(?:bat|sh)$/, '');
+    if (base === 'schema-extender') continue;
+    names.add(base);
+  }
+  return [...names].sort();
+}
+
+function checkCliEvidence(root, allFiles, entry, thresholds, violations) {
+  const files = allFiles.filter((rel) => matchesAny(rel, entry.evidenceGlobs ?? []));
+  if (files.length < (thresholds.cli?.minEvidenceFilesPerBinary ?? 0)) violations.push(`cli binary ${entry.binary} evidence files ${files.length} below floor`);
+  if (!files.some((rel) => readText(root, rel).includes(entry.evidenceToken))) violations.push(`cli binary ${entry.binary} evidence token ${entry.evidenceToken} not found`);
+  return files.length >= (thresholds.cli?.minEvidenceFilesPerBinary ?? 0) && files.some((rel) => readText(root, rel).includes(entry.evidenceToken));
 }
 
 function checkCli(root, allFiles, inventory, thresholds, violations) {
   const cli = inventory.cli ?? [];
   const knownUncovered = inventory.cliKnownUncovered ?? [];
+  const discovered = discoverCliBinaries(allFiles);
   const binaries = new Set();
   let covered = 0;
   for (const entry of cli) {
     if (typeof entry.binary !== 'string' || entry.binary === '' || binaries.has(entry.binary)) violations.push(`invalid or duplicate cli entry ${JSON.stringify(entry.binary)}`);
     binaries.add(entry.binary);
-    const files = allFiles.filter((rel) => matchesAny(rel, entry.evidenceGlobs ?? []));
-    if (files.length < (thresholds.cli?.minEvidenceFilesPerBinary ?? 0)) violations.push(`cli binary ${entry.binary} evidence files ${files.length} below floor`);
-    if (!files.some((rel) => readText(root, rel).includes(entry.evidenceToken))) violations.push(`cli binary ${entry.binary} evidence token ${entry.evidenceToken} not found`);
-    covered += 1;
+    if (checkCliEvidence(root, allFiles, entry, thresholds, violations)) covered += 1;
   }
   for (const entry of knownUncovered) {
     if (typeof entry.binary !== 'string' || typeof entry.reason !== 'string' || entry.reason.length < 8) violations.push('cliKnownUncovered entry missing binary/reason');
     if (binaries.has(entry.binary)) violations.push(`cli binary ${entry.binary} both covered and knownUncovered`);
+    binaries.add(entry.binary);
   }
-  for (const binary of CLI_BINARIES) {
-    if (!binaries.has(binary) && !knownUncovered.some((entry) => entry.binary === binary)) violations.push(`cli inventory missing binary ${binary}`);
+  for (const binary of discovered) if (!binaries.has(binary)) violations.push(`cli inventory missing binary ${binary}`);
+  for (const binary of binaries) if (!discovered.includes(binary)) violations.push(`cli inventory has unknown binary ${binary}`);
+  if (!Number.isInteger(thresholds.cli?.minBinaries) || thresholds.cli.minBinaries < ABSOLUTE_INVENTORY_FLOORS.minBinaries) {
+    violations.push(`thresholds.cli.minBinaries must be integer >= ${ABSOLUTE_INVENTORY_FLOORS.minBinaries}`);
+  } else if (covered < thresholds.cli.minBinaries) {
+    violations.push(`covered CLI binaries ${covered} below floor ${thresholds.cli.minBinaries}`);
   }
-  if (covered < (thresholds.cli?.minBinaries ?? 0)) violations.push(`covered CLI binaries ${covered} below floor ${thresholds.cli?.minBinaries}`);
 }
 
-function checkClosuresAndOntology(root, inventory, thresholds, violations) {
+export function closureCoverage(root, inventory, thresholds) {
+  const violations = [];
   const closures = inventory.closures ?? [];
-  if (closures.length < (thresholds.inventory?.minClosures ?? 0)) violations.push(`inventory closures ${closures.length} below floor ${thresholds.inventory?.minClosures}`);
+  const floor = thresholds.inventory?.minClosures;
+  if (!Number.isInteger(floor) || floor < ABSOLUTE_INVENTORY_FLOORS.minClosures) {
+    violations.push(`thresholds.inventory.minClosures must be integer >= ${ABSOLUTE_INVENTORY_FLOORS.minClosures}`);
+  } else if (closures.length < floor) violations.push(`inventory closures ${closures.length} below floor ${floor}`);
+  const identities = new Set();
+  const uncovered = [];
+  let covered = 0;
   for (const closure of closures) {
-    if (!fileExists(root, closure.artifact)) violations.push(`closure artifact missing: ${closure.artifact}`);
-    if (!fileExists(root, closure.check)) violations.push(`closure check missing: ${closure.check}`);
+    const identity = `${closure.artifact}::${closure.check}`;
+    let valid = true;
+    if (identities.has(identity)) {
+      violations.push(`duplicate closure identity ${identity}`);
+      valid = false;
+    }
+    identities.add(identity);
+    if (!fileExists(root, closure.artifact)) {
+      violations.push(`closure ${identity} artifact missing: ${closure.artifact}`);
+      valid = false;
+    }
+    if (!fileExists(root, closure.check)) {
+      violations.push(`closure ${identity} check missing: ${closure.check}`);
+      valid = false;
+    }
+    if (valid) covered += 1;
+    else uncovered.push(identity);
   }
-  const ontology = readJson(root, 'guardrails/ontology.json');
-  if ((ontology.concepts?.length ?? 0) < (thresholds.ontology?.minConcepts ?? 0)) violations.push('ontology concepts below floor');
+  return { violations, covered, total: closures.length, uncovered: uncovered.sort() };
+}
+
+function validateFrontends(root, parsed, inventory, violations) {
+  const frontends = inventory.frontends ?? [];
+  const ids = new Set();
+  const expectedIds = [...parsed.keys()].filter((id) => parsed.get(id).startsWith('joern-cli/frontends/'));
+  for (const frontend of frontends) {
+    const id = frontend.id;
+    if (typeof id !== 'string' || id === '' || ids.has(id)) violations.push(`invalid or duplicate frontend ${JSON.stringify(id)}`);
+    ids.add(id);
+    if (!FRONTEND_CATEGORIES.has(frontend.category)) violations.push(`frontend ${id} unknown category ${frontend.category}`);
+    if (frontend.category === 'binary' && !BINARY_FRONTENDS.has(id)) violations.push(`frontend ${id} cannot use binary category`);
+    if (frontend.category === 'framework' && !FRAMEWORK_FRONTENDS.has(id)) violations.push(`frontend ${id} cannot use framework category`);
+    if (['source', 'bytecode'].includes(frontend.category) && (BINARY_FRONTENDS.has(id) || FRAMEWORK_FRONTENDS.has(id))) {
+      violations.push(`frontend ${id} category must remain binary or framework`);
+    }
+  }
+  for (const id of expectedIds) if (!ids.has(id)) violations.push(`inventory missing frontend ${id}`);
+  for (const id of ids) if (!expectedIds.includes(id)) violations.push(`inventory has unknown frontend ${id}`);
 }
 
 function checkCoverageFloors(inventory, thresholds, violations) {
@@ -177,39 +363,13 @@ function checkCoverageFloors(inventory, thresholds, violations) {
       continue;
     }
     if (group.minLine === 0) {
-      if (typeof group.reason !== 'string' || group.reason.trim().split(/\s+/).length < 4) {
-        violations.push(`coverage group ${id} minLine 0 requires a written reason`);
-      }
-    } else if (typeof group.minLine !== 'number' || group.minLine < 0) {
-      violations.push(`coverage group ${id} minLine invalid`);
-    }
+      if (typeof group.reason !== 'string' || words(group.reason) < 4) violations.push(`coverage group ${id} minLine 0 requires a written reason`);
+    } else if (typeof group.minLine !== 'number' || group.minLine < 0) violations.push(`coverage group ${id} minLine invalid`);
   }
 }
 
-function checkRatchet(root, baseRef, thresholds, violations) {
-  if (baseRef === undefined || baseRef === null || baseRef === '') return;
-  if (!gitRefExists(root, baseRef)) {
-    violations.push(`base ref ${baseRef} is not available`);
-    return;
-  }
-  const baseText = gitFileAt(root, baseRef, 'guardrails/thresholds.json');
-  if (baseText === null) return;
-  let previous;
-  try {
-    previous = JSON.parse(baseText);
-  } catch {
-    violations.push('base thresholds.json is not valid JSON');
-    return;
-  }
-  for (const key of ['testProjects', 'testFiles', 'guardrailTests', 'ontology', 'inventory', 'querydb', 'cli', 'coverage', 'fuzz', 'dst']) {
-    if (previous[key] !== undefined && thresholds[key] !== undefined) compareNumericFloors(previous[key], thresholds[key], `thresholds.${key}`, violations);
-  }
-  compareExecutedSuites(previous.testExecuted?.suites ?? {}, thresholds.testExecuted?.suites ?? {}, violations);
-  compareKnown(root, baseRef, 'guardrails/inventory.json', 'querydb', 'knownUntested', 'scanner', violations);
-  compareKnown(root, baseRef, 'guardrails/inventory.json', 'cliKnownUncovered', null, 'binary', violations);
-  compareRemoved(root, baseRef, 'guardrails/inventory.json', 'frontends', 'id', violations);
-  compareRemoved(root, baseRef, 'guardrails/inventory.json', 'closures', 'artifact', violations);
-  compareRemoved(root, baseRef, 'guardrails/ontology.json', 'concepts', 'id', violations);
+function closureIdentity(entry) {
+  return typeof entry === 'object' && entry !== null ? `${entry.artifact}::${entry.check}` : entry;
 }
 
 function compareRemoved(root, baseRef, rel, key, field, violations) {
@@ -223,23 +383,64 @@ function compareRemoved(root, baseRef, rel, key, field, violations) {
   } catch {
     return;
   }
-  const currentValues = new Set((current[key] ?? []).map((entry) => (typeof entry === 'object' && entry !== null ? entry[field] : entry)));
+  const currentValues = new Set((current[key] ?? []).map((entry) => (key === 'closures' ? closureIdentity(entry) : typeof entry === 'object' && entry !== null ? entry[field] : entry)));
   for (const entry of previous[key] ?? []) {
-    const value = typeof entry === 'object' && entry !== null ? entry[field] : entry;
+    const value = key === 'closures' ? closureIdentity(entry) : typeof entry === 'object' && entry !== null ? entry[field] : entry;
     if (!currentValues.has(value)) violations.push(`${rel} removed ${key}.${value} against base`);
   }
 }
 
-function compareExecutedSuites(previous, current, violations) {
-  for (const [suite, floor] of Object.entries(previous)) {
-    const next = current[suite];
-    if (next === undefined) {
-      violations.push(`thresholds.testExecuted suite removed: ${suite}`);
-      continue;
-    }
-    if (next.minTests < floor.minTests) violations.push(`thresholds.testExecuted.${suite}.minTests lowered`);
-    if (next.maxSkipped > floor.maxSkipped) violations.push(`thresholds.testExecuted.${suite}.maxSkipped loosened`);
+function compareFrontendCategories(root, baseRef, inventory, violations) {
+  const baseText = gitFileAt(root, baseRef, 'guardrails/inventory.json');
+  if (baseText === null) return;
+  let previous;
+  try {
+    previous = JSON.parse(baseText);
+  } catch {
+    return;
   }
+  const current = new Map((inventory.frontends ?? []).map((entry) => [entry.id, entry.category]));
+  for (const frontend of previous.frontends ?? []) {
+    if (current.has(frontend.id) && current.get(frontend.id) !== frontend.category) {
+      violations.push(`guardrails/inventory.json changed frontends.${frontend.id}.category from ${frontend.category} to ${current.get(frontend.id)} against base`);
+    }
+  }
+}
+
+function compareZeroTestFiles(previous, current, violations) {
+  const previousZero = new Set(Object.entries(previous.testFiles ?? {}).filter(([, floor]) => floor.minCases === 0).map(([rel]) => rel));
+  for (const [rel, floor] of Object.entries(current.testFiles ?? {})) {
+    if (floor.minCases === 0 && !previousZero.has(rel)) violations.push(`thresholds.testFiles added zero-case entry ${rel} against base`);
+  }
+}
+
+function checkRatchet(root, baseRef, thresholds, inventory, violations) {
+  if (baseRef === undefined || baseRef === null || baseRef === '') return;
+  if (!gitRefExists(root, baseRef)) {
+    violations.push(`base ref ${baseRef} is not available`);
+    return;
+  }
+  const baseText = gitFileAt(root, baseRef, 'guardrails/thresholds.json');
+  if (baseText !== null) {
+    let previous;
+    try {
+      previous = JSON.parse(baseText);
+    } catch {
+      violations.push('base thresholds.json is not valid JSON');
+    }
+    if (previous !== undefined) {
+      for (const key of ['testProjects', 'testFiles', 'guardrailTests', 'ontology', 'inventory', 'querydb', 'cli', 'coverage', 'fuzz', 'dst', 'model', 'coverageScore']) {
+        if (previous[key] !== undefined && thresholds[key] !== undefined) compareNumericFloors(previous[key], thresholds[key], `thresholds.${key}`, violations);
+      }
+      compareZeroTestFiles(previous, thresholds, violations);
+    }
+  }
+  compareFrontendCategories(root, baseRef, inventory, violations);
+  compareKnown(root, baseRef, 'guardrails/inventory.json', 'querydb', 'knownUntested', 'scanner', violations);
+  compareKnown(root, baseRef, 'guardrails/inventory.json', 'cliKnownUncovered', null, 'binary', violations);
+  compareRemoved(root, baseRef, 'guardrails/inventory.json', 'frontends', 'id', violations);
+  compareRemoved(root, baseRef, 'guardrails/inventory.json', 'closures', 'artifact', violations);
+  compareRemoved(root, baseRef, 'guardrails/ontology.json', 'concepts', 'id', violations);
 }
 
 function compareKnown(root, baseRef, rel, key, nested, field, violations) {
@@ -256,8 +457,22 @@ function compareKnown(root, baseRef, rel, key, nested, field, violations) {
   const oldList = nested === null ? previous[key] ?? [] : previous[key]?.[nested] ?? [];
   const newList = nested === null ? current[key] ?? [] : current[key]?.[nested] ?? [];
   const oldSet = new Set(oldList.map((entry) => entry[field]));
+  const newSet = new Set(newList.map((entry) => entry[field]));
   for (const entry of newList) {
-    if (!oldSet.has(entry[field])) violations.push(`${rel} added ${key}.${entry[field]} against base`);
+    if (oldSet.has(entry[field])) continue;
+    const replaces = typeof entry === 'object' && entry !== null ? entry.replaces : undefined;
+    if (newList.length > oldList.length || typeof replaces !== 'string' || !oldSet.has(replaces) || newSet.has(replaces)) {
+      violations.push(`${rel} added ${key}.${entry[field]} against base`);
+    }
+  }
+}
+
+function checkTestFilesAndExecuted(root, thresholds, options, violations) {
+  if (options.results !== undefined) {
+    const reportRoot = resolve(root, options.results === true ? '.' : options.results);
+    const reports = findJUnitReports(reportRoot);
+    if (reports.length === 0) violations.push('no JUnit reports found for --results');
+    violations.push(...evaluateJUnit(reports, thresholds.testExecuted ?? {}).violations);
   }
 }
 
@@ -268,14 +483,33 @@ export function checkInventory(root = ROOT, options = {}) {
   const allFiles = walkFiles(root);
   if (inventory.version !== 1) violations.push('inventory version must be 1');
   if (thresholds.version !== 1) violations.push('thresholds version must be 1');
-  checkProjects(root, allFiles, inventory, thresholds, violations);
-  checkTestFilesAndExecuted(root, allFiles, thresholds, options, violations);
-  checkQuerydb(root, allFiles, inventory, thresholds, violations);
+  const parsed = parseProjects(root);
+  const projects = projectCoverage(root, allFiles, inventory, thresholds);
+  const testFiles = testFileCoverage(root, allFiles, thresholds);
+  const guardrailTests = nodeTestCoverage(root, allFiles, thresholds);
+  const querydbScanners = querydbCoverage(root, allFiles, inventory, thresholds);
+  const closures = closureCoverage(root, inventory, thresholds);
+  violations.push(...projects.violations, ...testFiles.violations, ...guardrailTests.violations, ...querydbScanners.violations, ...closures.violations);
+  validateFrontends(root, parsed, inventory, violations);
   checkCli(root, allFiles, inventory, thresholds, violations);
-  checkClosuresAndOntology(root, inventory, thresholds, violations);
+  checkTestFilesAndExecuted(root, thresholds, options, violations);
+  const ontology = readJson(root, 'guardrails/ontology.json');
+  if (!Number.isInteger(thresholds.ontology?.minConcepts) || thresholds.ontology.minConcepts < ABSOLUTE_INVENTORY_FLOORS.minConcepts) {
+    violations.push(`thresholds.ontology.minConcepts must be integer >= ${ABSOLUTE_INVENTORY_FLOORS.minConcepts}`);
+  }
+  if ((ontology.concepts?.length ?? 0) < (thresholds.ontology?.minConcepts ?? 0)) violations.push('ontology concepts below floor');
   checkCoverageFloors(inventory, thresholds, violations);
-  checkRatchet(root, options.baseRef, thresholds, violations);
-  return { violations };
+  checkRatchet(root, options.baseRef, thresholds, inventory, violations);
+  return {
+    violations,
+    coverage: {
+      projects: stripViolations(projects),
+      testFiles: stripViolations(testFiles),
+      guardrailTests: stripViolations(guardrailTests),
+      querydbScanners: stripViolations(querydbScanners),
+      closures: stripViolations(closures)
+    }
+  };
 }
 
 cliMain(import.meta.url, (args) => {

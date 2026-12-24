@@ -153,6 +153,23 @@ object GuardrailFuzzSupport {
       successCount >= targetValue.minCpgInputs,
       s"$frontend produced $successCount queryable CPGs, floor ${targetValue.minCpgInputs}"
     )
+    val (seedValues, caseCount) = seeds()
+    val validCount              = validInputs.length
+    val hostileCount            = hostileEntries(frontend).length
+    val generatedCount          = seedValues.length * caseCount
+    GuardrailRuntimeReport.writeFuzz(
+      root(),
+      frontend,
+      targetValue.kind,
+      nightly,
+      seedValues.length,
+      caseCount,
+      validCount,
+      hostileCount,
+      generatedCount,
+      0,
+      validCount + hostileCount + generatedCount
+    )
   }
 
   def runBytecodeTarget(
@@ -194,6 +211,23 @@ object GuardrailFuzzSupport {
     require(
       allValid.size >= targetValue.minCpgInputs,
       s"$frontend valid bytecode count ${allValid.size} below floor ${targetValue.minCpgInputs}"
+    )
+    val validCount     = validBytes.length
+    val hostileCount   = hostileBytes.length
+    val generatedCount = generatedBytes.length
+    val baselineCount  = baselineResources.length
+    GuardrailRuntimeReport.writeFuzz(
+      root(),
+      frontend,
+      targetValue.kind,
+      nightly,
+      allSeeds.length,
+      cases,
+      validCount,
+      hostileCount,
+      generatedCount,
+      baselineCount,
+      validCount + hostileCount + generatedCount + baselineCount
     )
   }
 

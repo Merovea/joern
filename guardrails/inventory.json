@@ -502,16 +502,17 @@
         "reason": "Upstream query bundle CrossSiteScripting ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
       },
       {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/java/DangerousFunctions.scala",
+        "reason": "Upstream query bundle DangerousFunctions ships without a Java regression suite under querydb/src/test/scala; the C and Ghidra tests do not cover the Java scanner, so it is tracked as accepted debt.",
+        "replaces": "querydb/src/main/scala/io/joern/scanners/php/PhpJoern.scala"
+      },
+      {
         "scanner": "querydb/src/main/scala/io/joern/scanners/java/SQLInjection.scala",
         "reason": "Upstream query bundle SQLInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
       },
       {
         "scanner": "querydb/src/main/scala/io/joern/scanners/java/SpringExpressionLanguageInjection.scala",
         "reason": "Upstream query bundle SpringExpressionLanguageInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/php/PhpJoern.scala",
-        "reason": "Upstream query bundle PhpJoern ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
       },
       {
         "scanner": "querydb/src/main/scala/io/joern/scanners/php/SQLInjection.scala",
@@ -524,6 +525,21 @@
       {
         "scanner": "querydb/src/main/scala/io/joern/scanners/php/TwigTemplateInjection.scala",
         "reason": "Upstream query bundle TwigTemplateInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
+      }
+    ],
+    "aliases": [
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/c/CopyLoops.scala",
+        "tests": [
+          "querydb/src/test/scala/io/joern/scanners/c/CopyLoopTests.scala"
+        ]
+      },
+      {
+        "scanner": "querydb/src/main/scala/io/joern/scanners/android/ArbitraryFileWrites.scala",
+        "tests": [
+          "querydb/src/test/scala/io/joern/scanners/android/ArbitraryFileWritesJavaTests.scala",
+          "querydb/src/test/scala/io/joern/scanners/android/ArbitraryFileWritesKotlinTests.scala"
+        ]
       }
     ]
   },
@@ -762,6 +778,14 @@
     },
     {
       "artifact": "docs/plans/joern-guardrails.md",
+      "check": "guardrails/scripts/check-planning.mjs"
+    },
+    {
+      "artifact": "guardrails/thresholds.json",
+      "check": "guardrails/scripts/check-coverage-score.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-deep-pr-checks.md",
       "check": "guardrails/scripts/check-planning.mjs"
     }
   ]

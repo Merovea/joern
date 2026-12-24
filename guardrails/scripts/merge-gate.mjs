@@ -44,22 +44,77 @@ export function evaluatePullRequest(pr, required) {
   return { ok: violations.length === 0, lines, violations };
 }
 
+export function evaluateBranchProtection(protection, required) {
+  const violations = [];
+  const raw = protection?.required_status_checks;
+  const contexts = Array.isArray(raw?.contexts)
+    ? raw.contexts
+    : Array.isArray(raw?.checks)
+      ? raw.checks.map((entry) => entry?.context)
+      : null;
+  if (contexts === null || !contexts.every((entry) => typeof entry === 'string')) {
+    violations.push('branch protection missing required_status_checks contexts');
+    return { ok: false, contexts: [], violations };
+  }
+  const current = new Set(contexts);
+  const requiredSet = new Set(required);
+  for (const name of required) if (!current.has(name)) violations.push(`branch protection missing required check ${name}`);
+  for (const name of [...current].sort()) if (!requiredSet.has(name)) violations.push(`branch protection has extra required check ${name}`);
+  return { ok: violations.length === 0, contexts: [...contexts], violations };
+}
+
 function sleep(milliseconds) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 }
 
-function readPullRequest(prNumber) {
-  const args = ['pr', 'view', ...(prNumber ? [prNumber] : []), '--json', 'number,title,state,url,mergeable,statusCheckRollup'];
-  return runProcess('gh', args, { cwd: ROOT, timeoutMs: 60000 });
+export function readPullRequest(prNumber, run = runProcess) {
+  const args = ['pr', 'view', ...(prNumber ? [prNumber] : []), '--json', 'number,title,state,url,mergeable,statusCheckRollup,baseRefName'];
+  return run('gh', args, { cwd: ROOT, timeoutMs: 60000 });
 }
 
-export function mergeGate(root = ROOT, prNumber = null) {
+export function readRepoName(run = runProcess) {
+  return run('gh', ['repo', 'view', '--json', 'nameWithOwner'], { cwd: ROOT, timeoutMs: 60000 });
+}
+
+export function readBranchProtection(repo, branch, run = runProcess) {
+  return run('gh', ['api', `repos/${repo}/branches/${branch}/protection`], { cwd: ROOT, timeoutMs: 60000 });
+}
+
+function branchProtectionViolations(root, pr, run, required) {
+  const repoResult = readRepoName(run);
+  if (repoResult.missing) return { code: 2, violations: ['cannot read branch protection: gh CLI not available'] };
+  if (repoResult.status !== 0) {
+    return { code: 2, violations: [`cannot read branch protection: ${repoResult.stderr.trim() || repoResult.stdout.trim() || `gh exited ${repoResult.status}`}`] };
+  }
+  let repo;
+  try {
+    repo = JSON.parse(repoResult.stdout).nameWithOwner;
+  } catch {
+    return { code: 2, violations: ['cannot read branch protection: non-JSON repository output'] };
+  }
+  const branch = pr.baseRefName ?? 'master';
+  const protectionResult = readBranchProtection(repo, branch, run);
+  if (protectionResult.missing) return { code: 2, violations: ['cannot read branch protection: gh CLI not available'] };
+  if (protectionResult.status !== 0) {
+    return { code: 2, violations: [`cannot read branch protection: ${protectionResult.stderr.trim() || protectionResult.stdout.trim() || `gh exited ${protectionResult.status}`}`] };
+  }
+  let protection;
+  try {
+    protection = JSON.parse(protectionResult.stdout);
+  } catch {
+    return { code: 2, violations: ['cannot read branch protection: non-JSON output'] };
+  }
+  return { code: 0, protection, evaluation: evaluateBranchProtection(protection, required) };
+}
+
+export function mergeGate(root = ROOT, prNumber = null, options = {}) {
   const config = readJson(root, 'slopbuster.config.json');
   const required = config.requiredChecks ?? [];
+  const run = options.run ?? runProcess;
   let pr = null;
   let lastError = '';
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const result = readPullRequest(prNumber ?? undefined);
+    const result = readPullRequest(prNumber ?? undefined, run);
     if (result.missing) return { code: 2, violations: ['gh CLI not available'], lines: [] };
     if (result.status !== 0) {
       lastError = result.stderr.trim() || result.stdout.trim() || `gh exited ${result.status}`;
@@ -76,8 +131,16 @@ export function mergeGate(root = ROOT, prNumber = null) {
   }
   if (pr === null) return { code: 2, violations: [`cannot read pull request: ${lastError}`], lines: [] };
   const evaluation = evaluatePullRequest(pr, required);
+  let protectionCheck = { code: 0, evaluation: { ok: true, contexts: [], violations: [] } };
+  if (pr.state === 'OPEN' && pr.mergeable === 'MERGEABLE') protectionCheck = branchProtectionViolations(root, pr, run, required);
   const lines = [`PR #${pr.number}: ${pr.title ?? ''}`, ...(pr.url ? [pr.url] : []), ...evaluation.lines.map((line) => `  ${line}`)];
-  if (!evaluation.ok) return { code: 1, violations: evaluation.violations, lines, pr };
+  if (protectionCheck.code !== 0) {
+    return { code: protectionCheck.code, violations: protectionCheck.violations, lines, pr };
+  }
+  const protectionEvaluation = protectionCheck.evaluation;
+  if (protectionEvaluation.ok && protectionEvaluation.contexts.length > 0) lines.push(`  branch protection: ${protectionEvaluation.contexts.length} required contexts match`);
+  const violations = [...evaluation.violations, ...protectionEvaluation.violations];
+  if (violations.length > 0) return { code: 1, violations, lines, pr };
   return { code: 0, violations: [], lines, pr };
 }
 

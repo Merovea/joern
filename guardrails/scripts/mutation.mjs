@@ -32,6 +32,12 @@ export function scoreResults(results) {
   return (killed / (killed + survived)) * 100;
 }
 
+export function coverageResults(results) {
+  const valid = results.filter((entry) => entry.status === 'killed' || entry.status === 'survived').length;
+  if (results.length === 0) return 0;
+  return (valid / results.length) * 100;
+}
+
 export function classifyOutcome(status, timedOut, missing) {
   if (missing || timedOut) return 'invalid';
   if (status === 0) return 'survived';
@@ -60,6 +66,64 @@ function executeCommand(root, argv, timeoutMs) {
   return runProcess(command, rest, { cwd: root, timeoutMs });
 }
 
+function prepareMutant(root, mutant, timeoutMs, baselineCache, violations, results) {
+  const filePath = resolve(root, mutant.file);
+  if (!existsSync(filePath)) {
+    violations.push(`mutant ${mutant.id} file missing: ${mutant.file}`);
+    results.push({ id: mutant.id, status: 'invalid', detail: 'file missing' });
+    return null;
+  }
+  const original = readFileSync(filePath);
+  const findBytes = Buffer.from(mutant.find, 'utf8');
+  const replaceBytes = Buffer.from(mutant.replace, 'utf8');
+  const offsets = findOffsets(original, findBytes);
+  if (offsets.length !== 1) {
+    violations.push(`mutant ${mutant.id} find occurrence count ${offsets.length}`);
+    results.push({ id: mutant.id, status: 'invalid', detail: 'find count not one' });
+    return null;
+  }
+  const argv = commandFor(mutant);
+  if (!Array.isArray(argv) || argv.length === 0) {
+    violations.push(`mutant ${mutant.id} missing testCommand`);
+    results.push({ id: mutant.id, status: 'invalid', detail: 'missing testCommand' });
+    return null;
+  }
+  const cacheKey = JSON.stringify(argv);
+  let baseline = baselineCache.get(cacheKey);
+  if (baseline === undefined) {
+    baseline = executeCommand(root, argv, timeoutMs);
+    baselineCache.set(cacheKey, baseline);
+  }
+  if (baseline.missing || baseline.timedOut || baseline.status !== 0) {
+    violations.push(`mutant ${mutant.id} baseline precheck failed: ${baseline.stderr.trim() || baseline.stdout.trim() || baseline.status}`);
+    results.push({ id: mutant.id, status: 'invalid', detail: 'baseline precheck failed' });
+    return null;
+  }
+  return { filePath, original, findBytes, replaceBytes, offsets, argv };
+}
+
+function executePreparedMutant(root, mutant, prepared, timeoutMs, violations, results) {
+  const { filePath, original, findBytes, replaceBytes, offsets, argv } = prepared;
+  let outcome = { missing: false, timedOut: false, status: null, stdout: '', stderr: '' };
+  try {
+    active.set(filePath, original);
+    const mutation = Buffer.concat([original.subarray(0, offsets[0]), replaceBytes, original.subarray(offsets[0] + findBytes.length)]);
+    writeFileSync(filePath, mutation);
+    outcome = executeCommand(root, argv, timeoutMs);
+  } finally {
+    writeFileSync(filePath, original);
+    active.delete(filePath);
+  }
+  if (!readFileSync(filePath).equals(original)) {
+    violations.push(`mutant ${mutant.id} file restore mismatch for ${mutant.file}`);
+    results.push({ id: mutant.id, status: 'invalid', detail: 'restore mismatch' });
+    return;
+  }
+  const status = classifyOutcome(outcome.status, outcome.timedOut, outcome.missing);
+  results.push({ id: mutant.id, status, detail: outcome.timedOut ? 'timed out' : `exit ${outcome.status}` });
+  if (status === 'invalid') violations.push(`mutant ${mutant.id} invalid gate: ${outcome.timedOut ? 'timeout' : outcome.stderr.trim() || outcome.stdout.trim() || `exit ${outcome.status}`}`);
+}
+
 export function runMutationSuite(root = ROOT, tier = 'smoke') {
   const config = readJson(root, 'guardrails/mutation/config.json');
   const selected = selectMutants(config, tier);
@@ -68,60 +132,26 @@ export function runMutationSuite(root = ROOT, tier = 'smoke') {
   const baselineCache = new Map();
   const timeoutMs = config.timeoutMs ?? 180000;
   for (const mutant of selected) {
-    const filePath = resolve(root, mutant.file);
-    if (!existsSync(filePath)) {
-      violations.push(`mutant ${mutant.id} file missing: ${mutant.file}`);
-      results.push({ id: mutant.id, status: 'invalid', detail: 'file missing' });
-      continue;
-    }
-    const original = readFileSync(filePath);
-    const findBytes = Buffer.from(mutant.find, 'utf8');
-    const replaceBytes = Buffer.from(mutant.replace, 'utf8');
-    const offsets = findOffsets(original, findBytes);
-    if (offsets.length !== 1) {
-      violations.push(`mutant ${mutant.id} find occurrence count ${offsets.length}`);
-      results.push({ id: mutant.id, status: 'invalid', detail: 'find count not one' });
-      continue;
-    }
-    const argv = commandFor(mutant);
-    if (!Array.isArray(argv) || argv.length === 0) {
-      violations.push(`mutant ${mutant.id} missing testCommand`);
-      results.push({ id: mutant.id, status: 'invalid', detail: 'missing testCommand' });
-      continue;
-    }
-    const cacheKey = JSON.stringify(argv);
-    let baseline = baselineCache.get(cacheKey);
-    if (baseline === undefined) {
-      baseline = executeCommand(root, argv, timeoutMs);
-      baselineCache.set(cacheKey, baseline);
-    }
-    if (baseline.missing || baseline.timedOut || baseline.status !== 0) {
-      violations.push(`mutant ${mutant.id} baseline precheck failed: ${baseline.stderr.trim() || baseline.stdout.trim() || baseline.status}`);
-      results.push({ id: mutant.id, status: 'invalid', detail: 'baseline precheck failed' });
-      continue;
-    }
-    let outcome = { missing: false, timedOut: false, status: null, stdout: '', stderr: '' };
-    try {
-      active.set(filePath, original);
-      const mutation = Buffer.concat([original.subarray(0, offsets[0]), replaceBytes, original.subarray(offsets[0] + findBytes.length)]);
-      writeFileSync(filePath, mutation);
-      outcome = executeCommand(root, argv, timeoutMs);
-    } finally {
-      writeFileSync(filePath, original);
-      active.delete(filePath);
-    }
-    if (!readFileSync(filePath).equals(original)) {
-      violations.push(`mutant ${mutant.id} file restore mismatch for ${mutant.file}`);
-      results.push({ id: mutant.id, status: 'invalid', detail: 'restore mismatch' });
-      continue;
-    }
-    const status = classifyOutcome(outcome.status, outcome.timedOut, outcome.missing);
-    results.push({ id: mutant.id, status, detail: outcome.timedOut ? 'timed out' : `exit ${outcome.status}` });
-    if (status === 'invalid') violations.push(`mutant ${mutant.id} invalid gate: ${outcome.timedOut ? 'timeout' : outcome.stderr.trim() || outcome.stdout.trim() || `exit ${outcome.status}`}`);
+    const prepared = prepareMutant(root, mutant, timeoutMs, baselineCache, violations, results);
+    if (prepared !== null) executePreparedMutant(root, mutant, prepared, timeoutMs, violations, results);
   }
   const score = scoreResults(results);
+  const coverage = coverageResults(results);
+  const coverageFloor = config.coverageFloor;
+  if (!Number.isInteger(coverageFloor) || coverageFloor !== 100) violations.push('mutation coverageFloor must be 100');
   if (score < config.floor) violations.push(`mutation score ${score.toFixed(1)} below floor ${config.floor}`);
-  const report = { version: 1, tier, floor: config.floor, score: Number(score.toFixed(1)), mutants: results };
+  if (!Number.isInteger(coverageFloor) || coverage < coverageFloor) violations.push(`mutation coverage ${coverage.toFixed(1)} below floor ${coverageFloor}`);
+  const report = {
+    version: 1,
+    tier,
+    floor: config.floor,
+    coverageFloor: Number.isInteger(coverageFloor) ? coverageFloor : null,
+    score: Number(score.toFixed(1)),
+    coverage: Number(coverage.toFixed(1)),
+    selected: results.length,
+    configured: config.mutants?.length ?? 0,
+    mutants: results
+  };
   const reportPath = resolve(root, 'guardrails/reports/mutation.json');
   mkdirSync(dirname(reportPath), { recursive: true });
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
@@ -135,6 +165,7 @@ cliMain(import.meta.url, (args) => {
     process.stderr.write(`${violationsToError('mutation', result.violations).message}\n`);
     return 1;
   }
-  process.stdout.write(`mutation ${tier}: score ${result.report.score} / floor ${result.report.floor} (${result.report.mutants.length} mutants)\n`);
+  const valid = result.report.mutants.filter((entry) => entry.status === 'killed' || entry.status === 'survived').length;
+  process.stdout.write(`mutation ${tier}: score ${result.report.score} / floor ${result.report.floor}, coverage ${result.report.coverage} / floor ${result.report.coverageFloor} (${valid}/${result.report.selected} selected, ${result.report.configured} configured)\n`);
   return 0;
 });

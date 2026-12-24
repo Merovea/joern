@@ -1,5 +1,7 @@
 # Joern Guardrails Plan
 
+> Superseded decisions: deep-lane PR triggers, required-check lists, and coverage-floor semantics are superseded by `docs/plans/joern-deep-pr-checks.md` (revision 3). This historical plan and its review reports remain for provenance; the new plan owns current deep-lane and coverage-score governance.
+
 Status: revision 6 for Elephant-Goldfish final re-review (addresses zoom-out, comprehension, inventive-catalyst, design critic, structural, style, intermediate zoom-out, implementation readiness, and codebase-details findings)
 Date: 2026-12-23
 Repository: Merovea/joern, forked from joernio/joern at `3d82f3c`

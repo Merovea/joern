@@ -30,6 +30,16 @@ test('globToRegExp and matchesAny handle globstar and stars', () => {
   assert.equal(matchesAny('dir/file.test.mjs', ['**/*.test.mjs']), true);
 });
 
+test('countTestCases recognizes ScalaTest it blocks and keeps existing forms', () => {
+  const source = [
+    'class Example extends AnyFunSpec {',
+    '  it("one") { }',
+    '  it("two") { }',
+    '  "three" in { }'
+  ].join('\n');
+  assert.equal(countTestCases(source), 3);
+});
+
 test('countTestCases recognizes ScalaTest and linter case forms', () => {
   const source = [
     '"suite" should {',

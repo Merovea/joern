@@ -67,8 +67,14 @@
     ".sc": "c-like"
   },
   "scopes": [
-    { "path": "guardrails/scripts", "minScore": 90 },
-    { "path": "guardrails", "minScore": 90 }
+    {
+      "path": "guardrails/scripts",
+      "minScore": 90
+    },
+    {
+      "path": "guardrails",
+      "minScore": 90
+    }
   ],
   "rules": {},
   "gates": {},
@@ -76,9 +82,13 @@
     {
       "id": "guardrails-fast",
       "title": "Guardrails fast checks",
-      "detect": ["bin:node"],
+      "detect": [
+        "bin:node"
+      ],
       "command": "node",
-      "args": ["guardrails/scripts/check-all.mjs"],
+      "args": [
+        "guardrails/scripts/check-all.mjs"
+      ],
       "parse": "exit",
       "tier": "fast",
       "weight": 0,
@@ -88,9 +98,14 @@
     {
       "id": "guardrails-evidence",
       "title": "Guardrails JVM evidence",
-      "detect": ["bin:sbt", "file:build.sbt"],
+      "detect": [
+        "bin:sbt",
+        "file:build.sbt"
+      ],
       "command": "node",
-      "args": ["guardrails/scripts/run-evidence.mjs"],
+      "args": [
+        "guardrails/scripts/run-evidence.mjs"
+      ],
       "parse": "exit",
       "tier": "deep",
       "weight": 0,
@@ -102,7 +117,10 @@
     {
       "id": "neutral-fast-check-name",
       "owner": "guardrails/port-bar.json",
-      "copies": ["slopbuster.config.json", "docs/guardrails/PORT_BAR.md"],
+      "copies": [
+        "slopbuster.config.json",
+        "docs/guardrails/PORT_BAR.md"
+      ],
       "pattern": "guardrails fast",
       "reason": "The fast guardrail check name must stay identical in the port bar, SlopBuster required checks, and port documentation."
     }
@@ -112,6 +130,12 @@
     "guardrails fast",
     "guardrails evidence",
     "guardrails mutation",
+    "guardrails model nightly",
+    "guardrails mutation full",
+    "guardrails fuzz nightly (ubuntu-latest)",
+    "guardrails fuzz nightly (windows-latest)",
+    "guardrails fuzz nightly (macos-latest)",
+    "guardrails dst nightly",
     "lint-and-format",
     "validate-citation",
     "test (ubuntu-latest)",
@@ -163,7 +187,8 @@
       "evidence": [
         "guardrails/inventory.json",
         "guardrails/thresholds.json",
-        "guardrails/scripts/check-inventory.mjs"
+        "guardrails/scripts/check-inventory.mjs",
+        "guardrails/scripts/check-coverage-score.mjs"
       ]
     }
   },
@@ -186,13 +211,24 @@
       "evidence": [
         "docs/plans/joern-guardrails.md",
         "docs/plans/joern-guardrails-reviews/00_consolidated_review_report.md",
-        ".github/pull_request_template.md"
+        ".github/pull_request_template.md",
+        "docs/plans/joern-deep-pr-checks.md",
+        "docs/plans/joern-deep-pr-checks-reviews/00_consolidated_review_report.md"
       ],
-      "check": ["node", "guardrails/scripts/check-planning.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-planning.mjs"
+      ]
     },
     "policy": {
-      "evidence": ["guardrails/policy.json", "guardrails/scripts/check-policy.mjs"],
-      "check": ["node", "guardrails/scripts/check-policy.mjs"]
+      "evidence": [
+        "guardrails/policy.json",
+        "guardrails/scripts/check-policy.mjs"
+      ],
+      "check": [
+        "node",
+        "guardrails/scripts/check-policy.mjs"
+      ]
     },
     "tooling": {
       "evidence": [
@@ -201,7 +237,10 @@
         "package.json",
         ".github/workflows/guardrails.yml"
       ],
-      "check": ["node", "guardrails/scripts/check-tooling.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-tooling.mjs"
+      ]
     },
     "contract": {
       "evidence": [
@@ -210,25 +249,41 @@
         "guardrails/contracts/behavior/cli.json",
         "guardrails/scripts/check-contract.mjs"
       ],
-      "check": ["node", "guardrails/scripts/check-contract.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-contract.mjs"
+      ]
     },
     "ontology": {
-      "evidence": ["guardrails/ontology.json", "docs/guardrails/ONTOLOGY.md"],
-      "check": ["node", "guardrails/scripts/check-ontology.mjs"]
+      "evidence": [
+        "guardrails/ontology.json",
+        "docs/guardrails/ONTOLOGY.md"
+      ],
+      "check": [
+        "node",
+        "guardrails/scripts/check-ontology.mjs"
+      ]
     },
     "statechart": {
       "evidence": [
         "guardrails/statecharts/workspace-project.json",
         "docs/guardrails/README.md"
       ],
-      "check": ["node", "guardrails/scripts/check-statechart.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-statechart.mjs"
+      ]
     },
     "model": {
       "evidence": [
         "guardrails/model/WorkspaceLifecycle.tla",
         "guardrails/model/WorkspaceLifecycle.cfg"
       ],
-      "check": ["node", "guardrails/scripts/check-model.mjs", "--static"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-model.mjs",
+        "--static"
+      ]
     },
     "fuzz": {
       "evidence": [
@@ -236,7 +291,10 @@
         "guardrails/fuzz/corpus.json",
         "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails/GuardrailFuzzSupport.scala"
       ],
-      "check": ["node", "guardrails/scripts/check-fuzz.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-fuzz.mjs"
+      ]
     },
     "mutation": {
       "evidence": [
@@ -244,14 +302,20 @@
         "guardrails/scripts/mutation.mjs",
         "guardrails/scripts/sbt-test.mjs"
       ],
-      "check": ["node", "guardrails/scripts/check-mutation.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-mutation.mjs"
+      ]
     },
     "dst": {
       "evidence": [
         "guardrails/dst/config.json",
         "guardrails/dst/README.md"
       ],
-      "check": ["node", "guardrails/scripts/check-dst.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-dst.mjs"
+      ]
     },
     "chaos": {
       "evidence": [
@@ -259,15 +323,22 @@
         "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
         "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala"
       ],
-      "check": ["node", "guardrails/scripts/check-chaos.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-chaos.mjs"
+      ]
     },
     "inventory": {
       "evidence": [
         "guardrails/inventory.json",
         "guardrails/thresholds.json",
-        "guardrails/scripts/check-inventory.mjs"
+        "guardrails/scripts/check-inventory.mjs",
+        "guardrails/scripts/check-coverage-score.mjs"
       ],
-      "check": ["node", "guardrails/scripts/check-inventory.mjs"]
+      "check": [
+        "node",
+        "guardrails/scripts/check-inventory.mjs"
+      ]
     }
   }
 }

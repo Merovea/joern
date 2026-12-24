@@ -1,7 +1,6 @@
 # Port bar
 
-The neutral guardrail names and lane names are provider-independent. A separate Rust port emits the same neutral
-check names and maps its own provider checks, keeping the same merge-gate algorithm.
+The neutral guardrail names and required deep-lane names are provider-independent. A separate Rust port emits the same neutral check names, implements equivalent provider harnesses behind the same required deep-lane names, and maps its own provider checks, keeping the same merge-gate algorithm.
 
 ## Neutral required checks
 
@@ -10,27 +9,27 @@ check names and maps its own provider checks, keeping the same merge-gate algori
 - `guardrails evidence`
 - `guardrails mutation`
 
-## Deep lanes
+## Required deep checks
 
-- `guardrails assurance nightly`
+- `guardrails model nightly`
 - `guardrails mutation full`
 - `guardrails fuzz nightly (ubuntu-latest)`
 - `guardrails fuzz nightly (windows-latest)`
 - `guardrails fuzz nightly (macos-latest)`
 - `guardrails dst nightly`
-- `guardrails model nightly`
+
+## Scheduled nightly-only lane
+
+- `guardrails assurance nightly` in `guardrails-nightly.yml`; it is scheduled and dispatch-only, not a PR check.
+
+Job display names and matrix suffixes map one-to-one to GitHub check names: the `fuzz-nightly` YAML job has matrix `os: [ubuntu-latest, windows-latest, macos-latest]` and emits the three required `guardrails fuzz nightly (<os>)` checks. The other five required deep checks are single YAML jobs.
 
 ## Scala provider checks
 
-The classic Joern provider requires the neutral checks plus `lint-and-format`, `validate-citation`,
-`test (ubuntu-latest)`, `test (windows-latest)`, and `test (macos-latest)`. These names are recorded in
-`guardrails/port-bar.json` and `slopbuster.config.json`.
+The classic Joern provider requires the four neutral checks, the six required deep checks, then `lint-and-format`, `validate-citation`, `test (ubuntu-latest)`, `test (windows-latest)`, and `test (macos-latest)` (15 names). These names are recorded in `guardrails/port-bar.json` and `slopbuster.config.json`.
 
-A Rust port copies the neutral check and lane names, keeps `guardrails fast` meaning static checks, `slop gate`
-meaning the pinned SlopBuster gate plus assurance and pipeline, and replaces provider checks with its own lint and
-test jobs. It reuses `guardrails/contracts/cpg-schema.json`, the behavior snapshot shape, the workspace statechart
-JSON, `guardrails/ontology.json`, and the inventory shapes, then runs the same `merge:check` logic against its
-`requiredChecks` list.
+## Rust example checks
 
-Scala-specific suite counts and JaCoCo percentages are evidence of this provider and do not prove the port's
-behavior. Port evidence must come from its own test and coverage tooling against the shared contracts.
+The Rust provider copies the four neutral checks and six required deep checks, followed by `rustfmt`, `clippy`, and `test (ubuntu-latest)` (13 names). It keeps `guardrails fast` meaning static checks, `slop gate` meaning the pinned SlopBuster gate plus assurance and pipeline, and reuses `guardrails/contracts/cpg-schema.json`, the behavior snapshot shape, the workspace statechart JSON, `guardrails/ontology.json`, and the inventory shapes. A Rust port must provide real provider implementations for model TLC coverage, mutation full, three-OS fuzz nightly, and DST nightly rather than fake jobs, then runs the same `merge:check` logic against its `requiredChecks` list.
+
+Scala-specific suite counts, JaCoCo percentages, and Scala marker hooks are evidence of this provider and do not prove the port's behavior. Port evidence must come from its own test and coverage tooling against the shared contracts.

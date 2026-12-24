@@ -23,6 +23,7 @@ count drops below the floor in `guardrails/thresholds.json`.
 | `private-boundary` | tracked paths and generated artifacts | External query packs and generated binaries never enter tracked guardrail paths. |
 | `planning` | EGM headings, reports, and dispositions | Required sections and reports exist and open findings satisfy disposition rules. |
 | `assurance-lanes` | six deep-risk lane names | Every lane answers with existing evidence or a written waiver. |
+| `guardrail-coverage-score` | evidence surface percentages and debt count | All evidence surface category floors are met and uncovered debt never grows. |
 
 External query packs are outside this repository and never tracked; the ontology names the boundary without naming
 any private rule content.

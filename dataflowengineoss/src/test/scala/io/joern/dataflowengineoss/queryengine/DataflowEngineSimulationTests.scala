@@ -3,7 +3,7 @@ package io.joern.dataflowengineoss.queryengine
 import io.joern.dataflowengineoss.DefaultSemantics
 import io.joern.dataflowengineoss.passes.reachingdef.EdgeValidator
 import io.joern.dataflowengineoss.semanticsloader.Semantics
-import io.joern.x2cpg.guardrails.GuardrailRepoRoot
+import io.joern.x2cpg.guardrails.{GuardrailRepoRoot, GuardrailRuntimeReport}
 import io.shiftleft.codepropertygraph.generated.nodes.{AstNode, Call, Identifier, NewCall, NewIdentifier}
 import io.shiftleft.codepropertygraph.generated.{Cpg, DiffGraphBuilder, EdgeTypes}
 import io.shiftleft.semanticcpg.language.*
@@ -116,6 +116,10 @@ object DataflowEngineSimulationTests {
     List("identifier:sourceB", "call:sinkTwo")
   )
 
+  val scenarioId: String           = "dataflow-engine-scheduler"
+  val executedRules: List[String]  = List("flow-equals-baseline", "no-lost-tasks", "all-cpg-closed")
+  val executedFaults: List[String] = List("clock-jump", "reverse-order")
+
 }
 
 class DataflowEngineSimulationTests extends AnyWordSpec with Matchers {
@@ -166,6 +170,8 @@ class DataflowEngineSimulationTests extends AnyWordSpec with Matchers {
         jump._2 shouldBe List(1, 0)
         jump._3 should be > noJump._3
       }
+      val mode = if (sys.env.get("GUARDRAILS_DST_NIGHTLY").contains("1")) "nightly" else "smoke"
+      GuardrailRuntimeReport.writeDst(root, scenarioId, mode, allSeeds, executedRules.sorted, executedFaults.sorted)
     }
 
   }

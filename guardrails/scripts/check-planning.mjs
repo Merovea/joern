@@ -19,7 +19,7 @@ const REQUIRED_HEADINGS = [
   '## EGM Review'
 ];
 
-const REQUIRED_REPORTS = [
+const OLD_REPORTS = [
   '01_zoom_out_report.md',
   '01_inventive_catalyst_report.md',
   '02_comprehension_report.md',
@@ -33,6 +33,26 @@ const REQUIRED_REPORTS = [
   '05c_style.md',
   '05_implementation_readiness_report.md',
   '00_consolidated_review_report.md'
+];
+
+const DEEP_REPORTS = [
+  '01_zoom_out_report.md',
+  '01_inventive_catalyst_report.md',
+  '02_comprehension_report.md',
+  '03a_design_critic.md',
+  '03b_structural.md',
+  '03c_style.md',
+  '05a_implementation_readiness.md',
+  '06_revision_review.md',
+  '06b_readiness_review.md',
+  '06c_final_review.md',
+  '07_pr_readiness_review.md',
+  '00_consolidated_review_report.md'
+];
+
+const PLANS = [
+  { plan: 'docs/plans/joern-guardrails.md', dir: 'docs/plans/joern-guardrails-reviews', reports: OLD_REPORTS },
+  { plan: 'docs/plans/joern-deep-pr-checks.md', dir: 'docs/plans/joern-deep-pr-checks-reviews', reports: DEEP_REPORTS }
 ];
 
 const SEVERITIES = new Set(['Blocker', 'Major', 'Nit']);
@@ -52,33 +72,49 @@ export function parseConsolidatedTable(text) {
   return rows;
 }
 
-export function checkPlanning(root = ROOT) {
-  const violations = [];
-  const planRel = 'docs/plans/joern-guardrails.md';
-  if (!fileExists(root, planRel)) return { violations: [`missing ${planRel}`], requiredReports: REQUIRED_REPORTS };
-  const plan = readText(root, planRel);
+function validateRows(rows, label, violations) {
+  if (rows === null) {
+    violations.push(`${label} has no findings table`);
+    return;
+  }
+  if (rows.length === 0) {
+    violations.push(`${label} table has no rows`);
+    return;
+  }
+  for (const row of rows) {
+    if (!SEVERITIES.has(row.severity)) violations.push(`${row.id}: invalid severity ${row.severity}`);
+    if (!DISPOSITIONS.has(row.disposition)) violations.push(`${row.id}: invalid disposition ${row.disposition}`);
+    if (row.severity === 'Blocker' && row.disposition !== 'fix') violations.push(`${row.id}: Blocker must have disposition fix`);
+    if (row.severity === 'Major' && !['fix', 'accept'].includes(row.disposition)) violations.push(`${row.id}: Major must be fix or accept`);
+  }
+}
+
+function checkPlan(root, spec, violations) {
+  if (!fileExists(root, spec.plan)) {
+    violations.push(`missing ${spec.plan}`);
+    return 0;
+  }
+  const plan = readText(root, spec.plan);
   for (const heading of REQUIRED_HEADINGS) {
     if (!plan.split(/\r?\n/).some((line) => line.trim() === heading)) violations.push(`plan missing heading ${heading}`);
   }
-  for (const report of REQUIRED_REPORTS) {
-    const path = join(root, 'docs', 'plans', 'joern-guardrails-reviews', report);
+  for (const report of spec.reports) {
+    const path = join(root, spec.dir, report);
     if (!existsSync(path) || readFileSync(path, 'utf8').trim() === '') violations.push(`missing or empty review report ${toPosix(path)}`);
   }
-  const consolidatedRel = 'docs/plans/joern-guardrails-reviews/00_consolidated_review_report.md';
+  const consolidatedRel = `${spec.dir}/00_consolidated_review_report.md`;
   if (fileExists(root, consolidatedRel)) {
     const rows = parseConsolidatedTable(readFileSync(join(root, consolidatedRel), 'utf8'));
-    if (rows === null) violations.push('consolidated review report has no findings table');
-    else if (rows.length === 0) violations.push('consolidated review report table has no rows');
-    else {
-      for (const row of rows) {
-        if (!SEVERITIES.has(row.severity)) violations.push(`${row.id}: invalid severity ${row.severity}`);
-        if (!DISPOSITIONS.has(row.disposition)) violations.push(`${row.id}: invalid disposition ${row.disposition}`);
-        if (row.severity === 'Blocker' && row.disposition !== 'fix') violations.push(`${row.id}: Blocker must have disposition fix`);
-        if (row.severity === 'Major' && !['fix', 'accept'].includes(row.disposition)) violations.push(`${row.id}: Major must be fix or accept`);
-      }
-    }
+    validateRows(rows, 'consolidated review report', violations);
   }
-  return { violations, requiredReports: REQUIRED_REPORTS };
+  return spec.reports.length;
+}
+
+export function checkPlanning(root = ROOT) {
+  const violations = [];
+  let requiredReports = 0;
+  for (const spec of PLANS) requiredReports += checkPlan(root, spec, violations);
+  return { violations, requiredReports };
 }
 
 cliMain(import.meta.url, () => {
@@ -87,6 +123,6 @@ cliMain(import.meta.url, () => {
     process.stderr.write(`${violationsToError('check-planning', result.violations).message}\n`);
     return 1;
   }
-  process.stdout.write(`planning: ${result.requiredReports.length} review reports, headings and dispositions valid\n`);
+  process.stdout.write(`planning: ${result.requiredReports} review reports, headings and dispositions valid\n`);
   return 0;
 });
