@@ -1,6 +1,7 @@
 {
   "version": 1,
   "floor": 80,
+  "coverageFloor": 100,
   "timeoutMs": 300000,
   "mutants": [
     {
@@ -13,7 +14,12 @@
       "reason": "Overlay append is observable through appliedOverlays and metaData.overlays.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "semanticcpg", "*OverlaysTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "semanticcpg",
+            "*OverlaysTests"
+          ]
         }
       }
     },
@@ -27,7 +33,12 @@
       "reason": "SARIF tool driver name is asserted by the SARIF contract tests.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "semanticcpg", "*SarifTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "semanticcpg",
+            "*SarifTests"
+          ]
         }
       }
     },
@@ -41,7 +52,12 @@
       "reason": "Dropping the second sink removes flows the DST comparison expects.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "dataflowengineoss", "*DataflowEngineSimulationTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "dataflowengineoss",
+            "*DataflowEngineSimulationTests"
+          ]
         }
       }
     },
@@ -55,7 +71,12 @@
       "reason": "Discarding completed task result entries empties Engine.backwards output.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "dataflowengineoss", "*DataflowEngineSimulationTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "dataflowengineoss",
+            "*DataflowEngineSimulationTests"
+          ]
         }
       }
     },
@@ -69,7 +90,11 @@
       "reason": "The rejected-row validator must reject malformed rejected entries.",
       "providers": {
         "default": {
-          "testCommand": ["node", "--test", "guardrails/scripts/test/statechart.test.mjs"]
+          "testCommand": [
+            "node",
+            "--test",
+            "guardrails/scripts/test/statechart.test.mjs"
+          ]
         }
       }
     },
@@ -83,7 +108,11 @@
       "reason": "The merge gate must fail when reported checks fail.",
       "providers": {
         "default": {
-          "testCommand": ["node", "--test", "guardrails/scripts/test/merge-gate.test.mjs"]
+          "testCommand": [
+            "node",
+            "--test",
+            "guardrails/scripts/test/merge-gate.test.mjs"
+          ]
         }
       }
     },
@@ -97,7 +126,12 @@
       "reason": "Existing project deletion must report Some to the statechart driver.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "console", "*WorkspaceProjectStatechartTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "console",
+            "*WorkspaceProjectStatechartTests"
+          ]
         }
       }
     },
@@ -111,7 +145,12 @@
       "reason": "Closing a project must clear its CPG so the closed state has no active CPG.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "console", "*WorkspaceProjectStatechartTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "console",
+            "*WorkspaceProjectStatechartTests"
+          ]
         }
       }
     },
@@ -125,7 +164,12 @@
       "reason": "Dropping SARIF result conversion empties the exported results.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "semanticcpg", "*SarifTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "semanticcpg",
+            "*SarifTests"
+          ]
         }
       }
     },
@@ -139,7 +183,12 @@
       "reason": "Changing the sink fingerprint depth makes extraction return no result entries.",
       "providers": {
         "scala": {
-          "testCommand": ["node", "guardrails/scripts/sbt-test.mjs", "dataflowengineoss", "*DataflowEngineSimulationTests"]
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "dataflowengineoss",
+            "*DataflowEngineSimulationTests"
+          ]
         }
       }
     }

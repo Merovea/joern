@@ -49,6 +49,12 @@ jobs:
       - run: npm run guardrails:test
       - run: npm run guardrails:check -- --base-ref "$GUARDRAILS_BASE_REF"
       - run: npm run slop:doctor -- --require guardrails-fast
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: guardrails-fast-report
+          path: guardrails/reports/coverage-score/summary.json
+          if-no-files-found: error
   guardrails-evidence:
     name: guardrails evidence
     runs-on: ubuntu-latest

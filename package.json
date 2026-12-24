@@ -18,6 +18,7 @@
     "guardrails:statechart": "node guardrails/scripts/check-statechart.mjs",
     "guardrails:mutation": "node guardrails/scripts/mutation.mjs",
     "guardrails:model": "node guardrails/scripts/check-model.mjs",
+    "guardrails:coverage-score": "node guardrails/scripts/check-coverage-score.mjs",
     "guardrails:coverage": "node guardrails/scripts/coverage.mjs --run",
     "merge:check": "node guardrails/scripts/merge-gate.mjs"
   },

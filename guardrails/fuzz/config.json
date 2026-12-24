@@ -41,7 +41,8 @@
           "testPath": "joern-cli/frontends/abap2cpg/src/test/scala/io/joern/abap2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "Abap2CpgSuite",
           "extension": ".clas.abap",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.abap2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -62,7 +63,8 @@
           "testPath": "joern-cli/frontends/c2cpg/src/test/scala/io/joern/c2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "C2CpgSuite",
           "extension": ".c",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.c2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -83,7 +85,8 @@
           "testPath": "joern-cli/frontends/csharpsrc2cpg/src/test/scala/io/joern/csharpsrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "CSharpCode2CpgFixture",
           "extension": ".cs",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.csharpsrc2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -104,7 +107,8 @@
           "testPath": "joern-cli/frontends/gosrc2cpg/src/test/scala/io/joern/go2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "GoCodeToCpgSuite",
           "extension": ".go",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.go2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -125,7 +129,8 @@
           "testPath": "joern-cli/frontends/javasrc2cpg/src/test/scala/io/joern/javasrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "JavaSrcCode2CpgFixture",
           "extension": ".java",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.javasrc2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -146,7 +151,8 @@
           "testPath": "joern-cli/frontends/jssrc2cpg/src/test/scala/io/joern/jssrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "JsSrc2CpgSuite",
           "extension": ".js",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.jssrc2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -167,7 +173,8 @@
           "testPath": "joern-cli/frontends/kotlin2cpg/src/test/scala/io/joern/kotlin2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "KotlinCode2CpgFixture",
           "extension": ".kt",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.kotlin2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -188,7 +195,8 @@
           "testPath": "joern-cli/frontends/php2cpg/src/test/scala/io/joern/php2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "PhpCode2CpgFixture",
           "extension": ".php",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.php2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -209,7 +217,8 @@
           "testPath": "joern-cli/frontends/pysrc2cpg/src/test/scala/io/joern/pysrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "PySrc2CpgFixture",
           "extension": ".py",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.pysrc2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -230,7 +239,8 @@
           "testPath": "joern-cli/frontends/rubysrc2cpg/src/test/scala/io/joern/rubysrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "RubyCode2CpgFixture",
           "extension": ".rb",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.rubysrc2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -251,7 +261,8 @@
           "testPath": "joern-cli/frontends/rust2cpg/src/test/scala/io/joern/rust2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "Rust2CpgSuite",
           "extension": ".rs",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.rust2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -272,7 +283,8 @@
           "testPath": "joern-cli/frontends/swiftsrc2cpg/src/test/scala/io/joern/swiftsrc2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala",
           "fixtureClass": "SwiftSrc2CpgSuite",
           "extension": ".swift",
-          "handler": "handleInput"
+          "handler": "handleInput",
+          "suiteClass": "io.joern.swiftsrc2cpg.guardrails.GuardrailHostileSourceFuzzTests"
         }
       }
     },
@@ -297,7 +309,8 @@
           "validBaseline": [
             "joern-cli/frontends/jimple2cpg/src/test/resources/unpacking/helloworld/Foo.class",
             "joern-cli/frontends/jimple2cpg/src/test/resources/unpacking/HelloWorld.jar"
-          ]
+          ],
+          "suiteClass": "io.joern.jimple2cpg.guardrails.GuardrailHostileBytecodeFuzzTests"
         }
       }
     }

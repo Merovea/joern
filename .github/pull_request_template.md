@@ -13,6 +13,8 @@ Describe the change and link related issues.
 - [ ] `npm run slop:doctor -- --require guardrails-fast` reports ready
 - [ ] Targeted Scala suites and affected frontend behavior and fuzz suites pass
 - [ ] `npm run guardrails:mutation -- --smoke` passes with score at or above floor
+- [ ] `npm run guardrails:coverage-score` passes with every evidence surface at or above its floor
+- [ ] Required deep checks (`model nightly`, `mutation full`, `fuzz nightly` on three OSes, `dst nightly`) pass on the PR
 - [ ] Every reported and required check is green
 - [ ] `npm run merge:check -- <pr>` prints `merge gate: all required checks are green`
 

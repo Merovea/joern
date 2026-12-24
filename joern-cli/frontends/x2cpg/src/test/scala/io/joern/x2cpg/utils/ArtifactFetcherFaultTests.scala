@@ -1,7 +1,7 @@
 package io.joern.x2cpg.utils
 
 import com.sun.net.httpserver.{HttpExchange, HttpServer}
-import io.joern.x2cpg.guardrails.GuardrailRepoRoot
+import io.joern.x2cpg.guardrails.{GuardrailRepoRoot, GuardrailRuntimeReport}
 import io.shiftleft.semanticcpg.utils.FileUtil
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -86,6 +86,10 @@ class ArtifactFetcherFaultTests extends AnyWordSpec with Matchers {
   import ArtifactFetcherFaultTests.*
 
   private val expectedHash = HashUtil.sha256(body)
+
+  val scenarioId: String           = "artifact-network"
+  val executedRules: List[String]  = List("artifact-outcome-contract")
+  val executedFaults: List[String] = List("network-faults")
 
   private def fetch(test: (Path, ArtifactFetcher) => Unit): Unit = {
     FileUtil.usingTemporaryDirectory("artifact-fault-cache") { cacheDir =>
@@ -178,6 +182,8 @@ class ArtifactFetcherFaultTests extends AnyWordSpec with Matchers {
         scenario("dependency").str shouldBe "network"
         handlers.getOrElse(handlerId, fail(s"missing network handler $handlerId"))()
       }
+      val mode = if (sys.env.get("GUARDRAILS_DST_NIGHTLY").contains("1")) "nightly" else "smoke"
+      GuardrailRuntimeReport.writeDst(root, scenarioId, mode, Nil, executedRules.sorted, executedFaults.sorted)
     }
 
   }

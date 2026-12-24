@@ -180,7 +180,14 @@
     {
       "id": "assurance-lanes",
       "unit": "six deep-risk lane names",
-      "values": ["chaos", "dst", "fuzz", "inventory", "model", "mutation"],
+      "values": [
+        "chaos",
+        "dst",
+        "fuzz",
+        "inventory",
+        "model",
+        "mutation"
+      ],
       "owner": "guardrails/port-bar.json",
       "mechanism": {
         "type": "script",
@@ -188,6 +195,17 @@
         "check": "guardrails/scripts/check-tooling.mjs"
       },
       "invariant": "Every assurance lane is classified with evidence or a written waiver."
+    },
+    {
+      "id": "guardrail-coverage-score",
+      "unit": "evidence surface percentages and debt count",
+      "owner": "guardrails/thresholds.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/thresholds.json",
+        "check": "guardrails/scripts/check-coverage-score.mjs"
+      },
+      "invariant": "All evidence surface category floors are met and uncovered debt never grows."
     }
   ]
 }

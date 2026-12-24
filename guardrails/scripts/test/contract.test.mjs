@@ -20,7 +20,13 @@ function fixtureFiles() {
 }
 
 test('checkContract passes on repository contracts and snapshots', () => {
-  assert.deepEqual(checkContract(ROOT).violations, []);
+  const result = checkContract(ROOT);
+  assert.deepEqual(result.violations, []);
+  assert.equal(result.behaviorCoverage.covered, 13);
+  assert.equal(result.behaviorCoverage.total, 13);
+  assert.equal(result.cliCoverage.covered, 21);
+  assert.equal(result.cliCoverage.total, 22);
+  assert.deepEqual(result.cliCoverage.uncovered, ['joern-cpg2scpg']);
 });
 
 test('checkContract rejects an unsorted snapshot query result', () => {
@@ -68,5 +74,48 @@ test('checkContract rejects excluded frontends beyond ghidra2cpg', () => {
     writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
     const result = checkContract(directory);
     assert.equal(result.violations.some((item) => item.includes('must not bypass frontend "c2cpg"')), true);
+  });
+});
+
+test('checkContract rejects CLI probe parity mismatches in both directions', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    const cliPath = join(directory, 'guardrails/contracts/behavior/cli.json');
+    const cli = JSON.parse(readFileSync(cliPath, 'utf8'));
+    cli.entries = cli.entries.filter((entry) => entry.binary !== 'joern');
+    writeFileSync(cliPath, JSON.stringify(cli, null, 2) + '\n', 'utf8');
+    const missingProbe = checkContract(directory);
+    assert.equal(missingProbe.violations.includes('cli.json missing probe for inventory binary joern'), true);
+    const inventoryPath = join(directory, 'guardrails/inventory.json');
+    const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+    inventory.cli = inventory.cli.filter((entry) => entry.binary !== 'c2cpg');
+    writeFileSync(inventoryPath, JSON.stringify(inventory, null, 2) + '\n', 'utf8');
+    const missingInventory = checkContract(directory);
+    assert.equal(missingInventory.violations.includes('cli.json probe binary missing from inventory cli: c2cpg'), true);
+  });
+});
+
+test('checkContract rejects a probe for a known-uncovered binary and reports behavior debt', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    const cliPath = join(directory, 'guardrails/contracts/behavior/cli.json');
+    const cli = JSON.parse(readFileSync(cliPath, 'utf8'));
+    cli.entries.push({ binary: 'joern-cpg2scpg', args: ['--help'], exitCode: 0, firstToken: 'joern' });
+    cli.entries.sort((left, right) => (left.binary < right.binary ? -1 : left.binary > right.binary ? 1 : 0));
+    writeFileSync(cliPath, JSON.stringify(cli, null, 2) + '\n', 'utf8');
+    const result = checkContract(directory);
+    assert.equal(result.violations.includes('cliKnownUncovered binary must not have cli.json probe: joern-cpg2scpg'), true);
+  });
+});
+
+test('checkContract rejects duplicate CLI probe binaries', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    const cliPath = join(directory, 'guardrails/contracts/behavior/cli.json');
+    const cli = JSON.parse(readFileSync(cliPath, 'utf8'));
+    cli.entries.splice(1, 0, { ...cli.entries[0] });
+    writeFileSync(cliPath, JSON.stringify(cli, null, 2) + '\n', 'utf8');
+    const result = checkContract(directory);
+    assert.equal(result.violations.includes('cli.json has duplicate probe binaries'), true);
   });
 });

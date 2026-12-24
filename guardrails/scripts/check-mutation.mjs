@@ -11,6 +11,7 @@ export function checkMutation(root = ROOT) {
   const config = readJson(root, 'guardrails/mutation/config.json');
   if (config.version !== 1) violations.push('mutation config version must be 1');
   if (!Number.isInteger(config.floor) || config.floor < 80 || config.floor > 100) violations.push('mutation floor must be integer >= 80');
+  if (!Number.isInteger(config.coverageFloor) || config.coverageFloor !== 100) violations.push('mutation coverageFloor must be integer 100');
   const ids = new Set();
   const mutants = config.mutants ?? [];
   for (const mutant of mutants) {

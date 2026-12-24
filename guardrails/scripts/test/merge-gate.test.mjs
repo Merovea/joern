@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluatePullRequest, latestCheck } from '../merge-gate.mjs';
+import { evaluateBranchProtection, evaluatePullRequest, latestCheck, mergeGate } from '../merge-gate.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from '../lib.mjs';
 
 function run(name, conclusion, status = 'COMPLETED', createdAt = '2026-12-23T10:00:00Z') {
   return { name, status, conclusion, startedAt: createdAt };
@@ -67,4 +70,81 @@ test('status contexts are evaluated through their state field', () => {
 test('a missing required check fails even when every reported check is green', () => {
   const result = evaluatePullRequest(pullRequest([run('slop gate', 'SUCCESS')]), ['slop gate', 'guardrails fast']);
   assert.deepEqual(result.violations, ['required check guardrails fast is missing']);
+});
+
+test('evaluateBranchProtection compares context sets and supports checks arrays', () => {
+  const required = ['slop gate', 'guardrails fast'];
+  const passing = evaluateBranchProtection({ required_status_checks: { contexts: ['guardrails fast', 'slop gate'] } }, required);
+  assert.equal(passing.ok, true);
+  assert.deepEqual(passing.violations, []);
+  const fromChecks = evaluateBranchProtection(
+    { required_status_checks: { checks: [{ context: 'slop gate' }, { context: 'guardrails fast' }] } },
+    required
+  );
+  assert.equal(fromChecks.ok, true);
+  const missing = evaluateBranchProtection({ required_status_checks: { contexts: ['slop gate'] } }, required);
+  assert.equal(missing.violations.includes('branch protection missing required check guardrails fast'), true);
+  const extra = evaluateBranchProtection({ required_status_checks: { contexts: ['slop gate', 'guardrails fast', 'extra'] } }, required);
+  assert.equal(extra.violations.includes('branch protection has extra required check extra'), true);
+  const absent = evaluateBranchProtection({}, required);
+  assert.equal(absent.violations.includes('branch protection missing required_status_checks contexts'), true);
+  const malformed = evaluateBranchProtection({ required_status_checks: { checks: [{ context: 'slop gate' }, { context: 5 }] } }, required);
+  assert.equal(malformed.violations.includes('branch protection missing required_status_checks contexts'), true);
+});
+
+function protectionResponse(required) {
+  return { required_status_checks: { contexts: [...required] } };
+}
+
+test('mergeGate verifies baseRefName branch protection through injected gh responses', () => {
+  const config = JSON.parse(readFileSync(join(ROOT, 'slopbuster.config.json'), 'utf8'));
+  const required = config.requiredChecks;
+  const calls = [];
+  const fakeRun = (command, args) => {
+    calls.push({ command, args });
+    if (args[0] === 'pr') {
+      const pull = { ...pullRequest(required.map((name) => run(name, 'SUCCESS'))), baseRefName: 'master' };
+      return { status: 0, stdout: JSON.stringify(pull), stderr: '', missing: false };
+    }
+    if (args[0] === 'repo') return { status: 0, stdout: JSON.stringify({ nameWithOwner: 'Merovea/joern' }), stderr: '', missing: false };
+    if (args[0] === 'api') {
+      assert.equal(args[1], 'repos/Merovea/joern/branches/master/protection');
+      return { status: 0, stdout: JSON.stringify(protectionResponse(required)), stderr: '', missing: false };
+    }
+    return { status: 1, stdout: '', stderr: 'unexpected command', missing: false };
+  };
+  const result = mergeGate(ROOT, '7', { run: fakeRun });
+  assert.equal(result.code, 0);
+  assert.equal(result.violations.length, 0);
+  assert.equal(calls[0].args.includes('number,title,state,url,mergeable,statusCheckRollup,baseRefName'), true);
+  assert.equal(result.lines.some((line) => line.includes(`branch protection: ${required.length} required contexts match`)), true);
+});
+
+test('mergeGate fails closed when branch protection cannot be read', () => {
+  const config = JSON.parse(readFileSync(join(ROOT, 'slopbuster.config.json'), 'utf8'));
+  const required = config.requiredChecks;
+  const fakeRun = (command, args) => {
+    if (args[0] === 'pr') {
+      return { status: 0, stdout: JSON.stringify({ ...pullRequest(required.map((name) => run(name, 'SUCCESS'))), baseRefName: 'master' }), stderr: '', missing: false };
+    }
+    if (args[0] === 'repo') return { status: 0, stdout: JSON.stringify({ nameWithOwner: 'Merovea/joern' }), stderr: '', missing: false };
+    return { status: 1, stdout: '', stderr: 'Not Found', missing: false };
+  };
+  const result = mergeGate(ROOT, '7', { run: fakeRun });
+  assert.equal(result.code, 2);
+  assert.equal(result.violations.includes('cannot read branch protection: Not Found'), true);
+});
+
+test('mergeGate wraps repository lookup failures with the branch-protection error prefix', () => {
+  const config = JSON.parse(readFileSync(join(ROOT, 'slopbuster.config.json'), 'utf8'));
+  const required = config.requiredChecks;
+  const fakeRun = (command, args) => {
+    if (args[0] === 'pr') {
+      return { status: 0, stdout: JSON.stringify({ ...pullRequest(required.map((name) => run(name, 'SUCCESS'))), baseRefName: 'master' }), stderr: '', missing: false };
+    }
+    return { status: 1, stdout: '', stderr: 'repo failed', missing: false };
+  };
+  const result = mergeGate(ROOT, '7', { run: fakeRun });
+  assert.equal(result.code, 2);
+  assert.equal(result.violations.includes('cannot read branch protection: repo failed'), true);
 });

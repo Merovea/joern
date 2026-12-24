@@ -127,3 +127,9 @@ export function generateModel(machine) {
     operatorNames
   };
 }
+
+export function modelOperatorNames(machine) {
+  const generated = generateModel(machine);
+  const transitionNames = machine.transitions.map((_, index) => `T${index}`);
+  return ['Init', 'Acquire', 'Release', ...transitionNames, 'TypeOK', ...generated.operatorNames];
+}

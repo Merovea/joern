@@ -1,0 +1,8 @@
+guardrails/** @Merovea
+.github/workflows/guardrails*.yml @Merovea
+slopbuster.config.json @Merovea
+slopbuster.baseline.json @Merovea
+package.json @Merovea
+package-lock.json @Merovea
+.github/CODEOWNERS @Merovea
+docs/plans/joern-deep-pr-checks* @Merovea

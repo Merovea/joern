@@ -15,6 +15,17 @@
     "guardrails dst nightly",
     "guardrails model nightly"
   ],
+  "requiredDeepLanes": [
+    "guardrails model nightly",
+    "guardrails mutation full",
+    "guardrails fuzz nightly (ubuntu-latest)",
+    "guardrails fuzz nightly (windows-latest)",
+    "guardrails fuzz nightly (macos-latest)",
+    "guardrails dst nightly"
+  ],
+  "nightlyOnlyLanes": [
+    "guardrails assurance nightly"
+  ],
   "providers": {
     "scala": {
       "requiredChecks": [
@@ -22,6 +33,12 @@
         "guardrails fast",
         "guardrails evidence",
         "guardrails mutation",
+        "guardrails model nightly",
+        "guardrails mutation full",
+        "guardrails fuzz nightly (ubuntu-latest)",
+        "guardrails fuzz nightly (windows-latest)",
+        "guardrails fuzz nightly (macos-latest)",
+        "guardrails dst nightly",
         "lint-and-format",
         "validate-citation",
         "test (ubuntu-latest)",
@@ -35,6 +52,12 @@
         "guardrails fast",
         "guardrails evidence",
         "guardrails mutation",
+        "guardrails model nightly",
+        "guardrails mutation full",
+        "guardrails fuzz nightly (ubuntu-latest)",
+        "guardrails fuzz nightly (windows-latest)",
+        "guardrails fuzz nightly (macos-latest)",
+        "guardrails dst nightly",
         "rustfmt",
         "clippy",
         "test (ubuntu-latest)"

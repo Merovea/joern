@@ -22,13 +22,15 @@ function checkSchema(root, violations) {
   else if (!readText(root, testPath).includes('CpgSchemaContractTests')) violations.push(`${testPath} missing test class marker`);
 }
 
-function checkBehavior(root, violations) {
+export function checkBehavior(root, violations) {
   const config = readJson(root, 'guardrails/contracts/behavior/config.json');
   const inventory = readJson(root, 'guardrails/inventory.json');
   if (config.version !== 1) violations.push('behavior config version must be 1');
   const fixtureIds = new Set();
   const coveredFrontends = new Set();
+  const validFrontends = new Set();
   for (const fixture of config.fixtures ?? []) {
+    const start = violations.length;
     if (typeof fixture.id !== 'string' || fixture.id === '' || fixtureIds.has(fixture.id)) violations.push(`invalid or duplicate behavior fixture ${JSON.stringify(fixture.id)}`);
     fixtureIds.add(fixture.id);
     coveredFrontends.add(fixture.frontend);
@@ -48,9 +50,13 @@ function checkBehavior(root, violations) {
         if (!source.includes(provider.testName)) violations.push(`behavior fixture ${fixture.id} testPath missing testName ${provider.testName}`);
       }
     }
+    if (violations.length === start && typeof fixture.frontend === 'string') validFrontends.add(fixture.frontend);
   }
+  const eligible = [];
   for (const frontend of inventory.frontends ?? []) {
+    if (!['source', 'bytecode', 'binary', 'framework'].includes(frontend.category)) violations.push(`frontend ${frontend.id} unknown category ${frontend.category}`);
     if (frontend.category === 'source' || frontend.category === 'bytecode') {
+      eligible.push(frontend.id);
       if (!coveredFrontends.has(frontend.id) && !(config.excluded ?? []).some((entry) => entry.frontend === frontend.id)) violations.push(`missing behavior fixture for frontend ${frontend.id}`);
     }
   }
@@ -61,16 +67,38 @@ function checkBehavior(root, violations) {
   }
   if (!excluded.some((entry) => entry.frontend === 'ghidra2cpg' && typeof entry.reason === 'string' && entry.reason.trim().length >= 8)) violations.push('behavior excluded must record ghidra2cpg with reason');
   if (coveredFrontends.has('ghidra2cpg') || coveredFrontends.has('x2cpg')) violations.push('ghidra2cpg and x2cpg must not have behavior fixtures');
+  const cliCoverage = checkCliCoverage(root, inventory, violations);
+  const covered = eligible.filter((id) => validFrontends.has(id));
+  return {
+    behaviorCoverage: { covered: covered.length, total: eligible.length, uncovered: eligible.filter((id) => !validFrontends.has(id)).sort() },
+    cliCoverage
+  };
+}
+
+function checkCliCoverage(root, inventory, violations) {
   const cli = readJson(root, 'guardrails/contracts/behavior/cli.json');
   if (cli.version !== 1) violations.push('cli.json version must be 1');
   const binaries = (cli.entries ?? []).map((entry) => entry.binary);
   if (!Array.isArray(binaries) || binaries.length === 0 || !binaries.every((item, index) => index === 0 || binaries[index - 1] < item)) violations.push('cli.json entries must be sorted by binary');
+  const inventoryBinaries = (inventory.cli ?? []).map((entry) => entry.binary);
+  const knownBinaries = (inventory.cliKnownUncovered ?? []).map((entry) => entry.binary);
+  const probeSet = new Set(binaries);
+  const inventorySet = new Set(inventoryBinaries);
+  if (probeSet.size !== binaries.length) violations.push('cli.json has duplicate probe binaries');
+  for (const binary of inventoryBinaries) if (!probeSet.has(binary)) violations.push(`cli.json missing probe for inventory binary ${binary}`);
+  for (const binary of binaries) if (!inventorySet.has(binary)) violations.push(`cli.json probe binary missing from inventory cli: ${binary}`);
+  for (const binary of knownBinaries) if (probeSet.has(binary)) violations.push(`cliKnownUncovered binary must not have cli.json probe: ${binary}`);
+  const validProbes = new Set();
   for (const entry of cli.entries ?? []) {
-    if (!Array.isArray(entry.args) || typeof entry.exitCode !== 'number' || typeof entry.firstToken !== 'string' || entry.firstToken === '') violations.push(`cli.json probe invalid for ${entry.binary}`);
+    if (!Array.isArray(entry.args) || typeof entry.exitCode !== 'number' || typeof entry.firstToken !== 'string' || entry.firstToken === '') {
+      violations.push(`cli.json probe invalid for ${entry.binary}`);
+    } else if (inventorySet.has(entry.binary)) validProbes.add(entry.binary);
   }
   if (!fileExists(root, 'guardrails/scripts/check_cli_contract.py')) violations.push('missing guardrails/scripts/check_cli_contract.py');
   const distro = fileExists(root, 'testDistro.py') ? readText(root, 'testDistro.py') : '';
   if (!distro.includes('check_cli_contract.py')) violations.push('testDistro.py does not run check_cli_contract.py');
+  const uncovered = [...new Set([...knownBinaries, ...inventoryBinaries.filter((binary) => !validProbes.has(binary))])].sort();
+  return { covered: validProbes.size, total: inventoryBinaries.length + knownBinaries.length, uncovered };
 }
 
 function validateSnapshot(fixture, snapshot, violations) {
@@ -114,8 +142,8 @@ function isSortedStringsAllowEmpty(value) {
 export function checkContract(root = ROOT) {
   const violations = [];
   checkSchema(root, violations);
-  checkBehavior(root, violations);
-  return { violations };
+  const behavior = checkBehavior(root, violations);
+  return { violations, ...behavior };
 }
 
 cliMain(import.meta.url, () => {

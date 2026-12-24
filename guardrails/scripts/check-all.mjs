@@ -12,6 +12,7 @@ import { checkChaos } from './check-chaos.mjs';
 import { checkMutation } from './check-mutation.mjs';
 import { checkInventory } from './check-inventory.mjs';
 import { checkModelStatic } from './check-model.mjs';
+import { evaluateCoverageScore, writeCoverageSummary } from './check-coverage-score.mjs';
 
 export function checkEvidence(root) {
   const violations = [];
@@ -32,6 +33,12 @@ export function checkEvidence(root) {
   return violations;
 }
 
+export function coverageScoreEntry(root, evaluator = evaluateCoverageScore) {
+  const result = evaluator(root);
+  writeCoverageSummary(root, result.summary);
+  return result;
+}
+
 export function runFastChecks(root = ROOT, options = {}) {
   const baseRef = options.baseRef ?? process.env.GUARDRAILS_BASE_REF ?? '';
   const entries = [
@@ -47,13 +54,14 @@ export function runFastChecks(root = ROOT, options = {}) {
     ['chaos', () => checkChaos(root)],
     ['mutation', () => checkMutation(root)],
     ['inventory', () => checkInventory(root, { baseRef })],
+    ['coverage-score', () => coverageScoreEntry(root)],
     ['evidence', () => ({ violations: checkEvidence(root) })]
   ];
   const results = [];
   for (const [name, run] of entries) {
     try {
       const outcome = run();
-      results.push({ name, violations: outcome.violations ?? [] });
+      results.push({ name, violations: outcome.violations ?? [], summary: outcome.summary });
     } catch (error) {
       results.push({ name, violations: [error instanceof Error ? error.message : String(error)] });
     }
@@ -68,7 +76,12 @@ cliMain(import.meta.url, (args) => {
   let failed = 0;
   for (const result of results) {
     if (result.violations.length === 0) {
-      process.stdout.write(`ok   ${result.name}\n`);
+      if (result.name === 'coverage-score' && result.summary !== undefined) {
+        const summary = result.summary;
+        process.stdout.write(`ok   coverage-score: guardrail coverage: min ${summary.minScore.toFixed(1)} (${summary.minCategory}) / floor ${summary.minFloor.toFixed(1)}, average ${summary.average.toFixed(1)}, uncovered ${summary.uncoveredCount}\n`);
+      } else {
+        process.stdout.write(`ok   ${result.name}\n`);
+      }
     } else {
       failed += 1;
       process.stdout.write(`FAIL ${result.name}\n`);

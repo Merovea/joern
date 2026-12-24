@@ -10,7 +10,12 @@ function fixture(directory, concepts, floor = 1) {
   writeJson(directory, 'guardrails/thresholds.json', { version: 1, ontology: { minConcepts: floor } });
   writeJson(directory, 'guardrails/ontology.json', { version: 1, concepts });
   mkdirSync(join(directory, 'docs/guardrails'), { recursive: true });
-  writeFileSync(join(directory, 'docs/guardrails/ONTOLOGY.md'), concepts.map((concept) => concept.id).join('\n'), 'utf8');
+  const table = [
+    '| Concept | Unit | Invariant |',
+    '| --- | --- | --- |',
+    ...concepts.map((concept) => `| \`${concept.id}\` | unit | invariant |`)
+  ].join('\n');
+  writeFileSync(join(directory, 'docs/guardrails/ONTOLOGY.md'), `${table}\n`, 'utf8');
   writeFileSync(join(directory, 'owner.txt'), 'owner', 'utf8');
   writeFileSync(join(directory, 'mechanism.txt'), 'mechanism', 'utf8');
   writeFileSync(join(directory, 'check.txt'), 'check', 'utf8');
@@ -18,7 +23,9 @@ function fixture(directory, concepts, floor = 1) {
 }
 
 test('checkOntology passes on repository concepts', () => {
-  assert.deepEqual(checkOntology(ROOT).violations, []);
+  const result = checkOntology(ROOT);
+  assert.deepEqual(result.violations, []);
+  assert.equal(result.coverage.covered, result.coverage.total);
 });
 
 test('checkOntology enforces the concept floor', () => {
@@ -55,5 +62,25 @@ test('checkOntology rejects missing owner, mechanism, and documentation entries'
     assert.equal(result.violations.some((item) => item.includes('mechanism path missing')), true);
     assert.equal(result.violations.some((item) => item.includes('mechanism check path missing')), true);
     assert.equal(result.violations.some((item) => item.includes('ONTOLOGY.md missing concept concept-missing')), true);
+  });
+});
+
+test('checkOntology rejects a prose-only concept mention and returns coverage counts', () => {
+  withTemp((directory) => {
+    const concepts = [
+      {
+        id: 'concept-table',
+        unit: 'units',
+        owner: 'owner.txt',
+        mechanism: { type: 'script', path: 'mechanism.txt', check: 'check.txt' },
+        invariant: 'holds'
+      }
+    ];
+    fixture(directory, concepts, 18);
+    writeFileSync(join(directory, 'docs/guardrails/ONTOLOGY.md'), 'concept-table is mentioned without a table row\n', 'utf8');
+    const result = checkOntology(directory);
+    assert.equal(result.violations.includes('docs/guardrails/ONTOLOGY.md missing concept concept-table'), true);
+    assert.equal(result.coverage.covered, 0);
+    assert.equal(result.coverage.total, 1);
   });
 });

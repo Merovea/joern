@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../lib.mjs';
 import { checkPlanning, parseConsolidatedTable } from '../check-planning.mjs';
@@ -50,5 +50,29 @@ test('checkPlanning fails for a missing plan', () => {
   withTemp((directory) => {
     const result = checkPlanning(directory);
     assert.equal(result.violations.includes('missing docs/plans/joern-guardrails.md'), true);
+    assert.equal(result.violations.includes('missing docs/plans/joern-deep-pr-checks.md'), true);
+  });
+});
+
+test('checkPlanning validates the deep plan and rejects missing reports or headings', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['docs/plans']);
+    const missingReport = join(directory, 'docs/plans/joern-deep-pr-checks-reviews/06c_final_review.md');
+    rmSync(missingReport);
+    const planPath = join(directory, 'docs/plans/joern-deep-pr-checks.md');
+    const text = readFileSync(planPath, 'utf8').replace('## Verification Plan', '## Removed verification');
+    writeFileSync(planPath, text, 'utf8');
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.some((item) => item.includes('06c_final_review.md')), true);
+    assert.equal(result.violations.includes('plan missing heading ## Verification Plan'), true);
+  });
+});
+
+test('checkPlanning rejects a deleted 07 PR-readiness report', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['docs/plans']);
+    rmSync(join(directory, 'docs/plans/joern-deep-pr-checks-reviews/07_pr_readiness_review.md'));
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.some((item) => item.includes('07_pr_readiness_review.md')), true);
   });
 });
