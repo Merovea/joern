@@ -45,7 +45,9 @@
     "docs/plans/joern-deep-pr-checks-reviews/00_consolidated_review_report.md",
     "guardrails/scripts/check-coverage-score.mjs",
     ".github/workflows/guardrails-nightly.yml",
-    ".github/CODEOWNERS"
+    ".github/CODEOWNERS",
+    "docs/plans/joern-coverage-95.md",
+    "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

@@ -6,8 +6,8 @@
       "minCases": 45
     },
     "querydb": {
-      "minSuites": 30,
-      "minCases": 90
+      "minSuites": 39,
+      "minCases": 117
     },
     "console": {
       "minSuites": 10,
@@ -2729,6 +2729,33 @@
     },
     "semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala": {
       "minCases": 1
+    },
+    "querydb/src/test/scala/io/joern/scanners/c/MissingLengthCheckTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/java/CertificateChecksTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/java/CrossSiteScriptingTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/java/DangerousFunctionsTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/java/SQLInjectionTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/java/SpringExpressionLanguageInjectionTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/php/SQLInjectionTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/php/ShellExecTests.scala": {
+      "minCases": 3
+    },
+    "querydb/src/test/scala/io/joern/scanners/php/TwigTemplateInjectionTests.scala": {
+      "minCases": 3
     }
   },
   "testExecuted": {
@@ -6512,12 +6539,48 @@
       "io.shiftleft.semanticcpg.utils.FileUtilTests": {
         "minTests": 6,
         "maxSkipped": 0
+      },
+      "io.joern.scanners.c.MissingLengthCheckTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.java.CertificateChecksTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.java.CrossSiteScriptingTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.java.DangerousFunctionsTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.java.SQLInjectionTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.java.SpringExpressionLanguageInjectionTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.php.SQLInjectionTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.php.ShellExecTests": {
+        "minTests": 3,
+        "maxSkipped": 0
+      },
+      "io.joern.scanners.php.TwigTemplateInjectionTests": {
+        "minTests": 3,
+        "maxSkipped": 0
       }
     }
   },
   "guardrailTests": {
     "minFiles": 18,
-    "minCases": 162,
+    "minCases": 166,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
@@ -6529,7 +6592,7 @@
         "minCases": 8
       },
       "guardrails/scripts/test/coverage-score.test.mjs": {
-        "minCases": 10
+        "minCases": 11
       },
       "guardrails/scripts/test/coverage.test.mjs": {
         "minCases": 10
@@ -6544,7 +6607,7 @@
         "minCases": 12
       },
       "guardrails/scripts/test/inventory.test.mjs": {
-        "minCases": 17
+        "minCases": 19
       },
       "guardrails/scripts/test/lib.test.mjs": {
         "minCases": 12
@@ -6562,7 +6625,7 @@
         "minCases": 4
       },
       "guardrails/scripts/test/planning.test.mjs": {
-        "minCases": 7
+        "minCases": 8
       },
       "guardrails/scripts/test/policy.test.mjs": {
         "minCases": 4
@@ -6580,11 +6643,11 @@
   },
   "inventory": {
     "minProjects": 24,
-    "minClosures": 17
+    "minClosures": 18
   },
   "querydb": {
     "minScanners": 37,
-    "minTests": 32
+    "minTests": 41
   },
   "cli": {
     "minBinaries": 21,
@@ -6709,7 +6772,7 @@
       "behaviorFrontends": 100,
       "fuzzFrontends": 100,
       "cliProbes": 95.4,
-      "querydbScanners": 75.6,
+      "querydbScanners": 100,
       "closures": 100,
       "ontology": 100,
       "requiredDeepChecks": 100

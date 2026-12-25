@@ -52,7 +52,23 @@ const DEEP_REPORTS = [
 
 const PLANS = [
   { plan: 'docs/plans/joern-guardrails.md', dir: 'docs/plans/joern-guardrails-reviews', reports: OLD_REPORTS },
-  { plan: 'docs/plans/joern-deep-pr-checks.md', dir: 'docs/plans/joern-deep-pr-checks-reviews', reports: DEEP_REPORTS }
+  { plan: 'docs/plans/joern-deep-pr-checks.md', dir: 'docs/plans/joern-deep-pr-checks-reviews', reports: DEEP_REPORTS },
+  {
+    plan: 'docs/plans/joern-coverage-95.md',
+    dir: 'docs/plans/joern-coverage-95-reviews',
+    reports: [
+      '01_zoom_out_report.md',
+      '01_inventive_catalyst_report.md',
+      '02_comprehension_report.md',
+      '03a_design_critic.md',
+      '03b_structural.md',
+      '03c_style.md',
+      '05a_implementation_readiness.md',
+      '06_revision_review.md',
+      '07_pr_readiness_review.md',
+      '00_consolidated_review_report.md'
+    ]
+  }
 ];
 
 const SEVERITIES = new Set(['Blocker', 'Major', 'Nit']);

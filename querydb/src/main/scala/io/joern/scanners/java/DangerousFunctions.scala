@@ -21,7 +21,7 @@ object DangerousFunctions extends QueryBundle {
         |""".stripMargin,
       score = 8,
       withStrRep({ cpg =>
-        cpg.method("java.lang.Runtime.exec").callIn
+        cpg.call.methodFullName("java\\.lang\\.Runtime\\.exec:.*")
       }),
       tags = List(QueryTags.badfn, QueryTags.default)
     )

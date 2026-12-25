@@ -4,6 +4,7 @@ Status: plan revision 3
 Supersedes: deep-lane trigger, required-check and coverage-floor decisions in `docs/plans/joern-guardrails.md`
 Date: 2026-12-23
 Repository: `Merovea/joern`
+> Current coverage baseline, querydb debt entries, querydb coverage floor, and reset/report details are superseded by `docs/plans/joern-coverage-95.md`.
 Preparation: fresh Goldfish revision 1 stage reviews, revision 2 reviews, and revision 3 final readiness check
 
 ## Overview

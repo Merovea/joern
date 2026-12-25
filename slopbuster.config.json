@@ -213,7 +213,9 @@
         "docs/plans/joern-guardrails-reviews/00_consolidated_review_report.md",
         ".github/pull_request_template.md",
         "docs/plans/joern-deep-pr-checks.md",
-        "docs/plans/joern-deep-pr-checks-reviews/00_consolidated_review_report.md"
+        "docs/plans/joern-deep-pr-checks-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-coverage-95.md",
+        "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md"
       ],
       "check": [
         "node",

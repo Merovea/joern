@@ -4,6 +4,7 @@ import {
   cliMain,
   compareNumericFloors,
   countTestsInFile,
+  escapeRegExp,
   evaluateJUnit,
   fileExists,
   findJUnitReports,
@@ -22,7 +23,7 @@ const FRAMEWORK_SCANNERS = new Set(['Crew.scala', 'QueryTags.scala', 'QueryLangE
 const FRONTEND_CATEGORIES = new Set(['source', 'bytecode', 'binary', 'framework']);
 const BINARY_FRONTENDS = new Set(['ghidra2cpg']);
 const FRAMEWORK_FRONTENDS = new Set(['x2cpg']);
-const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 17, minConcepts: 18, minBinaries: 21 };
+const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 18, minConcepts: 18, minBinaries: 21 };
 const NODE_TEST_FILES_MIN = 18;
 const NODE_TEST_CASES_ABSOLUTE_MIN = 102;
 const NODE_TEST_PATTERN = /^\s*test\s*\(/gm;
@@ -185,6 +186,16 @@ function splitScannerPath(rel, prefix) {
   return { packagePath: parts.join('/'), name: file };
 }
 
+const QUERY_TEST_ASSERTION = /\b(?:shouldBe|shouldEqual|should|assert)\b/;
+
+function isQueryTestForScanner(root, testPath, scannerName) {
+  if (countTestsInFile(root, testPath) === 0) return false;
+  const source = readText(root, testPath);
+  if (!QUERY_TEST_ASSERTION.test(source)) return false;
+  const pattern = new RegExp(`extends\\s+[A-Za-z0-9_]*QueryTestSuite\\s*\\(\\s*${escapeRegExp(scannerName)}\\s*\\)`);
+  return pattern.test(source);
+}
+
 function validateAliases(root, scanners, testFiles, aliases, violations) {
   const aliasMap = new Map();
   if (!Array.isArray(aliases)) {
@@ -209,8 +220,8 @@ function validateAliases(root, scanners, testFiles, aliases, violations) {
       }
       const test = splitScannerPath(testPath, 'querydb/src/test/scala/io/joern/scanners/');
       if (test.packagePath !== scanner.packagePath) violations.push(`querydb alias test package mismatch: ${testPath}`);
-      else if (!readText(root, testPath).includes(scanner.name)) violations.push(`querydb alias test missing scanner ${scanner.name}: ${testPath}`);
       else if (countTestsInFile(root, testPath) === 0) violations.push(`querydb alias test has no cases: ${testPath}`);
+      else if (!isQueryTestForScanner(root, testPath, scanner.name)) violations.push(`querydb alias test not wired to scanner ${scanner.name}: ${testPath}`);
       else validTests.push(testPath);
     }
     if (validTests.length > 0) aliasMap.set(entry.scanner, validTests);
@@ -218,7 +229,7 @@ function validateAliases(root, scanners, testFiles, aliases, violations) {
   return aliasMap;
 }
 
-export function querydbCoverage(root, allFiles, inventory, thresholds) {
+export function querydbCoverage(root, allFiles, inventory, thresholds, options = {}) {
   const violations = [];
   const querydb = inventory.querydb ?? {};
   const scanners = allFiles
@@ -238,11 +249,28 @@ export function querydbCoverage(root, allFiles, inventory, thresholds) {
   }
   const aliasMap = validateAliases(root, scanners, testFiles, querydb.aliases ?? [], violations);
   const untested = [];
+  const matchedTests = new Set();
   for (const scanner of scanners) {
     const parts = splitScannerPath(scanner, 'querydb/src/main/scala/io/joern/scanners/');
     const shifts = testMap.get(`${parts.packagePath}/${parts.name.toLowerCase()}`) ?? [];
-    const candidates = [...new Set([...shifts, ...(aliasMap.get(scanner) ?? [])])];
+    const candidates = [...new Set([...shifts, ...(aliasMap.get(scanner) ?? [])])].filter((testPath) =>
+      isQueryTestForScanner(root, testPath, parts.name)
+    );
+    for (const testPath of candidates) matchedTests.add(testPath);
     if (candidates.length === 0) untested.push(scanner);
+  }
+  if (options.results !== undefined) {
+    for (const testPath of [...matchedTests].sort()) {
+      const test = splitScannerPath(testPath, 'querydb/src/test/scala/io/joern/scanners/');
+      const fqcn = `io.joern.scanners.${test.packagePath.replaceAll('/', '.')}.${test.name}`;
+      const floor = thresholds.testExecuted?.suites?.[fqcn];
+      if (floor === undefined) {
+        violations.push(`querydb suite ${fqcn} missing testExecuted floor`);
+        continue;
+      }
+      if (!Number.isInteger(floor.minTests) || floor.minTests <= 0) violations.push(`querydb suite ${fqcn} minTests must be positive`);
+      if (!Number.isInteger(floor.maxSkipped) || floor.maxSkipped < 0) violations.push(`querydb suite ${fqcn} maxSkipped must be non-negative integer`);
+    }
   }
   const known = querydb.knownUntested ?? [];
   const knownSet = new Set(known.map((entry) => entry.scanner));
@@ -407,6 +435,18 @@ function compareFrontendCategories(root, baseRef, inventory, violations) {
   }
 }
 
+function compareExecutedSuites(previous, current, violations) {
+  for (const [suite, floor] of Object.entries(previous)) {
+    const next = current[suite];
+    if (next === undefined) {
+      violations.push(`thresholds.testExecuted suite removed: ${suite}`);
+      continue;
+    }
+    if (next.minTests < floor.minTests) violations.push(`thresholds.testExecuted.${suite}.minTests lowered`);
+    if (next.maxSkipped > floor.maxSkipped) violations.push(`thresholds.testExecuted.${suite}.maxSkipped loosened`);
+  }
+}
+
 function compareZeroTestFiles(previous, current, violations) {
   const previousZero = new Set(Object.entries(previous.testFiles ?? {}).filter(([, floor]) => floor.minCases === 0).map(([rel]) => rel));
   for (const [rel, floor] of Object.entries(current.testFiles ?? {})) {
@@ -432,6 +472,7 @@ function checkRatchet(root, baseRef, thresholds, inventory, violations) {
       for (const key of ['testProjects', 'testFiles', 'guardrailTests', 'ontology', 'inventory', 'querydb', 'cli', 'coverage', 'fuzz', 'dst', 'model', 'coverageScore']) {
         if (previous[key] !== undefined && thresholds[key] !== undefined) compareNumericFloors(previous[key], thresholds[key], `thresholds.${key}`, violations);
       }
+      compareExecutedSuites(previous.testExecuted?.suites ?? {}, thresholds.testExecuted?.suites ?? {}, violations);
       compareZeroTestFiles(previous, thresholds, violations);
     }
   }
@@ -487,7 +528,7 @@ export function checkInventory(root = ROOT, options = {}) {
   const projects = projectCoverage(root, allFiles, inventory, thresholds);
   const testFiles = testFileCoverage(root, allFiles, thresholds);
   const guardrailTests = nodeTestCoverage(root, allFiles, thresholds);
-  const querydbScanners = querydbCoverage(root, allFiles, inventory, thresholds);
+  const querydbScanners = querydbCoverage(root, allFiles, inventory, thresholds, options);
   const closures = closureCoverage(root, inventory, thresholds);
   violations.push(...projects.violations, ...testFiles.violations, ...guardrailTests.violations, ...querydbScanners.violations, ...closures.violations);
   validateFrontends(root, parsed, inventory, violations);

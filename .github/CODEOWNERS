@@ -6,3 +6,4 @@ package.json @Merovea
 package-lock.json @Merovea
 .github/CODEOWNERS @Merovea
 docs/plans/joern-deep-pr-checks* @Merovea
+docs/plans/joern-coverage-95* @Merovea
