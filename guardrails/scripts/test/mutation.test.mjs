@@ -15,18 +15,28 @@ const files = [
   'semanticcpg/src/main/scala/io/shiftleft/semanticcpg/language/SarifExtension.scala',
   'dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/queryengine/Engine.scala',
   'console/src/main/scala/io/joern/console/workspacehandling/WorkspaceManager.scala',
-  'console/src/main/scala/io/joern/console/workspacehandling/Project.scala'
+  'console/src/main/scala/io/joern/console/workspacehandling/Project.scala',
+  'querydb/src/main/scala/io/joern/scanners/java/DangerousFunctions.scala',
+  'querydb/src/main/scala/io/joern/scanners/java/CertificateChecks.scala',
+  'semanticcpg/src/test/scala/io/shiftleft/semanticcpg/language/OverlaysTests.scala',
+  'semanticcpg/src/test/scala/io/shiftleft/semanticcpg/language/SarifTests.scala',
+  'dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/queryengine/DataflowEngineSimulationTests.scala',
+  'console/src/test/scala/io/joern/console/workspacehandling/WorkspaceProjectStatechartTests.scala',
+  'querydb/src/test/scala/io/joern/scanners/java/DangerousFunctionsTests.scala',
+  'querydb/src/test/scala/io/joern/scanners/java/CertificateChecksTests.scala'
 ];
 
 test('checkMutation passes on the repository mutation manifest', () => {
   assert.deepEqual(checkMutation(ROOT).violations, []);
+  const config = JSON.parse(readFileSync(join(ROOT, 'guardrails/mutation/config.json'), 'utf8'));
+  assert.deepEqual(config.requiredKilled, ['dangerous-functions-full-name', 'certificate-checks-void-return']);
 });
 
-test('selectMutants returns smoke six and full ten', () => {
+test('selectMutants returns smoke six and full twelve', () => {
   const config = JSON.parse(readFileSync(join(ROOT, 'guardrails/mutation/config.json'), 'utf8'));
   assert.equal(selectMutants(config, 'smoke').length, 6);
-  assert.equal(selectMutants(config, 'full').length, 10);
-  assert.equal(selectMutants(config, 'full').filter((mutant) => mutant.language === 'scala').length, 8);
+  assert.equal(selectMutants(config, 'full').length, 12);
+  assert.equal(selectMutants(config, 'full').filter((mutant) => mutant.language === 'scala').length, 10);
   assert.equal(selectMutants(config, 'full').filter((mutant) => mutant.language === 'javascript').length, 2);
 });
 
@@ -70,9 +80,15 @@ test('checkMutation rejects an unknown mutant tier and missing script', () => {
     const configPath = join(directory, 'guardrails/mutation/config.json');
     const config = JSON.parse(readFileSync(configPath, 'utf8'));
     config.mutants[0].tier = 'nightly';
+    config.requiredKilled = ['missing-mutant'];
+    const dangerous = config.mutants.find((mutant) => mutant.id === 'dangerous-functions-full-name');
+    dangerous.providers.scala.testCommand[3] = 'io.joern.scanners.java.MissingTests';
     writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
     const result = checkMutation(directory);
     assert.equal(result.violations.some((item) => item.includes('tier invalid')), true);
+    assert.equal(result.violations.includes('mutation requiredKilled unknown mutant missing-mutant'), true);
+    assert.equal(result.violations.includes('mutation requiredKilled must contain dangerous-functions-full-name and certificate-checks-void-return'), true);
+    assert.equal(result.violations.includes('mutant dangerous-functions-full-name test class missing: querydb/src/test/scala/io/joern/scanners/java/MissingTests.scala'), true);
   });
 });
 
@@ -170,6 +186,13 @@ test('runMutationSuite permits two survivors in a full floor-80 manifest', () =>
     assert.equal(result.report.score, 80);
     assert.equal(result.report.coverage, 100);
     assert.equal(result.report.mutants.filter((entry) => entry.status === 'survived').length, 2);
+    config.requiredKilled = ['mutant-8'];
+    writeFileSync(join(directory, 'guardrails/mutation/config.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const required = runMutationSuite(directory, 'full');
+    assert.equal(required.violations.includes('mutation required mutant mutant-8 was survived'), true);
+    assert.deepEqual(required.report.requiredKilled, ['mutant-8']);
+    assert.equal(required.report.score, 80);
+    assert.equal(required.report.coverage, 100);
   });
 });
 

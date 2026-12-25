@@ -1,8 +1,753 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "csharpsrc2cpg",
   "frontend": "csharpsrc2cpg",
   "language": "csharp",
+  "nodes": [
+    {
+      "key": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "BLOCK",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "23385376dc3f4b0af6368d6f491ef5c0b3040b910808c141730c5fecdc897764",
+      "label": "BLOCK",
+      "properties": {
+        "COLUMN_NUMBER": 35,
+        "LINE_NUMBER": 0,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714",
+      "label": "CALL",
+      "properties": {
+        "CODE": "x = 1",
+        "COLUMN_NUMBER": 41,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 0,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "System.Int32"
+      }
+    },
+    {
+      "key": "92556711db6aaf6e550a5a78dea80fc41e25d02ea890df4cfccbfaf3af16d43a",
+      "label": "FILE",
+      "properties": {
+        "CONTENT": "class Program { static void Main() { int x = 1; } }\n",
+        "HASH": "179f3bee3276cf989f2ef55b2411940c27a38d59cccfc914f1d3fc63049550c9",
+        "NAME": "csharpsrc2cpg.cs",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "a1f0f500e3afa0e1ef0591642e218b2131fd925e72512341ebc169ac13dd5e1d",
+      "label": "FILE",
+      "properties": {
+        "NAME": "<unknown>",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "CODE": "x = 1",
+        "COLUMN_NUMBER": 41,
+        "LINE_NUMBER": 0,
+        "NAME": "x",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "System.Int32"
+      }
+    },
+    {
+      "key": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "LITERAL",
+      "properties": {
+        "ARGUMENT_INDEX": 2,
+        "CODE": "1",
+        "COLUMN_NUMBER": 45,
+        "LINE_NUMBER": 0,
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "System.Int32"
+      }
+    },
+    {
+      "key": "1ed228229f298c274c57ebc7231e205aa5230d46048c717ee47d2efa3a930112",
+      "label": "LOCAL",
+      "properties": {
+        "CODE": "x",
+        "COLUMN_NUMBER": 41,
+        "LINE_NUMBER": 0,
+        "NAME": "x",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "System.Int32"
+      }
+    },
+    {
+      "key": "3b3cd7b8b3d6e74724ed5e6ddfd21f941f0212f991e92650dabebf2a8ef01a91",
+      "label": "META_DATA",
+      "properties": {
+        "LANGUAGE": "CSHARPSRC",
+        "OVERLAYS": [
+          "base",
+          "controlflow",
+          "typerel",
+          "callgraph"
+        ]
+      }
+    },
+    {
+      "key": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FULL_NAME": "<operator>.assignment",
+        "IS_EXTERNAL": true,
+        "NAME": "<operator>.assignment",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c",
+      "label": "METHOD",
+      "properties": {
+        "CODE": "static void Main() { int x = 1; }",
+        "COLUMN_NUMBER": 16,
+        "COLUMN_NUMBER_END": 49,
+        "FILENAME": "csharpsrc2cpg.cs",
+        "FULL_NAME": "Program.Main:System.Void()",
+        "LINE_NUMBER": 0,
+        "LINE_NUMBER_END": 0,
+        "NAME": "Main",
+        "ORDER": 2,
+        "SIGNATURE": "System.Void()"
+      }
+    },
+    {
+      "key": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p1",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 1,
+        "NAME": "p1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p2",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 2,
+        "NAME": "p2",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p1",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 1,
+        "NAME": "p1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p2",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 2,
+        "NAME": "p2",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "78f7b7fcccb56ffe4c2b316c000b290ac8de975a5d30dff2ea6c201955da03a9",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "COLUMN_NUMBER": 23,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 0,
+        "ORDER": 4,
+        "TYPE_FULL_NAME": "System.Void"
+      }
+    },
+    {
+      "key": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "cb3fc2a564d26f8500544f9997dad1bb50e14b39051c218dcb0dc776ee7b72e4",
+      "label": "MODIFIER",
+      "properties": {
+        "COLUMN_NUMBER": 0,
+        "LINE_NUMBER": 0,
+        "MODIFIER_TYPE": "INTERNAL",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "011939cf90603e0efaec9b39689efd2bfe529399defef11874753f64266b6dad",
+      "label": "MODIFIER",
+      "properties": {
+        "COLUMN_NUMBER": 16,
+        "LINE_NUMBER": 0,
+        "MODIFIER_TYPE": "INTERNAL",
+        "ORDER": 2
+      }
+    },
+    {
+      "key": "53611eac23083cf1b586b394bafea86938a9711b356f0263115da22aa011ab07",
+      "label": "MODIFIER",
+      "properties": {
+        "COLUMN_NUMBER": 16,
+        "LINE_NUMBER": 0,
+        "MODIFIER_TYPE": "STATIC",
+        "ORDER": 3
+      }
+    },
+    {
+      "key": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "NAMESPACE",
+      "properties": {
+        "NAME": "<global>"
+      }
+    },
+    {
+      "key": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff",
+      "label": "NAMESPACE_BLOCK",
+      "properties": {
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "<global>",
+        "NAME": "<global>",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "ANY",
+        "NAME": "ANY",
+        "TYPE_DECL_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "6858a9703dc24e313e83e3afdeaee37fe3b85b940a85c695fa823d70004c9e81",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "Program",
+        "NAME": "Program",
+        "TYPE_DECL_FULL_NAME": "Program"
+      }
+    },
+    {
+      "key": "67498cec55c9e77bd072d8182e2961fb5130ba5679185bfab9240532f692d077",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "System.Int32",
+        "NAME": "Int32",
+        "TYPE_DECL_FULL_NAME": "System.Int32"
+      }
+    },
+    {
+      "key": "97d5a7cd610c5f2379414487f44c6c06a9fe132b3b1619c974bed1e5911d7cf5",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "System.Void",
+        "NAME": "Void",
+        "TYPE_DECL_FULL_NAME": "System.Void"
+      }
+    },
+    {
+      "key": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "",
+        "AST_PARENT_TYPE": "",
+        "CODE": "class Program { static void Main() { int x = 1; } }",
+        "COLUMN_NUMBER": 0,
+        "FILENAME": "csharpsrc2cpg.cs",
+        "FULL_NAME": "Program",
+        "LINE_NUMBER": 0,
+        "NAME": "Program",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "ANY",
+        "IS_EXTERNAL": true,
+        "NAME": "ANY"
+      }
+    },
+    {
+      "key": "fbae3e3c1697cdbde016fc07846a244f600b9862d4351313b363ad129f6ec4de",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "System.Int32",
+        "IS_EXTERNAL": true,
+        "NAME": "Int32"
+      }
+    },
+    {
+      "key": "269c4caf3cba51214158e7c3a5e14f6f3b483eb01ba39075a1bdde52f0b9ae5f",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "System.Void",
+        "IS_EXTERNAL": true,
+        "NAME": "Void"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "dst": "011939cf90603e0efaec9b39689efd2bfe529399defef11874753f64266b6dad",
+      "label": "AST",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca"
+    },
+    {
+      "dst": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c",
+      "label": "AST",
+      "property": null,
+      "src": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3"
+    },
+    {
+      "dst": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3"
+    },
+    {
+      "dst": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357"
+    },
+    {
+      "dst": "1ed228229f298c274c57ebc7231e205aa5230d46048c717ee47d2efa3a930112",
+      "label": "AST",
+      "property": null,
+      "src": "23385376dc3f4b0af6368d6f491ef5c0b3040b910808c141730c5fecdc897764"
+    },
+    {
+      "dst": "23385376dc3f4b0af6368d6f491ef5c0b3040b910808c141730c5fecdc897764",
+      "label": "AST",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "23385376dc3f4b0af6368d6f491ef5c0b3040b910808c141730c5fecdc897764",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "269c4caf3cba51214158e7c3a5e14f6f3b483eb01ba39075a1bdde52f0b9ae5f",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "269c4caf3cba51214158e7c3a5e14f6f3b483eb01ba39075a1bdde52f0b9ae5f",
+      "label": "REF",
+      "property": null,
+      "src": "97d5a7cd610c5f2379414487f44c6c06a9fe132b3b1619c974bed1e5911d7cf5"
+    },
+    {
+      "dst": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "AST",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "CFG",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47"
+    },
+    {
+      "dst": "53611eac23083cf1b586b394bafea86938a9711b356f0263115da22aa011ab07",
+      "label": "AST",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714",
+      "label": "AST",
+      "property": null,
+      "src": "23385376dc3f4b0af6368d6f491ef5c0b3040b910808c141730c5fecdc897764"
+    },
+    {
+      "dst": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714",
+      "label": "CFG",
+      "property": null,
+      "src": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47"
+    },
+    {
+      "dst": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47"
+    },
+    {
+      "dst": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "78f7b7fcccb56ffe4c2b316c000b290ac8de975a5d30dff2ea6c201955da03a9"
+    },
+    {
+      "dst": "67498cec55c9e77bd072d8182e2961fb5130ba5679185bfab9240532f692d077",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "1ed228229f298c274c57ebc7231e205aa5230d46048c717ee47d2efa3a930112"
+    },
+    {
+      "dst": "67498cec55c9e77bd072d8182e2961fb5130ba5679185bfab9240532f692d077",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357"
+    },
+    {
+      "dst": "67498cec55c9e77bd072d8182e2961fb5130ba5679185bfab9240532f692d077",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "67498cec55c9e77bd072d8182e2961fb5130ba5679185bfab9240532f692d077",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47"
+    },
+    {
+      "dst": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3",
+      "label": "AST",
+      "property": null,
+      "src": "92556711db6aaf6e550a5a78dea80fc41e25d02ea890df4cfccbfaf3af16d43a"
+    },
+    {
+      "dst": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "92556711db6aaf6e550a5a78dea80fc41e25d02ea890df4cfccbfaf3af16d43a"
+    },
+    {
+      "dst": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3",
+      "label": "REF",
+      "property": null,
+      "src": "6858a9703dc24e313e83e3afdeaee37fe3b85b940a85c695fa823d70004c9e81"
+    },
+    {
+      "dst": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "REF",
+      "property": null,
+      "src": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f"
+    },
+    {
+      "dst": "78f7b7fcccb56ffe4c2b316c000b290ac8de975a5d30dff2ea6c201955da03a9",
+      "label": "AST",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "78f7b7fcccb56ffe4c2b316c000b290ac8de975a5d30dff2ea6c201955da03a9",
+      "label": "CFG",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "78f7b7fcccb56ffe4c2b316c000b290ac8de975a5d30dff2ea6c201955da03a9",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "92556711db6aaf6e550a5a78dea80fc41e25d02ea890df4cfccbfaf3af16d43a",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "92556711db6aaf6e550a5a78dea80fc41e25d02ea890df4cfccbfaf3af16d43a",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3"
+    },
+    {
+      "dst": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "REF",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "23385376dc3f4b0af6368d6f491ef5c0b3040b910808c141730c5fecdc897764"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "97d5a7cd610c5f2379414487f44c6c06a9fe132b3b1619c974bed1e5911d7cf5",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "78f7b7fcccb56ffe4c2b316c000b290ac8de975a5d30dff2ea6c201955da03a9"
+    },
+    {
+      "dst": "a1f0f500e3afa0e1ef0591642e218b2131fd925e72512341ebc169ac13dd5e1d",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "AST",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "CFG",
+      "property": null,
+      "src": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357"
+    },
+    {
+      "dst": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "0fdf2255b605e16f1287cbfd89bf8454358affa501a0fc0178d461d2226a180c"
+    },
+    {
+      "dst": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "42e4b5e49b89d98488ae3b11c2431a18dcbcbc9650635262476a2bdf59b20357"
+    },
+    {
+      "dst": "b08888d2085ae152a6052f2acb14dc384b132558b5c9c63ab7a830be2f990c47",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "CFG",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "cb3fc2a564d26f8500544f9997dad1bb50e14b39051c218dcb0dc776ee7b72e4",
+      "label": "AST",
+      "property": null,
+      "src": "6a207e19bd77b4f8e3df5d69b3816522280c12c97613149cb2ede870f00dc0e3"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "CALL",
+      "property": null,
+      "src": "57022897cc3f4658a4af3500ace1c3fa9189ddd26408b535626857a3f19bb714"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "fbae3e3c1697cdbde016fc07846a244f600b9862d4351313b363ad129f6ec4de",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "fbae3e3c1697cdbde016fc07846a244f600b9862d4351313b363ad129f6ec4de",
+      "label": "REF",
+      "property": null,
+      "src": "67498cec55c9e77bd072d8182e2961fb5130ba5679185bfab9240532f692d077"
+    }
+  ],
   "nodeCounts": {
     "BLOCK": 2,
     "CALL": 1,
@@ -35,19 +780,35 @@
     "SOURCE_FILE": 3
   },
   "queryResults": {
-    "methods": [
-      "<operator>.assignment",
-      "Program.Main:System.Void()"
-    ],
     "calls": [
       "<operator>.assignment"
-    ],
-    "identifiers": [
-      "x"
     ],
     "files": [
       "<unknown>",
       "csharpsrc2cpg.cs"
+    ],
+    "identifiers": [
+      "x"
+    ],
+    "literals": [
+      "1"
+    ],
+    "locals": [
+      "x"
+    ],
+    "methods": [
+      "<operator>.assignment",
+      "Program.Main:System.Void()"
+    ],
+    "parameters": [
+      "p1",
+      "p2"
+    ],
+    "typeDecls": [
+      "ANY",
+      "Program",
+      "System.Int32",
+      "System.Void"
     ]
   },
   "dataflowFlows": []

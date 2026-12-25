@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "layers": [
+    {
+      "id": "schema",
+      "validator": "schema",
+      "files": [
+        "guardrails/contracts/cpg-schema.json"
+      ],
+      "floors": {
+        "minArtifacts": 1
+      }
+    },
+    {
+      "id": "behavior",
+      "validator": "behavior",
+      "files": [
+        "guardrails/contracts/behavior/config.json"
+      ],
+      "floors": {
+        "minFixtures": 13,
+        "minDataflowFixtures": 2
+      }
+    },
+    {
+      "id": "cli",
+      "validator": "cli",
+      "files": [
+        "guardrails/contracts/behavior/cli.json"
+      ],
+      "floors": {
+        "minEntries": 21
+      }
+    },
+    {
+      "id": "querydb",
+      "validator": "querydb",
+      "files": [
+        "guardrails/inventory.json",
+        "guardrails/thresholds.json"
+      ],
+      "floors": {
+        "minScanners": 37,
+        "minTests": 41
+      }
+    },
+    {
+      "id": "fuzz",
+      "validator": "fuzz",
+      "files": [
+        "guardrails/fuzz/config.json",
+        "guardrails/fuzz/corpus.json"
+      ],
+      "floors": {
+        "minTargets": 13,
+        "minSeeds": 3,
+        "minCasesPerSeed": 4
+      }
+    },
+    {
+      "id": "mutation",
+      "validator": "mutation",
+      "files": [
+        "guardrails/mutation/config.json"
+      ],
+      "floors": {
+        "minMutants": 12,
+        "minScore": 80,
+        "minCoverage": 100
+      }
+    },
+    {
+      "id": "dst",
+      "validator": "dst",
+      "files": [
+        "guardrails/dst/config.json"
+      ],
+      "floors": {
+        "minScenarios": 2,
+        "minSeeds": 4,
+        "minNightlySeeds": 8
+      }
+    },
+    {
+      "id": "chaos",
+      "validator": "chaos",
+      "files": [
+        "guardrails/chaos/scenarios.json"
+      ],
+      "floors": {
+        "minHandlers": 14,
+        "minScenarios": 14
+      }
+    },
+    {
+      "id": "model",
+      "validator": "model",
+      "files": [
+        "guardrails/model/WorkspaceLifecycle.cfg",
+        "guardrails/model/WorkspaceLifecycle.tla",
+        "guardrails/statecharts/workspace-project.json"
+      ],
+      "floors": {
+        "minFiles": 3
+      }
+    }
+  ],
+  "rustProvider": {
+    "neutralChecks": [
+      "guardrails evidence",
+      "guardrails fast",
+      "guardrails mutation",
+      "slop gate"
+    ],
+    "requiredDeepChecks": [
+      "guardrails dst nightly",
+      "guardrails fuzz nightly (macos-latest)",
+      "guardrails fuzz nightly (ubuntu-latest)",
+      "guardrails fuzz nightly (windows-latest)",
+      "guardrails model nightly",
+      "guardrails mutation full"
+    ],
+    "producerChecks": [
+      "clippy",
+      "rustfmt",
+      "test (ubuntu-latest)"
+    ]
+  },
+  "bundle": {
+    "version": 1,
+    "artifacts": [
+      {
+        "id": "schema",
+        "oracle": "guardrails/contracts/cpg-schema.json",
+        "candidate": "cpg-schema.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "cli",
+        "oracle": "guardrails/contracts/behavior/cli.json",
+        "candidate": "cli.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "behavior-config",
+        "oracle": "guardrails/contracts/behavior/config.json",
+        "candidate": "behavior/config.json",
+        "media": "json",
+        "transform": "behavior-config"
+      },
+      {
+        "id": "behavior-fixtures",
+        "oracleKind": "behavior-fixtures",
+        "candidatePattern": "behavior/fixtures/<id>/<basename>",
+        "media": "text"
+      },
+      {
+        "id": "behavior-snapshots",
+        "oracleKind": "behavior-snapshots",
+        "candidatePattern": "behavior/snapshots/<id>.json",
+        "media": "json"
+      },
+      {
+        "id": "fuzz-corpus",
+        "oracle": "guardrails/fuzz/corpus.json",
+        "candidate": "fuzz/corpus.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "fuzz-config",
+        "oracle": "guardrails/fuzz/config.json",
+        "candidate": "fuzz/config.json",
+        "media": "json",
+        "transform": "fuzz-config"
+      },
+      {
+        "id": "port-config",
+        "oracle": "guardrails/contracts/port/config.json",
+        "candidate": "port/config.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "port-bar",
+        "oracle": "guardrails/port-bar.json",
+        "candidate": "port-bar.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "ontology",
+        "oracle": "guardrails/ontology.json",
+        "candidate": "ontology.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "statechart",
+        "oracle": "guardrails/statecharts/workspace-project.json",
+        "candidate": "statecharts/workspace-project.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "model-tla",
+        "oracle": "guardrails/model/WorkspaceLifecycle.tla",
+        "candidate": "model/WorkspaceLifecycle.tla",
+        "media": "text",
+        "transform": "identity"
+      },
+      {
+        "id": "model-cfg",
+        "oracle": "guardrails/model/WorkspaceLifecycle.cfg",
+        "candidate": "model/WorkspaceLifecycle.cfg",
+        "media": "text",
+        "transform": "identity"
+      }
+    ],
+    "candidateManifest": {
+      "path": "manifest.json",
+      "provider": "rust",
+      "version": 1
+    },
+    "snapshotExclusions": {
+      "META_DATA": [
+        "HASH",
+        "ROOT"
+      ]
+    }
+  }
+}

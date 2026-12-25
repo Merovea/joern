@@ -47,7 +47,13 @@
     ".github/workflows/guardrails-nightly.yml",
     ".github/CODEOWNERS",
     "docs/plans/joern-coverage-95.md",
-    "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md"
+    "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md",
+    "docs/plans/joern-rust-port-contracts.md",
+    "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md",
+    "guardrails/contracts/port/config.json",
+    "guardrails/scripts/check-port-oracle.mjs",
+    "guardrails/scripts/check-port-parity.mjs",
+    "guardrails/scripts/test/port-contracts.test.mjs"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

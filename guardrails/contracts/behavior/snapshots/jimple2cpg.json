@@ -1,8 +1,1008 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "jimple2cpg",
   "frontend": "jimple2cpg",
   "language": "jimple",
+  "nodes": [
+    {
+      "key": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "BLOCK",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "BLOCK",
+      "properties": {
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "BLOCK",
+      "properties": {
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820",
+      "label": "CALL",
+      "properties": {
+        "CODE": "this.java.lang.Object()",
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 1,
+        "METHOD_FULL_NAME": "java.lang.Object.<init>:void()",
+        "NAME": "<init>",
+        "ORDER": 1,
+        "SIGNATURE": "void()",
+        "TYPE_FULL_NAME": "void"
+      }
+    },
+    {
+      "key": "a1f0f500e3afa0e1ef0591642e218b2131fd925e72512341ebc169ac13dd5e1d",
+      "label": "FILE",
+      "properties": {
+        "NAME": "<unknown>",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "8b9e7bb89c96949c7e37c61b37378802a668ef5f65c135407f612cee555d3f51",
+      "label": "FILE",
+      "properties": {
+        "NAME": "GuardrailSample.class",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 0,
+        "CODE": "this",
+        "LINE_NUMBER": 1,
+        "NAME": "this",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "GuardrailSample"
+      }
+    },
+    {
+      "key": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "LITERAL",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "CODE": "1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "24a0c6cd9168c66d55f2b61ce7648c3831e69d6176b5a72dd831e377238225d5",
+      "label": "META_DATA",
+      "properties": {
+        "LANGUAGE": "JAVA",
+        "OVERLAYS": [
+          "base",
+          "controlflow",
+          "typerel",
+          "callgraph"
+        ]
+      }
+    },
+    {
+      "key": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FULL_NAME": "java.lang.Object.<init>:void()",
+        "IS_EXTERNAL": true,
+        "NAME": "<init>",
+        "ORDER": 0,
+        "SIGNATURE": "void()"
+      }
+    },
+    {
+      "key": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "GuardrailSample",
+        "AST_PARENT_TYPE": "TYPE_DECL",
+        "CODE": "    int run()\n    {\n        GuardrailSample this;\n\n        this := @this: GuardrailSample;\n\n        return 1;\n    }\n",
+        "FILENAME": "GuardrailSample.class",
+        "FULL_NAME": "GuardrailSample.run:int()",
+        "LINE_NUMBER": 0,
+        "LINE_NUMBER_END": 6,
+        "NAME": "run",
+        "ORDER": 2,
+        "SIGNATURE": "int()"
+      }
+    },
+    {
+      "key": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "GuardrailSample",
+        "AST_PARENT_TYPE": "TYPE_DECL",
+        "CODE": "    void <init>()\n    {\n        GuardrailSample this;\n\n        this := @this: GuardrailSample;\n\n        specialinvoke this.<java.lang.Object: void <init>()>();\n\n        return;\n    }\n",
+        "FILENAME": "GuardrailSample.class",
+        "FULL_NAME": "GuardrailSample.<init>:void()",
+        "LINE_NUMBER": 0,
+        "LINE_NUMBER_END": 7,
+        "NAME": "<init>",
+        "ORDER": 1,
+        "SIGNATURE": "void()"
+      }
+    },
+    {
+      "key": "c488b35251a2f913cad0d5b9e28c3be941132e8fd047f722037abc867d747035",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p0",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 0,
+        "NAME": "p0",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "this",
+        "DYNAMIC_TYPE_HINT_FULL_NAME": [
+          "GuardrailSample"
+        ],
+        "EVALUATION_STRATEGY": "BY_SHARING",
+        "INDEX": 0,
+        "LINE_NUMBER": 0,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "GuardrailSample"
+      }
+    },
+    {
+      "key": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "this",
+        "DYNAMIC_TYPE_HINT_FULL_NAME": [
+          "GuardrailSample"
+        ],
+        "EVALUATION_STRATEGY": "BY_SHARING",
+        "INDEX": 0,
+        "LINE_NUMBER": 0,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "GuardrailSample"
+      }
+    },
+    {
+      "key": "bcd3483e0236bdc4ef2ed535d70fc57ef2bebdc34d8431df44a8ff217cb59f4e",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p0",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 0,
+        "NAME": "p0",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "this",
+        "EVALUATION_STRATEGY": "BY_SHARING",
+        "INDEX": 0,
+        "LINE_NUMBER": 0,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "GuardrailSample"
+      }
+    },
+    {
+      "key": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "this",
+        "EVALUATION_STRATEGY": "BY_SHARING",
+        "INDEX": 0,
+        "LINE_NUMBER": 0,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "GuardrailSample"
+      }
+    },
+    {
+      "key": "c10fe82abb43633ec0c820febffb2721415895500f61e42ef47f8d22dbff47ef",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 0,
+        "ORDER": 3,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "c0e16f457e97a7ad6ded137d844b87dfec146c693db019255cacd48baaca7424",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 0,
+        "ORDER": 4,
+        "TYPE_FULL_NAME": "void"
+      }
+    },
+    {
+      "key": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "f8fc149b92c19c82f528a309b1876c23e005b5e1640808630c9a396842a79a54",
+      "label": "MODIFIER",
+      "properties": {
+        "CODE": "constructor",
+        "LINE_NUMBER": 0,
+        "MODIFIER_TYPE": "CONSTRUCTOR",
+        "ORDER": 3
+      }
+    },
+    {
+      "key": "be1af0b4ef9f956237daf6c179ff31ccf35fe2619d2cdb2edcdbc57df5c8deaf",
+      "label": "NAMESPACE",
+      "properties": {
+        "NAME": ""
+      }
+    },
+    {
+      "key": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "NAMESPACE",
+      "properties": {
+        "NAME": "<global>"
+      }
+    },
+    {
+      "key": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff",
+      "label": "NAMESPACE_BLOCK",
+      "properties": {
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "<global>",
+        "NAME": "<global>",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "36688ba52727ac6d8d50a66e6bb0d3fc4c9574a502fe46e451b94c5ea13cc7a8",
+      "label": "NAMESPACE_BLOCK",
+      "properties": {
+        "FILENAME": "GuardrailSample.class",
+        "FULL_NAME": "",
+        "NAME": "",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02",
+      "label": "RETURN",
+      "properties": {
+        "CODE": "return 1;",
+        "LINE_NUMBER": 1,
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be",
+      "label": "RETURN",
+      "properties": {
+        "CODE": "return;",
+        "LINE_NUMBER": 1,
+        "ORDER": 2
+      }
+    },
+    {
+      "key": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "ANY",
+        "NAME": "ANY",
+        "TYPE_DECL_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "GuardrailSample",
+        "NAME": "GuardrailSample",
+        "TYPE_DECL_FULL_NAME": "GuardrailSample"
+      }
+    },
+    {
+      "key": "5078aae013fc1a1768ab5616030df33cfeb13d12c553548bc5e8c993a410f08d",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "int",
+        "NAME": "int",
+        "TYPE_DECL_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "614d5f171ca50e139cdacf222f883640465f8d97f28022b611c4833be2dfcf9c",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "java.lang.Object",
+        "NAME": "Object",
+        "TYPE_DECL_FULL_NAME": "java.lang.Object"
+      }
+    },
+    {
+      "key": "f565d323783248d26a467484f689ffaf8c0baa63f2993671de2c5c506710800b",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "void",
+        "NAME": "void",
+        "TYPE_DECL_FULL_NAME": "void"
+      }
+    },
+    {
+      "key": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "CODE": "class GuardrailSample extends java.lang.Object",
+        "FILENAME": "GuardrailSample.class",
+        "FULL_NAME": "GuardrailSample",
+        "INHERITS_FROM_TYPE_FULL_NAME": [
+          "java.lang.Object"
+        ],
+        "NAME": "GuardrailSample",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "ANY",
+        "IS_EXTERNAL": true,
+        "NAME": "ANY"
+      }
+    },
+    {
+      "key": "878ce6945580efdce613492a3847e1def216da50ab1310106fcae06707d94d1d",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "int",
+        "IS_EXTERNAL": true,
+        "NAME": "int"
+      }
+    },
+    {
+      "key": "fd2c523800e747aff91fba878141756094255172b86cfaadfcd403056c44c2f7",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "java.lang.Object",
+        "IS_EXTERNAL": true,
+        "NAME": "Object"
+      }
+    },
+    {
+      "key": "5a18d40f24e2372d7e8a15dd5037c9e0cce99e9bb9aa8db0dbb41648a1059983",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "void",
+        "IS_EXTERNAL": true,
+        "NAME": "void"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "dst": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b"
+    },
+    {
+      "dst": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b"
+    },
+    {
+      "dst": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63"
+    },
+    {
+      "dst": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63"
+    },
+    {
+      "dst": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d"
+    },
+    {
+      "dst": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02"
+    },
+    {
+      "dst": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "AST",
+      "property": null,
+      "src": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02"
+    },
+    {
+      "dst": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "CFG",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02"
+    },
+    {
+      "dst": "5078aae013fc1a1768ab5616030df33cfeb13d12c553548bc5e8c993a410f08d",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f"
+    },
+    {
+      "dst": "5078aae013fc1a1768ab5616030df33cfeb13d12c553548bc5e8c993a410f08d",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c10fe82abb43633ec0c820febffb2721415895500f61e42ef47f8d22dbff47ef"
+    },
+    {
+      "dst": "5a18d40f24e2372d7e8a15dd5037c9e0cce99e9bb9aa8db0dbb41648a1059983",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "5a18d40f24e2372d7e8a15dd5037c9e0cce99e9bb9aa8db0dbb41648a1059983",
+      "label": "REF",
+      "property": null,
+      "src": "f565d323783248d26a467484f689ffaf8c0baa63f2993671de2c5c506710800b"
+    },
+    {
+      "dst": "614d5f171ca50e139cdacf222f883640465f8d97f28022b611c4833be2dfcf9c",
+      "label": "INHERITS_FROM",
+      "property": null,
+      "src": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02"
+    },
+    {
+      "dst": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb",
+      "label": "CALL",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "REF",
+      "property": null,
+      "src": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f"
+    },
+    {
+      "dst": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "AST",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "AST",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "878ce6945580efdce613492a3847e1def216da50ab1310106fcae06707d94d1d",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "878ce6945580efdce613492a3847e1def216da50ab1310106fcae06707d94d1d",
+      "label": "REF",
+      "property": null,
+      "src": "5078aae013fc1a1768ab5616030df33cfeb13d12c553548bc5e8c993a410f08d"
+    },
+    {
+      "dst": "8b9e7bb89c96949c7e37c61b37378802a668ef5f65c135407f612cee555d3f51",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "36688ba52727ac6d8d50a66e6bb0d3fc4c9574a502fe46e451b94c5ea13cc7a8"
+    },
+    {
+      "dst": "8b9e7bb89c96949c7e37c61b37378802a668ef5f65c135407f612cee555d3f51",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02"
+    },
+    {
+      "dst": "8b9e7bb89c96949c7e37c61b37378802a668ef5f65c135407f612cee555d3f51",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "8b9e7bb89c96949c7e37c61b37378802a668ef5f65c135407f612cee555d3f51",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02",
+      "label": "AST",
+      "property": null,
+      "src": "36688ba52727ac6d8d50a66e6bb0d3fc4c9574a502fe46e451b94c5ea13cc7a8"
+    },
+    {
+      "dst": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02",
+      "label": "REF",
+      "property": null,
+      "src": "0e2560362ed05c631c89870f0157cf4bf75642f84720e5fb9d2db8f580df597f"
+    },
+    {
+      "dst": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "REF",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "bcd3483e0236bdc4ef2ed535d70fc57ef2bebdc34d8431df44a8ff217cb59f4e"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c488b35251a2f913cad0d5b9e28c3be941132e8fd047f722037abc867d747035"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820",
+      "label": "AST",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820",
+      "label": "CFG",
+      "property": null,
+      "src": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d"
+    },
+    {
+      "dst": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d"
+    },
+    {
+      "dst": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be"
+    },
+    {
+      "dst": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024",
+      "label": "AST",
+      "property": null,
+      "src": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02"
+    },
+    {
+      "dst": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02"
+    },
+    {
+      "dst": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d"
+    },
+    {
+      "dst": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02",
+      "label": "AST",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02",
+      "label": "CFG",
+      "property": null,
+      "src": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f"
+    },
+    {
+      "dst": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f"
+    },
+    {
+      "dst": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c10fe82abb43633ec0c820febffb2721415895500f61e42ef47f8d22dbff47ef"
+    },
+    {
+      "dst": "a1f0f500e3afa0e1ef0591642e218b2131fd925e72512341ebc169ac13dd5e1d",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b",
+      "label": "AST",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b",
+      "label": "AST",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b",
+      "label": "REF",
+      "property": null,
+      "src": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "AST",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "bcd3483e0236bdc4ef2ed535d70fc57ef2bebdc34d8431df44a8ff217cb59f4e",
+      "label": "AST",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "bcd3483e0236bdc4ef2ed535d70fc57ef2bebdc34d8431df44a8ff217cb59f4e",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "c488b35251a2f913cad0d5b9e28c3be941132e8fd047f722037abc867d747035"
+    },
+    {
+      "dst": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63",
+      "label": "AST",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63",
+      "label": "AST",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b"
+    },
+    {
+      "dst": "bd367d51cd4ca005a89e4ef0cb403261a6f6f3ac6fc79f4da67a4a8ed723dc63",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "aa11d8136f136fba81210d5da0e3f788cefc6abecaa1d42e548762a55acd399b"
+    },
+    {
+      "dst": "be1af0b4ef9f956237daf6c179ff31ccf35fe2619d2cdb2edcdbc57df5c8deaf",
+      "label": "REF",
+      "property": null,
+      "src": "36688ba52727ac6d8d50a66e6bb0d3fc4c9574a502fe46e451b94c5ea13cc7a8"
+    },
+    {
+      "dst": "c0e16f457e97a7ad6ded137d844b87dfec146c693db019255cacd48baaca7424",
+      "label": "AST",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "c0e16f457e97a7ad6ded137d844b87dfec146c693db019255cacd48baaca7424",
+      "label": "CFG",
+      "property": null,
+      "src": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be"
+    },
+    {
+      "dst": "c0e16f457e97a7ad6ded137d844b87dfec146c693db019255cacd48baaca7424",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be"
+    },
+    {
+      "dst": "c10fe82abb43633ec0c820febffb2721415895500f61e42ef47f8d22dbff47ef",
+      "label": "AST",
+      "property": null,
+      "src": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d"
+    },
+    {
+      "dst": "c10fe82abb43633ec0c820febffb2721415895500f61e42ef47f8d22dbff47ef",
+      "label": "CFG",
+      "property": null,
+      "src": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02"
+    },
+    {
+      "dst": "c10fe82abb43633ec0c820febffb2721415895500f61e42ef47f8d22dbff47ef",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "9c67a1bf0f9d8428ef1c415c205e2e23f9fd1728059f69e30fa5f3c32f3f9f02"
+    },
+    {
+      "dst": "c488b35251a2f913cad0d5b9e28c3be941132e8fd047f722037abc867d747035",
+      "label": "AST",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "AST",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "CFG",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "6abe4df25a530977f30e2a17dc9aadfe2c21c87281fcff8f8632179b4be1f3bb"
+    },
+    {
+      "dst": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d",
+      "label": "AST",
+      "property": null,
+      "src": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02"
+    },
+    {
+      "dst": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "8d76f34eec19d385afdaae295b5198b62123caf3a5a230b24237b18b0d5cfb02"
+    },
+    {
+      "dst": "db5308ab59c81150a3d2d7c9ea46be2779e0762b3028b451b0fb88c185842a1d",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "19ff81ca16ab91153078834c898b932042383b7d82883c235950b33adc01230f"
+    },
+    {
+      "dst": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be",
+      "label": "AST",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be",
+      "label": "CFG",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "f2f7597b939e270c241dbb6bc8674311a6079b8a677facd26316e2cb63f654be",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c0e16f457e97a7ad6ded137d844b87dfec146c693db019255cacd48baaca7424"
+    },
+    {
+      "dst": "f565d323783248d26a467484f689ffaf8c0baa63f2993671de2c5c506710800b",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "f565d323783248d26a467484f689ffaf8c0baa63f2993671de2c5c506710800b",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c0e16f457e97a7ad6ded137d844b87dfec146c693db019255cacd48baaca7424"
+    },
+    {
+      "dst": "f8fc149b92c19c82f528a309b1876c23e005b5e1640808630c9a396842a79a54",
+      "label": "AST",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "fd2c523800e747aff91fba878141756094255172b86cfaadfcd403056c44c2f7",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "fd2c523800e747aff91fba878141756094255172b86cfaadfcd403056c44c2f7",
+      "label": "REF",
+      "property": null,
+      "src": "614d5f171ca50e139cdacf222f883640465f8d97f28022b611c4833be2dfcf9c"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "AST",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "CFG",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "9860b94d6a965a47a71e621754ae766b9fbba9c43f762ec4cba1da3b3473d024"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    },
+    {
+      "dst": "fe7d57a01c5da31af6f719c93c5c6b5c7e2df0581fb199a9cf194b7c9085525d",
+      "label": "RECEIVER",
+      "property": null,
+      "src": "97da0932a676cb0b955f78e6c56049eace53032e8148847352ba54ce6d1e4820"
+    }
+  ],
   "nodeCounts": {
     "BLOCK": 3,
     "CALL": 1,
@@ -37,20 +1037,36 @@
     "SOURCE_FILE": 5
   },
   "queryResults": {
+    "calls": [
+      "<init>"
+    ],
+    "files": [
+      "<unknown>",
+      "GuardrailSample.class"
+    ],
+    "identifiers": [
+      "this"
+    ],
+    "literals": [
+      "1"
+    ],
+    "locals": [],
     "methods": [
       "GuardrailSample.<init>:void()",
       "GuardrailSample.run:int()",
       "java.lang.Object.<init>:void()"
     ],
-    "calls": [
-      "<init>"
-    ],
-    "identifiers": [
+    "parameters": [
+      "p0",
+      "this",
       "this"
     ],
-    "files": [
-      "<unknown>",
-      "GuardrailSample.class"
+    "typeDecls": [
+      "ANY",
+      "GuardrailSample",
+      "int",
+      "java.lang.Object",
+      "void"
     ]
   },
   "dataflowFlows": []

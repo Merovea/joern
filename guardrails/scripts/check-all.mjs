@@ -4,6 +4,7 @@ import { checkPlanning } from './check-planning.mjs';
 import { checkPolicy } from './check-policy.mjs';
 import { checkTooling } from './check-tooling.mjs';
 import { checkContract } from './check-contract.mjs';
+import { checkPortOracle } from './check-port-oracle.mjs';
 import { checkOntology } from './check-ontology.mjs';
 import { checkStatechart } from './check-statechart.mjs';
 import { checkFuzz } from './check-fuzz.mjs';
@@ -46,6 +47,7 @@ export function runFastChecks(root = ROOT, options = {}) {
     ['policy', () => checkPolicy(root)],
     ['tooling', () => checkTooling(root, { baseRef })],
     ['contract', () => checkContract(root)],
+    ['port-oracle', () => checkPortOracle(root)],
     ['ontology', () => checkOntology(root)],
     ['statechart', () => checkStatechart(root)],
     ['model-static', () => checkModelStatic(root)],

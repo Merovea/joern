@@ -3,6 +3,10 @@
   "floor": 80,
   "coverageFloor": 100,
   "timeoutMs": 300000,
+  "requiredKilled": [
+    "dangerous-functions-full-name",
+    "certificate-checks-void-return"
+  ],
   "mutants": [
     {
       "id": "overlays-append-suffix",
@@ -188,6 +192,44 @@
             "guardrails/scripts/sbt-test.mjs",
             "dataflowengineoss",
             "*DataflowEngineSimulationTests"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dangerous-functions-full-name",
+      "tier": "full",
+      "language": "scala",
+      "file": "querydb/src/main/scala/io/joern/scanners/java/DangerousFunctions.scala",
+      "find": "cpg.call.methodFullName(\"java\\\\.lang\\\\.Runtime\\\\.exec:.*\")",
+      "replace": "cpg.call.methodFullName(\"java\\\\.lang\\\\.Runtime\\\\.exec\")",
+      "reason": "The exec query must match the full Runtime.exec signature prefix, not only the class-method prefix.",
+      "providers": {
+        "scala": {
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "querydb",
+            "io.joern.scanners.java.DangerousFunctionsTests"
+          ]
+        }
+      }
+    },
+    {
+      "id": "certificate-checks-void-return",
+      "tier": "full",
+      "language": "scala",
+      "file": "querydb/src/main/scala/io/joern/scanners/java/CertificateChecks.scala",
+      "find": "case ret: nodes.Return => ret.method.methodReturn.evalTypeExact(\"void\").nonEmpty",
+      "replace": "case ret: nodes.Return => false",
+      "reason": "Dropping unconditional void returns must fail certificate check regression tests.",
+      "providers": {
+        "scala": {
+          "testCommand": [
+            "node",
+            "guardrails/scripts/sbt-test.mjs",
+            "querydb",
+            "io.joern.scanners.java.CertificateChecksTests"
           ]
         }
       }

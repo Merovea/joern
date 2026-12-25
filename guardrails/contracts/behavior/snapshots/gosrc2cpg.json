@@ -1,8 +1,782 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "gosrc2cpg",
   "frontend": "gosrc2cpg",
   "language": "go",
+  "nodes": [
+    {
+      "key": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "BLOCK",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "fb8bd19dd7d1635ad0169359fed200f608419191bccf5a2c802df0bf5452dde9",
+      "label": "BLOCK",
+      "properties": {
+        "COLUMN_NUMBER": 1,
+        "LINE_NUMBER": 1,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "1dbe3f902bc6dc3076d315c059f4fb3fc17f4dbbadc82d97d3f7c0ff130fb384",
+      "label": "BLOCK",
+      "properties": {
+        "COLUMN_NUMBER": 13,
+        "LINE_NUMBER": 2,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "void"
+      }
+    },
+    {
+      "key": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc",
+      "label": "CALL",
+      "properties": {
+        "CODE": "_ = x",
+        "COLUMN_NUMBER": 2,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 3,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment",
+        "ORDER": 3,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235",
+      "label": "CALL",
+      "properties": {
+        "CODE": "x := 1",
+        "COLUMN_NUMBER": 20,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 2,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "9149440a00c8361b8504a6974e74c34bf1b00bd873650d9bd189fa9f6cbd0e07",
+      "label": "FILE",
+      "properties": {
+        "NAME": "/",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "a1f0f500e3afa0e1ef0591642e218b2131fd925e72512341ebc169ac13dd5e1d",
+      "label": "FILE",
+      "properties": {
+        "NAME": "<unknown>",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "b7ee9f1cb869f878667ac0a56b89bea7e0c80bd706107fef13a993ecd27920d8",
+      "label": "FILE",
+      "properties": {
+        "NAME": "gosrc2cpg.go",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "CODE": "x",
+        "COLUMN_NUMBER": 15,
+        "LINE_NUMBER": 2,
+        "NAME": "x",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 2,
+        "CODE": "x",
+        "COLUMN_NUMBER": 6,
+        "LINE_NUMBER": 3,
+        "NAME": "x",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "LITERAL",
+      "properties": {
+        "ARGUMENT_INDEX": 2,
+        "CODE": "1",
+        "COLUMN_NUMBER": 20,
+        "LINE_NUMBER": 2,
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "5fb808762f998601f69ec9c7152522a35b63bb1c537288c1a6f4d7aa2364fc10",
+      "label": "LOCAL",
+      "properties": {
+        "CODE": "x",
+        "COLUMN_NUMBER": 15,
+        "LINE_NUMBER": 2,
+        "NAME": "x",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "int"
+      }
+    },
+    {
+      "key": "d42e4a8f61e82a2f52b5bc69d078f235dac3a369e7b3e5a51691ef8c7f57f5ff",
+      "label": "META_DATA",
+      "properties": {
+        "LANGUAGE": "GOLANG",
+        "OVERLAYS": [
+          "base",
+          "controlflow",
+          "typerel",
+          "callgraph"
+        ]
+      }
+    },
+    {
+      "key": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FULL_NAME": "<operator>.assignment",
+        "IS_EXTERNAL": true,
+        "NAME": "<operator>.assignment",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "main",
+        "AST_PARENT_TYPE": "TYPE_DECL",
+        "CODE": "func main() { x := 1\n _ = x }",
+        "COLUMN_NUMBER": 1,
+        "COLUMN_NUMBER_END": 9,
+        "FILENAME": "gosrc2cpg.go",
+        "FULL_NAME": "main.main",
+        "LINE_NUMBER": 2,
+        "LINE_NUMBER_END": 3,
+        "NAME": "main",
+        "ORDER": 1,
+        "SIGNATURE": "main.main()"
+      }
+    },
+    {
+      "key": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "main",
+        "AST_PARENT_TYPE": "TYPE_DECL",
+        "CODE": "main.gosrc2cpg.go",
+        "COLUMN_NUMBER": 1,
+        "COLUMN_NUMBER_END": 9,
+        "FILENAME": "gosrc2cpg.go",
+        "FULL_NAME": "gosrc2cpg.go:main.gosrc2cpg.go",
+        "LINE_NUMBER": 1,
+        "LINE_NUMBER_END": 3,
+        "NAME": "main.gosrc2cpg.go",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p1",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 1,
+        "NAME": "p1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p2",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 2,
+        "NAME": "p2",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p1",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 1,
+        "NAME": "p1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p2",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 2,
+        "NAME": "p2",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "7b1ec4cd0ba0e6206e157707a53534457bca6de74360c8a55a5737102f7070c6",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "COLUMN_NUMBER": 1,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 1,
+        "ORDER": 3,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "0627fef0dc437d8cde47c0feaf964213e29494241af12c123cd6c0877c8772e6",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "COLUMN_NUMBER": 1,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 2,
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "void"
+      }
+    },
+    {
+      "key": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "8c8a4876c4d43bd5bb62ee27edf6ef059e4903d4e9d4f018794a1cefe6069773",
+      "label": "MODIFIER",
+      "properties": {
+        "COLUMN_NUMBER": 1,
+        "LINE_NUMBER": 1,
+        "MODIFIER_TYPE": "MODULE",
+        "ORDER": 2
+      }
+    },
+    {
+      "key": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "NAMESPACE",
+      "properties": {
+        "NAME": "<global>"
+      }
+    },
+    {
+      "key": "32c14831f8ba14a60f41e1482b070879a2c4cbd7a4a3283c9d9b486bed0bf595",
+      "label": "NAMESPACE",
+      "properties": {
+        "NAME": "main"
+      }
+    },
+    {
+      "key": "55745a888df559e52590de035f64acbbe03be183f021372b6120fae296734995",
+      "label": "NAMESPACE_BLOCK",
+      "properties": {
+        "FILENAME": "/",
+        "FULL_NAME": "main",
+        "NAME": "main",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff",
+      "label": "NAMESPACE_BLOCK",
+      "properties": {
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "<global>",
+        "NAME": "<global>",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "",
+        "AST_PARENT_TYPE": "",
+        "CODE": "main",
+        "COLUMN_NUMBER": 1,
+        "FILENAME": "/",
+        "FULL_NAME": "main",
+        "LINE_NUMBER": 1,
+        "NAME": "main",
+        "ORDER": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "dst": "0627fef0dc437d8cde47c0feaf964213e29494241af12c123cd6c0877c8772e6",
+      "label": "AST",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "0627fef0dc437d8cde47c0feaf964213e29494241af12c123cd6c0877c8772e6",
+      "label": "CFG",
+      "property": null,
+      "src": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc"
+    },
+    {
+      "dst": "0627fef0dc437d8cde47c0feaf964213e29494241af12c123cd6c0877c8772e6",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc"
+    },
+    {
+      "dst": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca"
+    },
+    {
+      "dst": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35",
+      "label": "AST",
+      "property": null,
+      "src": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78"
+    },
+    {
+      "dst": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78"
+    },
+    {
+      "dst": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "7b1ec4cd0ba0e6206e157707a53534457bca6de74360c8a55a5737102f7070c6"
+    },
+    {
+      "dst": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "AST",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "CFG",
+      "property": null,
+      "src": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de"
+    },
+    {
+      "dst": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de"
+    },
+    {
+      "dst": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "1dbe3f902bc6dc3076d315c059f4fb3fc17f4dbbadc82d97d3f7c0ff130fb384",
+      "label": "AST",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "1dbe3f902bc6dc3076d315c059f4fb3fc17f4dbbadc82d97d3f7c0ff130fb384",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "32c14831f8ba14a60f41e1482b070879a2c4cbd7a4a3283c9d9b486bed0bf595",
+      "label": "REF",
+      "property": null,
+      "src": "55745a888df559e52590de035f64acbbe03be183f021372b6120fae296734995"
+    },
+    {
+      "dst": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0",
+      "label": "AST",
+      "property": null,
+      "src": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78"
+    },
+    {
+      "dst": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78"
+    },
+    {
+      "dst": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de"
+    },
+    {
+      "dst": "55745a888df559e52590de035f64acbbe03be183f021372b6120fae296734995",
+      "label": "AST",
+      "property": null,
+      "src": "b7ee9f1cb869f878667ac0a56b89bea7e0c80bd706107fef13a993ecd27920d8"
+    },
+    {
+      "dst": "5fb808762f998601f69ec9c7152522a35b63bb1c537288c1a6f4d7aa2364fc10",
+      "label": "AST",
+      "property": null,
+      "src": "1dbe3f902bc6dc3076d315c059f4fb3fc17f4dbbadc82d97d3f7c0ff130fb384"
+    },
+    {
+      "dst": "5fb808762f998601f69ec9c7152522a35b63bb1c537288c1a6f4d7aa2364fc10",
+      "label": "REF",
+      "property": null,
+      "src": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5"
+    },
+    {
+      "dst": "5fb808762f998601f69ec9c7152522a35b63bb1c537288c1a6f4d7aa2364fc10",
+      "label": "REF",
+      "property": null,
+      "src": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de"
+    },
+    {
+      "dst": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78",
+      "label": "AST",
+      "property": null,
+      "src": "55745a888df559e52590de035f64acbbe03be183f021372b6120fae296734995"
+    },
+    {
+      "dst": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "b7ee9f1cb869f878667ac0a56b89bea7e0c80bd706107fef13a993ecd27920d8"
+    },
+    {
+      "dst": "7b1ec4cd0ba0e6206e157707a53534457bca6de74360c8a55a5737102f7070c6",
+      "label": "AST",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    },
+    {
+      "dst": "7b1ec4cd0ba0e6206e157707a53534457bca6de74360c8a55a5737102f7070c6",
+      "label": "CFG",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    },
+    {
+      "dst": "7b1ec4cd0ba0e6206e157707a53534457bca6de74360c8a55a5737102f7070c6",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    },
+    {
+      "dst": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235",
+      "label": "AST",
+      "property": null,
+      "src": "1dbe3f902bc6dc3076d315c059f4fb3fc17f4dbbadc82d97d3f7c0ff130fb384"
+    },
+    {
+      "dst": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235",
+      "label": "CFG",
+      "property": null,
+      "src": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a"
+    },
+    {
+      "dst": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a"
+    },
+    {
+      "dst": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5"
+    },
+    {
+      "dst": "8c8a4876c4d43bd5bb62ee27edf6ef059e4903d4e9d4f018794a1cefe6069773",
+      "label": "AST",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    },
+    {
+      "dst": "9149440a00c8361b8504a6974e74c34bf1b00bd873650d9bd189fa9f6cbd0e07",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "55745a888df559e52590de035f64acbbe03be183f021372b6120fae296734995"
+    },
+    {
+      "dst": "9149440a00c8361b8504a6974e74c34bf1b00bd873650d9bd189fa9f6cbd0e07",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "7371752806b33a22526b023405a06d38a015147d16a5948e5b44baeeb5000b78"
+    },
+    {
+      "dst": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "REF",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc"
+    },
+    {
+      "dst": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "AST",
+      "property": null,
+      "src": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc"
+    },
+    {
+      "dst": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "CFG",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc"
+    },
+    {
+      "dst": "a1f0f500e3afa0e1ef0591642e218b2131fd925e72512341ebc169ac13dd5e1d",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "b7ee9f1cb869f878667ac0a56b89bea7e0c80bd706107fef13a993ecd27920d8",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    },
+    {
+      "dst": "b7ee9f1cb869f878667ac0a56b89bea7e0c80bd706107fef13a993ecd27920d8",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85"
+    },
+    {
+      "dst": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "AST",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "CFG",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "c260fb6c0b2b4ba5b1267b51d9a42e92609db7c833188bc359002e84568514de",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "191d30216fe749749fb9603da9c6c7d45ca4128b4507f8ccbf2b95718028011a"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "CFG",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "AST",
+      "property": null,
+      "src": "324e54099536686fce5f304e61d2fee48d2c9f8cfddd9c01672d28e28b0876ff"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "CALL",
+      "property": null,
+      "src": "808a421b918a3e7a53ec5c3301f2f9dd039fbc3914a7af72f3e04ac16598a235"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "CALL",
+      "property": null,
+      "src": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc",
+      "label": "AST",
+      "property": null,
+      "src": "1dbe3f902bc6dc3076d315c059f4fb3fc17f4dbbadc82d97d3f7c0ff130fb384"
+    },
+    {
+      "dst": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc",
+      "label": "CFG",
+      "property": null,
+      "src": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5"
+    },
+    {
+      "dst": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5474b9d1324232db5cef09aeec62f627ad1f538fdbc4c88f969d1b94d68825a0"
+    },
+    {
+      "dst": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "949256ca18429b280b8cabca31e3c9e0f2f79e86bff48dfab6ecbc04a4cd81c5"
+    },
+    {
+      "dst": "f628aa79249a330021e4449f44bd29f757e866e1f78111a386c2db08a230e6cc",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "0627fef0dc437d8cde47c0feaf964213e29494241af12c123cd6c0877c8772e6"
+    },
+    {
+      "dst": "fb8bd19dd7d1635ad0169359fed200f608419191bccf5a2c802df0bf5452dde9",
+      "label": "AST",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    },
+    {
+      "dst": "fb8bd19dd7d1635ad0169359fed200f608419191bccf5a2c802df0bf5452dde9",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "16c72fef79f4bab90b77d215469a9a518c771946930189ca3c3c6184acc74b35"
+    }
+  ],
   "nodeCounts": {
     "BLOCK": 3,
     "CALL": 2,
@@ -33,23 +807,36 @@
     "SOURCE_FILE": 5
   },
   "queryResults": {
-    "methods": [
-      "<operator>.assignment",
-      "gosrc2cpg.go:main.gosrc2cpg.go",
-      "main.main"
-    ],
     "calls": [
       "<operator>.assignment",
       "<operator>.assignment"
-    ],
-    "identifiers": [
-      "x",
-      "x"
     ],
     "files": [
       "/",
       "<unknown>",
       "gosrc2cpg.go"
+    ],
+    "identifiers": [
+      "x",
+      "x"
+    ],
+    "literals": [
+      "1"
+    ],
+    "locals": [
+      "x"
+    ],
+    "methods": [
+      "<operator>.assignment",
+      "gosrc2cpg.go:main.gosrc2cpg.go",
+      "main.main"
+    ],
+    "parameters": [
+      "p1",
+      "p2"
+    ],
+    "typeDecls": [
+      "main"
     ]
   },
   "dataflowFlows": []

@@ -1,8 +1,1302 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "jssrc2cpg",
   "frontend": "jssrc2cpg",
   "language": "javascript",
+  "nodes": [
+    {
+      "key": "50df38df1ad6f63fe1c046e02549273b665696abca3f1bed184be467619e5fc1",
+      "label": "BINDING",
+      "properties": {
+        "NAME": ""
+      }
+    },
+    {
+      "key": "50df38df1ad6f63fe1c046e02549273b665696abca3f1bed184be467619e5fc1",
+      "label": "BINDING",
+      "properties": {
+        "NAME": ""
+      }
+    },
+    {
+      "key": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "BLOCK",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4",
+      "label": "BLOCK",
+      "properties": {
+        "CODE": "{ const x = 1; return x; }",
+        "COLUMN_NUMBER": 17,
+        "LINE_NUMBER": 1,
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "BLOCK",
+      "properties": {
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122",
+      "label": "CALL",
+      "properties": {
+        "CODE": "const x = 1",
+        "COLUMN_NUMBER": 25,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 1,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b",
+      "label": "CALL",
+      "properties": {
+        "CODE": "function hello = function hello() { const x = 1; return x; }",
+        "COLUMN_NUMBER": 0,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 1,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463",
+      "label": "FILE",
+      "properties": {
+        "NAME": "jssrc2cpg.js",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "CODE": "hello",
+        "COLUMN_NUMBER": 0,
+        "LINE_NUMBER": 1,
+        "NAME": "hello",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "CODE": "x",
+        "COLUMN_NUMBER": 25,
+        "LINE_NUMBER": 1,
+        "NAME": "x",
+        "ORDER": 1,
+        "POSSIBLE_TYPES": [
+          "ANY"
+        ],
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "IDENTIFIER",
+      "properties": {
+        "ARGUMENT_INDEX": 1,
+        "CODE": "x",
+        "COLUMN_NUMBER": 39,
+        "LINE_NUMBER": 1,
+        "NAME": "x",
+        "ORDER": 1,
+        "POSSIBLE_TYPES": [
+          "ANY"
+        ],
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "LITERAL",
+      "properties": {
+        "ARGUMENT_INDEX": 2,
+        "CODE": "1",
+        "COLUMN_NUMBER": 29,
+        "DYNAMIC_TYPE_HINT_FULL_NAME": [
+          "__ecma.Number"
+        ],
+        "LINE_NUMBER": 1,
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "__ecma.Number"
+      }
+    },
+    {
+      "key": "352c28dd6c0fd2610d956564065099b07cd6223a329028664266f1d397edd1a8",
+      "label": "LOCAL",
+      "properties": {
+        "CODE": "hello",
+        "COLUMN_NUMBER": 0,
+        "LINE_NUMBER": 1,
+        "NAME": "hello",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "jssrc2cpg.js::program:hello"
+      }
+    },
+    {
+      "key": "c24eea710d52d2434c85ab09cbb93ccfe2634bbf266386b6d2ede528b214e3be",
+      "label": "LOCAL",
+      "properties": {
+        "CODE": "x",
+        "COLUMN_NUMBER": 25,
+        "LINE_NUMBER": 1,
+        "NAME": "x",
+        "ORDER": 0,
+        "POSSIBLE_TYPES": [
+          "ANY"
+        ],
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "fa9609cd7a35d1a614367086f0764c27a99bcc070f98e3118e88dda0c07f5a66",
+      "label": "META_DATA",
+      "properties": {
+        "LANGUAGE": "JSSRC",
+        "OVERLAYS": [
+          "base",
+          "controlflow",
+          "typerel",
+          "callgraph"
+        ]
+      }
+    },
+    {
+      "key": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FULL_NAME": "<operator>.assignment",
+        "IS_EXTERNAL": true,
+        "NAME": "<operator>.assignment",
+        "ORDER": 0
+      }
+    },
+    {
+      "key": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88",
+      "label": "METHOD",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "jssrc2cpg.js::program",
+        "AST_PARENT_TYPE": "TYPE_DECL",
+        "CODE": ":program",
+        "COLUMN_NUMBER": 0,
+        "COLUMN_NUMBER_END": 0,
+        "FILENAME": "jssrc2cpg.js",
+        "FULL_NAME": "jssrc2cpg.js::program",
+        "LINE_NUMBER": 1,
+        "LINE_NUMBER_END": 2,
+        "NAME": ":program",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835",
+      "label": "METHOD",
+      "properties": {
+        "CODE": "function hello() { const x = 1; return x; }",
+        "COLUMN_NUMBER": 0,
+        "COLUMN_NUMBER_END": 43,
+        "FILENAME": "jssrc2cpg.js",
+        "FULL_NAME": "jssrc2cpg.js::program:hello",
+        "LINE_NUMBER": 1,
+        "LINE_NUMBER_END": 1,
+        "NAME": "hello",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p1",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 1,
+        "NAME": "p1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "p2",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 2,
+        "NAME": "p2",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "this",
+        "COLUMN_NUMBER": 0,
+        "DYNAMIC_TYPE_HINT_FULL_NAME": [
+          "jssrc2cpg.js::program"
+        ],
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 0,
+        "LINE_NUMBER": 1,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8",
+      "label": "METHOD_PARAMETER_IN",
+      "properties": {
+        "CODE": "this",
+        "COLUMN_NUMBER": 0,
+        "DYNAMIC_TYPE_HINT_FULL_NAME": [
+          "jssrc2cpg.js::program"
+        ],
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 0,
+        "LINE_NUMBER": 1,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p1",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 1,
+        "NAME": "p1",
+        "ORDER": 1,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "p2",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 2,
+        "NAME": "p2",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "this",
+        "COLUMN_NUMBER": 0,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 0,
+        "LINE_NUMBER": 1,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92",
+      "label": "METHOD_PARAMETER_OUT",
+      "properties": {
+        "CODE": "this",
+        "COLUMN_NUMBER": 0,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "INDEX": 0,
+        "LINE_NUMBER": 1,
+        "NAME": "this",
+        "ORDER": 0,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "METHOD_REF",
+      "properties": {
+        "ARGUMENT_INDEX": 2,
+        "CODE": "hello",
+        "COLUMN_NUMBER": 0,
+        "LINE_NUMBER": 1,
+        "METHOD_FULL_NAME": "jssrc2cpg.js::program:hello",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "jssrc2cpg.js::program:hello"
+      }
+    },
+    {
+      "key": "8cc8a4ff7e89082c9a3065ae93d7eb658bacbd71fd00719ed70a9a91d30f8d1f",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "COLUMN_NUMBER": 0,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 1,
+        "ORDER": 4,
+        "POSSIBLE_TYPES": [
+          "ANY"
+        ],
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "5bba924d97f04e777d4e7796a923135c56ca581eda3162a7c4dabed75ee46dd4",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "COLUMN_NUMBER": 0,
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "LINE_NUMBER": 1,
+        "ORDER": 4,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "METHOD_RETURN",
+      "properties": {
+        "CODE": "RET",
+        "EVALUATION_STRATEGY": "BY_VALUE",
+        "ORDER": 2,
+        "TYPE_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "b2334300455bdb42060ba43e58454fb0db8599ef2b07c3ef9d1113d3792083f2",
+      "label": "MODIFIER",
+      "properties": {
+        "COLUMN_NUMBER": 0,
+        "LINE_NUMBER": 1,
+        "MODIFIER_TYPE": "MODULE",
+        "ORDER": 3
+      }
+    },
+    {
+      "key": "474540ee118b7d17c6b0cf9441819c236934313ed3c50075994e4250a37e04d4",
+      "label": "MODIFIER",
+      "properties": {
+        "COLUMN_NUMBER": 0,
+        "LINE_NUMBER": 1,
+        "MODIFIER_TYPE": "VIRTUAL",
+        "ORDER": 3
+      }
+    },
+    {
+      "key": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "NAMESPACE",
+      "properties": {
+        "NAME": "<global>"
+      }
+    },
+    {
+      "key": "1b2f65e2a8410776924a66eb99f82d595566d846c52a45b6748ffa61b82ff3fa",
+      "label": "NAMESPACE_BLOCK",
+      "properties": {
+        "FILENAME": "jssrc2cpg.js",
+        "FULL_NAME": "jssrc2cpg.js:<global>",
+        "NAME": "<global>",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422",
+      "label": "RETURN",
+      "properties": {
+        "CODE": "return x",
+        "COLUMN_NUMBER": 32,
+        "LINE_NUMBER": 1,
+        "ORDER": 2
+      }
+    },
+    {
+      "key": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "ANY",
+        "NAME": "ANY",
+        "TYPE_DECL_FULL_NAME": "ANY"
+      }
+    },
+    {
+      "key": "f8a3ec515617f3a873e1d45fc24bd577e61233c85d171161ba8a89cb95019246",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "jssrc2cpg.js::program",
+        "NAME": ":program",
+        "TYPE_DECL_FULL_NAME": "jssrc2cpg.js::program"
+      }
+    },
+    {
+      "key": "309982a425801f77bf4b26d9ea5b7a682564801c7ceae3f9f54cef5b78e8003e",
+      "label": "TYPE",
+      "properties": {
+        "FULL_NAME": "jssrc2cpg.js::program:hello",
+        "NAME": "hello",
+        "TYPE_DECL_FULL_NAME": "jssrc2cpg.js::program:hello"
+      }
+    },
+    {
+      "key": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "FILENAME": "<unknown>",
+        "FULL_NAME": "ANY",
+        "IS_EXTERNAL": true,
+        "NAME": "ANY"
+      }
+    },
+    {
+      "key": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "jssrc2cpg.js::program",
+        "AST_PARENT_TYPE": "METHOD",
+        "CODE": "hello",
+        "COLUMN_NUMBER": 0,
+        "FILENAME": "jssrc2cpg.js",
+        "FULL_NAME": "jssrc2cpg.js::program:hello",
+        "INHERITS_FROM_TYPE_FULL_NAME": [
+          "ANY"
+        ],
+        "LINE_NUMBER": 1,
+        "NAME": "hello",
+        "ORDER": 1
+      }
+    },
+    {
+      "key": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d",
+      "label": "TYPE_DECL",
+      "properties": {
+        "AST_PARENT_FULL_NAME": "jssrc2cpg.js:<global>",
+        "AST_PARENT_TYPE": "NAMESPACE_BLOCK",
+        "CODE": ":program",
+        "COLUMN_NUMBER": 0,
+        "FILENAME": "jssrc2cpg.js",
+        "FULL_NAME": "jssrc2cpg.js::program",
+        "INHERITS_FROM_TYPE_FULL_NAME": [
+          "ANY"
+        ],
+        "LINE_NUMBER": 1,
+        "NAME": ":program",
+        "ORDER": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "dst": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8",
+      "label": "AST",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca"
+    },
+    {
+      "dst": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88",
+      "label": "AST",
+      "property": null,
+      "src": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d"
+    },
+    {
+      "dst": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d"
+    },
+    {
+      "dst": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf"
+    },
+    {
+      "dst": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88",
+      "label": "REF",
+      "property": null,
+      "src": "50df38df1ad6f63fe1c046e02549273b665696abca3f1bed184be467619e5fc1"
+    },
+    {
+      "dst": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122",
+      "label": "AST",
+      "property": null,
+      "src": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4"
+    },
+    {
+      "dst": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122",
+      "label": "CFG",
+      "property": null,
+      "src": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13"
+    },
+    {
+      "dst": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13"
+    },
+    {
+      "dst": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4"
+    },
+    {
+      "dst": "1b2f65e2a8410776924a66eb99f82d595566d846c52a45b6748ffa61b82ff3fa",
+      "label": "AST",
+      "property": null,
+      "src": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463"
+    },
+    {
+      "dst": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "309982a425801f77bf4b26d9ea5b7a682564801c7ceae3f9f54cef5b78e8003e",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "352c28dd6c0fd2610d956564065099b07cd6223a329028664266f1d397edd1a8"
+    },
+    {
+      "dst": "309982a425801f77bf4b26d9ea5b7a682564801c7ceae3f9f54cef5b78e8003e",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a"
+    },
+    {
+      "dst": "352c28dd6c0fd2610d956564065099b07cd6223a329028664266f1d397edd1a8",
+      "label": "AST",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "352c28dd6c0fd2610d956564065099b07cd6223a329028664266f1d397edd1a8",
+      "label": "REF",
+      "property": null,
+      "src": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf"
+    },
+    {
+      "dst": "474540ee118b7d17c6b0cf9441819c236934313ed3c50075994e4250a37e04d4",
+      "label": "AST",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "50df38df1ad6f63fe1c046e02549273b665696abca3f1bed184be467619e5fc1",
+      "label": "BINDS",
+      "property": null,
+      "src": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d"
+    },
+    {
+      "dst": "50df38df1ad6f63fe1c046e02549273b665696abca3f1bed184be467619e5fc1",
+      "label": "BINDS",
+      "property": null,
+      "src": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb"
+    },
+    {
+      "dst": "5bba924d97f04e777d4e7796a923135c56ca581eda3162a7c4dabed75ee46dd4",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "5bba924d97f04e777d4e7796a923135c56ca581eda3162a7c4dabed75ee46dd4",
+      "label": "CFG",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "5bba924d97f04e777d4e7796a923135c56ca581eda3162a7c4dabed75ee46dd4",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f"
+    },
+    {
+      "dst": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835",
+      "label": "REF",
+      "property": null,
+      "src": "50df38df1ad6f63fe1c046e02549273b665696abca3f1bed184be467619e5fc1"
+    },
+    {
+      "dst": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835",
+      "label": "REF",
+      "property": null,
+      "src": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a"
+    },
+    {
+      "dst": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4",
+      "label": "AST",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "710303cca041b967f72ba61c6367de1fbe28638407783acbae8baf25c86e1c50",
+      "label": "REF",
+      "property": null,
+      "src": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f"
+    },
+    {
+      "dst": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "8cc8a4ff7e89082c9a3065ae93d7eb658bacbd71fd00719ed70a9a91d30f8d1f",
+      "label": "AST",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "8cc8a4ff7e89082c9a3065ae93d7eb658bacbd71fd00719ed70a9a91d30f8d1f",
+      "label": "CFG",
+      "property": null,
+      "src": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422"
+    },
+    {
+      "dst": "8cc8a4ff7e89082c9a3065ae93d7eb658bacbd71fd00719ed70a9a91d30f8d1f",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422"
+    },
+    {
+      "dst": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d",
+      "label": "AST",
+      "property": null,
+      "src": "1b2f65e2a8410776924a66eb99f82d595566d846c52a45b6748ffa61b82ff3fa"
+    },
+    {
+      "dst": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463"
+    },
+    {
+      "dst": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d",
+      "label": "REF",
+      "property": null,
+      "src": "f8a3ec515617f3a873e1d45fc24bd577e61233c85d171161ba8a89cb95019246"
+    },
+    {
+      "dst": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "92dff5aabe3ab1c607cfd3abcc289f2e4aff19f20e1819a9cd6ea90ede22635e",
+      "label": "REF",
+      "property": null,
+      "src": "1b2f65e2a8410776924a66eb99f82d595566d846c52a45b6748ffa61b82ff3fa"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "09b04b489478aa4d4ce0f335ff50190e3e0933a5aae6fcd2356fb715111af4f6"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "5bba924d97f04e777d4e7796a923135c56ca581eda3162a7c4dabed75ee46dd4"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "8cc8a4ff7e89082c9a3065ae93d7eb658bacbd71fd00719ed70a9a91d30f8d1f"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "91f6bf2af13ce89fdf3a1bad92da118b8f2abff347db2076c35fc4269236c3ca"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c24eea710d52d2434c85ab09cbb93ccfe2634bbf266386b6d2ede528b214e3be"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "EVAL_TYPE",
+      "property": null,
+      "src": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "INHERITS_FROM",
+      "property": null,
+      "src": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d"
+    },
+    {
+      "dst": "9766e1fc7e51bc1923e373cbd0b0a83b9a2bfea3ec96333bdbafded71fe89a9f",
+      "label": "INHERITS_FROM",
+      "property": null,
+      "src": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb"
+    },
+    {
+      "dst": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "AST",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "CFG",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13"
+    },
+    {
+      "dst": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "AST",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "CFG",
+      "property": null,
+      "src": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf"
+    },
+    {
+      "dst": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf"
+    },
+    {
+      "dst": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422",
+      "label": "AST",
+      "property": null,
+      "src": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4"
+    },
+    {
+      "dst": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422",
+      "label": "CFG",
+      "property": null,
+      "src": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4"
+    },
+    {
+      "dst": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4"
+    },
+    {
+      "dst": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "8cc8a4ff7e89082c9a3065ae93d7eb658bacbd71fd00719ed70a9a91d30f8d1f"
+    },
+    {
+      "dst": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "AST",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "CFG",
+      "property": null,
+      "src": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f"
+    },
+    {
+      "dst": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f"
+    },
+    {
+      "dst": "a360b5694224d43dfc59551088f6d9b5a1ad6aa5eaee950faf008441c2c6aa13",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "ac0b689ee80f112915148ee7b4d4be904d98fac61e4c024b080fc9fb0438417f",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422"
+    },
+    {
+      "dst": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "AST",
+      "property": null,
+      "src": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422"
+    },
+    {
+      "dst": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "CFG",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "a2c5d02e122a123614c37b5203bd1eb6f03cbca60c55fa85bdf86b1cc4ffc422"
+    },
+    {
+      "dst": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "1b2f65e2a8410776924a66eb99f82d595566d846c52a45b6748ffa61b82ff3fa"
+    },
+    {
+      "dst": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "8f5636eb758050a5d5771eb9f94638cf9c8e3470e5020647c4811c94308ee54d"
+    },
+    {
+      "dst": "b0b17596d6260a04c4f2dc3b4e7b075c778ea6bf20c5a69d8d235ecdcd032463",
+      "label": "SOURCE_FILE",
+      "property": null,
+      "src": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb"
+    },
+    {
+      "dst": "b2334300455bdb42060ba43e58454fb0db8599ef2b07c3ef9d1113d3792083f2",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "b8cb5ae327cb315611cdf473bab0db38a348580fa72bc96a81a7a042d12148d1",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "2edbb9af107bf6c17a27ff7b2f94b503c9137a46848df030f83d983823eafb85"
+    },
+    {
+      "dst": "c24eea710d52d2434c85ab09cbb93ccfe2634bbf266386b6d2ede528b214e3be",
+      "label": "AST",
+      "property": null,
+      "src": "6aade1fe3996fd7ab1f0164b282e899668565744223dd5e3d62556778d47aef4"
+    },
+    {
+      "dst": "c24eea710d52d2434c85ab09cbb93ccfe2634bbf266386b6d2ede528b214e3be",
+      "label": "REF",
+      "property": null,
+      "src": "9f3095199a77f41a01edc6178eea44e48d312e3bc4df186927118fb7aa1d463f"
+    },
+    {
+      "dst": "c24eea710d52d2434c85ab09cbb93ccfe2634bbf266386b6d2ede528b214e3be",
+      "label": "REF",
+      "property": null,
+      "src": "ac7f7fc4cdaf3f6898c7ddbe0317188044898a675ea87129d256cc6b2a760ec4"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "AST",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "CFG",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198"
+    },
+    {
+      "dst": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92",
+      "label": "AST",
+      "property": null,
+      "src": "5f5b66252bc47ff8727550964a4050d76317a61279737e4ce366233b1f830835"
+    },
+    {
+      "dst": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8"
+    },
+    {
+      "dst": "c9b86445859b29754b1ac93b2bd9cacf90d91ddc0c51b493b6f2f6182c810d92",
+      "label": "PARAMETER_LINK",
+      "property": null,
+      "src": "04c1889426e2902581a262c3623715ec9675737abc8d0c305501afaec9d31cf8"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "CALL",
+      "property": null,
+      "src": "0b568b14d4f19c7ba88895c8f23821667d1eb226fb2c4acfaeb51d1b5eec5122"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "CALL",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "cf7848fba664bbecc1a1c1531ea4c9fbc1bedbd5fe6b0d4d2670eb487d052198",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "c589f24b143ffcb2297982adf85ac51ac8624422253ab03d39f2c07d85c23c4a"
+    },
+    {
+      "dst": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b",
+      "label": "AST",
+      "property": null,
+      "src": "84a5ca2e4d5976ba5446d9e9ce9869328d1b62d7ebdeb834c5b63ef8a8fd7082"
+    },
+    {
+      "dst": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b",
+      "label": "CFG",
+      "property": null,
+      "src": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a"
+    },
+    {
+      "dst": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a"
+    },
+    {
+      "dst": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "5bba924d97f04e777d4e7796a923135c56ca581eda3162a7c4dabed75ee46dd4"
+    },
+    {
+      "dst": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb",
+      "label": "AST",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "f3dfa51d842b78ac8c47735770dc895b15a1f9b161fd1353543591c5da61cdcb",
+      "label": "REF",
+      "property": null,
+      "src": "309982a425801f77bf4b26d9ea5b7a682564801c7ceae3f9f54cef5b78e8003e"
+    },
+    {
+      "dst": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "ARGUMENT",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "AST",
+      "property": null,
+      "src": "d92f565acfe887708cc59a2758687072c440b5a33dd33037f13c7e522949026b"
+    },
+    {
+      "dst": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "CFG",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "CONTAINS",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "DOMINATE",
+      "property": null,
+      "src": "09d9bb00bbaad670e40083aa2d6041c2f7aa64f27552f4bbb5ce6d6693381f88"
+    },
+    {
+      "dst": "fb05d4e5bf0ec06c6d7ccb09ba57a045cc39405ce5e13764c9674aed4b04bbdf",
+      "label": "POST_DOMINATE",
+      "property": null,
+      "src": "a226c6222167b619020718c3041b7d9589647354a8ad1127b6854d3d9c265e3a"
+    }
+  ],
   "nodeCounts": {
     "BINDING": 2,
     "BLOCK": 3,
@@ -40,22 +1334,40 @@
     "SOURCE_FILE": 5
   },
   "queryResults": {
-    "methods": [
-      "<operator>.assignment",
-      "jssrc2cpg.js::program",
-      "jssrc2cpg.js::program:hello"
-    ],
     "calls": [
       "<operator>.assignment",
       "<operator>.assignment"
+    ],
+    "files": [
+      "jssrc2cpg.js"
     ],
     "identifiers": [
       "hello",
       "x",
       "x"
     ],
-    "files": [
-      "jssrc2cpg.js"
+    "literals": [
+      "1"
+    ],
+    "locals": [
+      "hello",
+      "x"
+    ],
+    "methods": [
+      "<operator>.assignment",
+      "jssrc2cpg.js::program",
+      "jssrc2cpg.js::program:hello"
+    ],
+    "parameters": [
+      "p1",
+      "p2",
+      "this",
+      "this"
+    ],
+    "typeDecls": [
+      "ANY",
+      "jssrc2cpg.js::program",
+      "jssrc2cpg.js::program:hello"
     ]
   },
   "dataflowFlows": []

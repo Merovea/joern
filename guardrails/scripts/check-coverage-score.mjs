@@ -5,12 +5,14 @@ import { checkContract } from './check-contract.mjs';
 import { checkInventory } from './check-inventory.mjs';
 import { evaluateOntology } from './check-ontology.mjs';
 import { evaluateRequiredDeepChecks } from './check-tooling.mjs';
+import { checkPortOracle } from './check-port-oracle.mjs';
 
 const CATEGORY_ORDER = [
   'projects',
   'testFiles',
   'guardrailTests',
   'behaviorFrontends',
+  'portOracle',
   'fuzzFrontends',
   'cliProbes',
   'querydbScanners',
@@ -26,6 +28,7 @@ export const ABSOLUTE_FLOORS = {
   testFiles: 99.8,
   guardrailTests: 100,
   behaviorFrontends: 100,
+  portOracle: 100,
   fuzzFrontends: 100,
   cliProbes: 95.4,
   querydbScanners: 100,
@@ -87,17 +90,22 @@ function collectSurfaces(root) {
   const contract = checkContract(root);
   const fuzz = checkFuzz(root);
   const ontology = evaluateOntology(root);
+  const portOracle = checkPortOracle(root);
   return {
-    projects: inventory.coverage.projects,
-    testFiles: inventory.coverage.testFiles,
-    guardrailTests: inventory.coverage.guardrailTests,
-    behaviorFrontends: contract.behaviorCoverage,
-    fuzzFrontends: fuzz.coverage,
-    cliProbes: contract.cliCoverage,
-    querydbScanners: inventory.coverage.querydbScanners,
-    closures: inventory.coverage.closures,
-    ontology: ontology.coverage,
-    requiredDeepChecks: evaluateRequiredDeepChecks(root)
+    violations: portOracle.violations,
+    surfaces: {
+      projects: inventory.coverage.projects,
+      testFiles: inventory.coverage.testFiles,
+      guardrailTests: inventory.coverage.guardrailTests,
+      behaviorFrontends: contract.behaviorCoverage,
+      portOracle: portOracle.coverage,
+      fuzzFrontends: fuzz.coverage,
+      cliProbes: contract.cliCoverage,
+      querydbScanners: inventory.coverage.querydbScanners,
+      closures: inventory.coverage.closures,
+      ontology: ontology.coverage,
+      requiredDeepChecks: evaluateRequiredDeepChecks(root)
+    }
   };
 }
 
@@ -113,7 +121,9 @@ export function evaluateCoverageScore(root = ROOT) {
   const violations = [];
   const thresholds = readJson(root, 'guardrails/thresholds.json');
   const floors = validateFloors(thresholds, violations);
-  const surfaces = collectSurfaces(root);
+  const collected = collectSurfaces(root);
+  violations.push(...collected.violations);
+  const surfaces = collected.surfaces;
   const categories = [];
   const rawById = {};
   for (const id of CATEGORY_ORDER) {

@@ -23,8 +23,8 @@ const FRAMEWORK_SCANNERS = new Set(['Crew.scala', 'QueryTags.scala', 'QueryLangE
 const FRONTEND_CATEGORIES = new Set(['source', 'bytecode', 'binary', 'framework']);
 const BINARY_FRONTENDS = new Set(['ghidra2cpg']);
 const FRAMEWORK_FRONTENDS = new Set(['x2cpg']);
-const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 18, minConcepts: 18, minBinaries: 21 };
-const NODE_TEST_FILES_MIN = 18;
+const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 20, minConcepts: 19, minBinaries: 21 };
+const NODE_TEST_FILES_MIN = 19;
 const NODE_TEST_CASES_ABSOLUTE_MIN = 102;
 const NODE_TEST_PATTERN = /^\s*test\s*\(/gm;
 
@@ -418,6 +418,34 @@ function compareRemoved(root, baseRef, rel, key, field, violations) {
   }
 }
 
+function comparePortManifest(root, baseRef, violations) {
+  const prefix = 'guardrails/contracts/port/config.json';
+  const baseText = gitFileAt(root, baseRef, prefix); if (baseText === null) return;
+  let previous, current;
+  try { previous = JSON.parse(baseText); current = readJson(root, prefix); } catch { return; }
+  const currentLayers = new Map((current.layers ?? []).map((layer) => [layer.id, layer]));
+  for (const [id, oldLayer] of new Map((previous.layers ?? []).map((layer) => [layer.id, layer])).entries()) {
+    const newLayer = currentLayers.get(id);
+    if (newLayer === undefined) { violations.push(`${prefix} layer ${id} removed against base`); continue; }
+    if (newLayer.validator !== oldLayer.validator) violations.push(`${prefix} layer ${id} validator changed against base`);
+    if (JSON.stringify(newLayer.files ?? []) !== JSON.stringify(oldLayer.files ?? [])) violations.push(`${prefix} layer ${id} files changed against base`);
+    for (const [key, oldFloor] of Object.entries(oldLayer.floors ?? {})) {
+      if (!Object.hasOwn(newLayer.floors ?? {}, key)) violations.push(`${prefix} layer ${id} floor ${key} removed against base`);
+      else if (typeof newLayer.floors[key] !== 'number' || typeof oldFloor !== 'number' || newLayer.floors[key] < oldFloor) violations.push(`${prefix} layer ${id} floor ${key} lowered from ${oldFloor} to ${newLayer.floors[key]}`);
+    }
+  }
+  const newArtifacts = new Map((current.bundle?.artifacts ?? []).map((artifact) => [artifact.id, artifact]));
+  for (const [id, oldArtifact] of new Map((previous.bundle?.artifacts ?? []).map((artifact) => [artifact.id, artifact])).entries()) {
+    const newArtifact = newArtifacts.get(id);
+    if (newArtifact === undefined) { violations.push(`${prefix} bundle artifact ${id} removed against base`); continue; }
+    const fields = ['oracle', 'oracleKind', 'candidate', 'candidatePattern', 'media', 'transform'];
+    if (fields.some((field) => JSON.stringify(oldArtifact[field] ?? null) !== JSON.stringify(newArtifact[field] ?? null))) violations.push(`${prefix} bundle artifact ${id} mapping changed against base`);
+  }
+  for (const key of ['neutralChecks', 'requiredDeepChecks', 'producerChecks']) {
+    for (const value of previous.rustProvider?.[key] ?? []) if (!(current.rustProvider?.[key] ?? []).includes(value)) violations.push(`${prefix} rustProvider.${key} removed entry ${value} against base`);
+  }
+}
+
 function compareFrontendCategories(root, baseRef, inventory, violations) {
   const baseText = gitFileAt(root, baseRef, 'guardrails/inventory.json');
   if (baseText === null) return;
@@ -482,6 +510,9 @@ function checkRatchet(root, baseRef, thresholds, inventory, violations) {
   compareRemoved(root, baseRef, 'guardrails/inventory.json', 'frontends', 'id', violations);
   compareRemoved(root, baseRef, 'guardrails/inventory.json', 'closures', 'artifact', violations);
   compareRemoved(root, baseRef, 'guardrails/ontology.json', 'concepts', 'id', violations);
+  compareRemoved(root, baseRef, 'guardrails/policy.json', 'privatePathPrefixes', null, violations);
+  compareRemoved(root, baseRef, 'slopbuster.config.json', 'ignore', null, violations);
+  comparePortManifest(root, baseRef, violations);
 }
 
 function compareKnown(root, baseRef, rel, key, nested, field, violations) {

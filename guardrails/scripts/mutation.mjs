@@ -141,11 +141,18 @@ export function runMutationSuite(root = ROOT, tier = 'smoke') {
   if (!Number.isInteger(coverageFloor) || coverageFloor !== 100) violations.push('mutation coverageFloor must be 100');
   if (score < config.floor) violations.push(`mutation score ${score.toFixed(1)} below floor ${config.floor}`);
   if (!Number.isInteger(coverageFloor) || coverage < coverageFloor) violations.push(`mutation coverage ${coverage.toFixed(1)} below floor ${coverageFloor}`);
+  const requiredKilled = Array.isArray(config.requiredKilled) ? [...config.requiredKilled] : [];
+  const resultsById = new Map(results.map((entry) => [entry.id, entry]));
+  for (const id of requiredKilled) {
+    const result = resultsById.get(id);
+    if (result !== undefined && result.status !== 'killed') violations.push(`mutation required mutant ${id} was ${result.status}`);
+  }
   const report = {
     version: 1,
     tier,
     floor: config.floor,
     coverageFloor: Number.isInteger(coverageFloor) ? coverageFloor : null,
+    requiredKilled,
     score: Number(score.toFixed(1)),
     coverage: Number(coverage.toFixed(1)),
     selected: results.length,
