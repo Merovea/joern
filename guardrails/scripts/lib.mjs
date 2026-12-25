@@ -226,6 +226,36 @@ export function normalizeLf(text) {
   return text.replaceAll('\r\n', '\n');
 }
 
+function quoteCanonical(value) {
+  let output = '"';
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    const code = value.charCodeAt(index);
+    if (char === '"') output += '\\"';
+    else if (char === '\\') output += '\\\\';
+    else if (code < 0x20 || code >= 0x7f) output += `\\u${code.toString(16).padStart(4, '0')}`;
+    else output += char;
+  }
+  return `${output}"`;
+}
+
+export function canonicalJson(value) {
+  if (value === null) return 'null';
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (typeof value === 'number') {
+    if (!Number.isSafeInteger(value)) throw new Error(`canonical JSON requires safe integer, got ${value}`);
+    return String(value);
+  }
+  if (typeof value === 'string') return quoteCanonical(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (typeof value !== 'object') throw new Error(`canonical JSON unsupported value ${typeof value}`);
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error('canonical JSON unsupported object');
+  const keys = Object.keys(value).sort();
+  const entries = keys.map((key) => `${quoteCanonical(key)}:${canonicalJson(value[key])}`);
+  return `{${entries.join(',')}}`;
+}
+
 export function gitTrackedFiles(root, options = {}) {
   const result = runProcess('git', ['ls-files', '-z'], { cwd: root, ...options });
   if (result.status !== 0 || result.missing) throw new Error(`git ls-files failed: ${result.stderr.trim() || result.error?.message || 'unknown error'}`);

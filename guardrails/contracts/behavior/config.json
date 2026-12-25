@@ -202,5 +202,18 @@
       "frontend": "ghidra2cpg",
       "reason": "Ghidra binary frontend needs native binaries and a shared Ghidra headless runtime that the core guardrail evidence job does not install."
     }
+  ],
+  "dataflowGapFrontends": [
+    "abap2cpg",
+    "csharpsrc2cpg",
+    "gosrc2cpg",
+    "jimple2cpg",
+    "jssrc2cpg",
+    "kotlin2cpg",
+    "php2cpg",
+    "pysrc2cpg",
+    "rubysrc2cpg",
+    "rust2cpg",
+    "swiftsrc2cpg"
   ]
 }

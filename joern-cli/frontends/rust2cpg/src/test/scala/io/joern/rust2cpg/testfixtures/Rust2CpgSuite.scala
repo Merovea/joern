@@ -11,7 +11,8 @@ class Rust2CpgSuite(
   noSysRoot: Boolean = false,
   noResolveCfg: Boolean = false,
   disableFileContent: Boolean = true,
-  expandProcMacros: Boolean = true
+  expandProcMacros: Boolean = true,
+  ignoredFilesRegex: String = ""
 ) extends Code2CpgFixture(() =>
       RustDefaultTestCpg()
         .withConfig(
@@ -20,6 +21,7 @@ class Rust2CpgSuite(
             .withNoResolveCfg(noResolveCfg)
             .withDisableFileContent(disableFileContent)
             .withExpandProcMacros(expandProcMacros)
+            .withIgnoredFilesRegex(ignoredFilesRegex)
         )
         .withPostProcessingPasses(withPostProcessing)
     ) {

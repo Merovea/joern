@@ -8,8 +8,8 @@ count drops below the floor in `guardrails/thresholds.json`.
 | --- | --- | --- |
 | `test-floors` | suites and cases per project and test file | Counts stay at or above recorded floors. |
 | `coverage` | line and branch percentage | Overall and per-project coverage stays at or above recorded floors. |
-| `schema-contract` | CPG node, edge, property, language, and operator names | Committed schema vocabulary equals the generated code property graph vocabulary. |
-| `behavior-snapshot` | normalized CPG summaries and dataflow flow pairs | Every source frontend and Jimple snapshot matches committed output. |
+| `schema-contract` | CPG node, edge, property, language, and operator names | Committed schema vocabulary, property metadata, defaults, and edge properties equal the generated schema. |
+| `behavior-snapshot` | normalized CPG node/edge records, query results, and dataflow flow pairs | Every source frontend and Jimple version 2 snapshot matches committed output. |
 | `cli-contract` | staged launcher probes | Exit code and first output token match committed probes. |
 | `statechart` | workspace project lifecycle paths | Every transition path and rejected operation matches WorkspaceManager. |
 | `fuzz` | seeded valid, hostile, and generated inputs | Valid inputs yield queryable CPGs, hostile input escapes no fatal error, and floors hold. |
@@ -24,6 +24,10 @@ count drops below the floor in `guardrails/thresholds.json`.
 | `planning` | EGM headings, reports, and dispositions | Required sections and reports exist and open findings satisfy disposition rules. |
 | `assurance-lanes` | six deep-risk lane names | Every lane answers with existing evidence or a written waiver. |
 | `guardrail-coverage-score` | evidence surface percentages and debt count | All evidence surface category floors are met and uncovered debt never grows. |
+| `port-oracle` | nine local contract layers and provider-neutral bundle artifacts | Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness. |
 
 External query packs are outside this repository and never tracked; the ontology names the boundary without naming
-any private rule content.
+any private rule content. The canonical private-content rule keeps raw rule content, names, source, fixtures, paths,
+expected outputs, logs and unsanitized digests out of tracked files, report directories, public CI artifacts, PRs and
+issues; only sanitized aggregate counts or digests kept outside the repository are allowed, and ignore files are an
+accidental-commit guard rather than a security boundary.

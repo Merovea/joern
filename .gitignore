@@ -126,3 +126,6 @@ node_modules/
 guardrails/.cache/
 guardrails/reports/
 guardrails/model/states/
+guardrails/private/
+guardrails/private-rules/
+guardrails/query-packs/

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "cpgVersion": "1.7.79",
   "nodeTypes": [
     "ANNOTATION",
@@ -240,5 +240,744 @@
     "<operators>.assignmentOr",
     "<operators>.assignmentShiftLeft",
     "<operators>.assignmentXor"
-  ]
+  ],
+  "nodeProperties": {
+    "ANNOTATION": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "FULL_NAME",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "ANNOTATION_LITERAL": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "ANNOTATION_PARAMETER": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "ANNOTATION_PARAMETER_ASSIGN": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "ARRAY_INITIALIZER": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "BINDING": [
+      "METHOD_FULL_NAME",
+      "NAME",
+      "SIGNATURE"
+    ],
+    "BLOCK": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "CALL": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DISPATCH_TYPE",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "METHOD_FULL_NAME",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "SIGNATURE",
+      "STATIC_RECEIVER",
+      "TYPE_FULL_NAME"
+    ],
+    "CLOSURE_BINDING": [
+      "CLOSURE_BINDING_ID",
+      "EVALUATION_STRATEGY"
+    ],
+    "COMMENT": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "FILENAME",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "CONFIG_FILE": [
+      "CONTENT",
+      "NAME"
+    ],
+    "CONTROL_STRUCTURE": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "CONTROL_STRUCTURE_TYPE",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "PARSER_TYPE_NAME"
+    ],
+    "DEPENDENCY": [
+      "DEPENDENCY_GROUP_ID",
+      "NAME",
+      "VERSION"
+    ],
+    "FIELD_IDENTIFIER": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CANONICAL_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "FILE": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "CONTENT",
+      "HASH",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "FINDING": [
+      "EVIDENCE_DESCRIPTION"
+    ],
+    "IDENTIFIER": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "IMPORT": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "EXPLICIT_AS",
+      "IMPORTED_AS",
+      "IMPORTED_ENTITY",
+      "IS_EXPLICIT",
+      "IS_MODULE_IMPORT",
+      "IS_WILDCARD",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "JUMP_LABEL": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "PARSER_TYPE_NAME"
+    ],
+    "JUMP_TARGET": [
+      "ARGUMENT_INDEX",
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "PARSER_TYPE_NAME"
+    ],
+    "KEY_VALUE_PAIR": [
+      "KEY",
+      "VALUE"
+    ],
+    "LITERAL": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "LOCAL": [
+      "CLOSURE_BINDING_ID",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "GENERIC_SIGNATURE",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "MEMBER": [
+      "AST_PARENT_FULL_NAME",
+      "AST_PARENT_TYPE",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "GENERIC_SIGNATURE",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "META_DATA": [
+      "HASH",
+      "LANGUAGE",
+      "OVERLAYS",
+      "ROOT",
+      "VERSION"
+    ],
+    "METHOD": [
+      "AST_PARENT_FULL_NAME",
+      "AST_PARENT_TYPE",
+      "CODE",
+      "COLUMN_NUMBER",
+      "COLUMN_NUMBER_END",
+      "FILENAME",
+      "FULL_NAME",
+      "GENERIC_SIGNATURE",
+      "HASH",
+      "IS_EXTERNAL",
+      "LINE_NUMBER",
+      "LINE_NUMBER_END",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "SIGNATURE"
+    ],
+    "METHOD_PARAMETER_IN": [
+      "CLOSURE_BINDING_ID",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "EVALUATION_STRATEGY",
+      "INDEX",
+      "IS_VARIADIC",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "METHOD_PARAMETER_OUT": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "EVALUATION_STRATEGY",
+      "INDEX",
+      "IS_VARIADIC",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "TYPE_FULL_NAME"
+    ],
+    "METHOD_REF": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "METHOD_FULL_NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "METHOD_RETURN": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "EVALUATION_STRATEGY",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "MODIFIER": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "MODIFIER_TYPE",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "NAMESPACE": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "NAMESPACE_BLOCK": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "FILENAME",
+      "FULL_NAME",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "RETURN": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "TAG": [
+      "NAME",
+      "VALUE"
+    ],
+    "TAG_NODE_PAIR": [],
+    "TEMPLATE_DOM": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "TYPE": [
+      "FULL_NAME",
+      "NAME",
+      "TYPE_DECL_FULL_NAME"
+    ],
+    "TYPE_ARGUMENT": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "TYPE_DECL": [
+      "ALIAS_TYPE_FULL_NAME",
+      "AST_PARENT_FULL_NAME",
+      "AST_PARENT_TYPE",
+      "CODE",
+      "COLUMN_NUMBER",
+      "FILENAME",
+      "FULL_NAME",
+      "GENERIC_SIGNATURE",
+      "INHERITS_FROM_TYPE_FULL_NAME",
+      "IS_EXTERNAL",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "TYPE_PARAMETER": [
+      "CODE",
+      "COLUMN_NUMBER",
+      "LINE_NUMBER",
+      "NAME",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER"
+    ],
+    "TYPE_REF": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ],
+    "UNKNOWN": [
+      "ARGUMENT_INDEX",
+      "ARGUMENT_LABEL",
+      "ARGUMENT_NAME",
+      "CODE",
+      "COLUMN_NUMBER",
+      "CONTAINED_REF",
+      "DYNAMIC_TYPE_HINT_FULL_NAME",
+      "LINE_NUMBER",
+      "OFFSET",
+      "OFFSET_END",
+      "ORDER",
+      "PARSER_TYPE_NAME",
+      "POSSIBLE_TYPES",
+      "TYPE_FULL_NAME"
+    ]
+  },
+  "propertyTypes": {
+    "ALIAS_TYPE_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "ARGUMENT_INDEX": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOne"
+    },
+    "ARGUMENT_LABEL": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "ARGUMENT_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "AST_PARENT_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "AST_PARENT_TYPE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "CANONICAL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "CLOSURE_BINDING_ID": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "CODE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "COLUMN_NUMBER": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOption"
+    },
+    "COLUMN_NUMBER_END": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOption"
+    },
+    "CONTAINED_REF": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "CONTENT": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "CONTROL_STRUCTURE_TYPE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "DEPENDENCY_GROUP_ID": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "DISPATCH_TYPE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "DYNAMIC_TYPE_HINT_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyMulti"
+    },
+    "EVALUATION_STRATEGY": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "EVIDENCE_DESCRIPTION": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyMulti"
+    },
+    "EXPLICIT_AS": {
+      "formalType": "BoolType",
+      "formalQuantity": "QtyOption"
+    },
+    "FILENAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "GENERIC_SIGNATURE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "HASH": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "IMPORTED_AS": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "IMPORTED_ENTITY": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "INDEX": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOne"
+    },
+    "INHERITS_FROM_TYPE_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyMulti"
+    },
+    "IS_EXPLICIT": {
+      "formalType": "BoolType",
+      "formalQuantity": "QtyOption"
+    },
+    "IS_EXTERNAL": {
+      "formalType": "BoolType",
+      "formalQuantity": "QtyOne"
+    },
+    "IS_MODULE_IMPORT": {
+      "formalType": "BoolType",
+      "formalQuantity": "QtyOption"
+    },
+    "IS_VARIADIC": {
+      "formalType": "BoolType",
+      "formalQuantity": "QtyOne"
+    },
+    "IS_WILDCARD": {
+      "formalType": "BoolType",
+      "formalQuantity": "QtyOption"
+    },
+    "KEY": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "LANGUAGE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "LINE_NUMBER": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOption"
+    },
+    "LINE_NUMBER_END": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOption"
+    },
+    "METHOD_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "MODIFIER_TYPE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "OFFSET": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOption"
+    },
+    "OFFSET_END": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOption"
+    },
+    "ORDER": {
+      "formalType": "IntType",
+      "formalQuantity": "QtyOne"
+    },
+    "OVERLAYS": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyMulti"
+    },
+    "PARSER_TYPE_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "POSSIBLE_TYPES": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyMulti"
+    },
+    "ROOT": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "SIGNATURE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "STATIC_RECEIVER": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOption"
+    },
+    "TYPE_DECL_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "TYPE_FULL_NAME": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "VALUE": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    },
+    "VERSION": {
+      "formalType": "StringType",
+      "formalQuantity": "QtyOne"
+    }
+  },
+  "propertyDefaults": {
+    "ARGUMENT_INDEX": -1,
+    "AST_PARENT_FULL_NAME": "<empty>",
+    "AST_PARENT_TYPE": "<empty>",
+    "CANONICAL_NAME": "<empty>",
+    "CODE": "<empty>",
+    "CONTAINED_REF": "<empty>",
+    "CONTENT": "<empty>",
+    "CONTROL_STRUCTURE_TYPE": "<empty>",
+    "DISPATCH_TYPE": "<empty>",
+    "EVALUATION_STRATEGY": "<empty>",
+    "FILENAME": "<empty>",
+    "FULL_NAME": "<empty>",
+    "GENERIC_SIGNATURE": "<empty>",
+    "INDEX": -2,
+    "IS_EXTERNAL": false,
+    "IS_VARIADIC": false,
+    "KEY": "<empty>",
+    "LANGUAGE": "<empty>",
+    "METHOD_FULL_NAME": "<empty>",
+    "MODIFIER_TYPE": "<empty>",
+    "NAME": "<empty>",
+    "ORDER": -1,
+    "PARSER_TYPE_NAME": "<empty>",
+    "ROOT": "<empty>",
+    "SIGNATURE": "",
+    "TYPE_DECL_FULL_NAME": "<empty>",
+    "TYPE_FULL_NAME": "<empty>",
+    "VALUE": "",
+    "VERSION": "<empty>"
+  },
+  "edgeProperties": {
+    "ALIAS_OF": null,
+    "ARGUMENT": null,
+    "AST": null,
+    "BINDS": null,
+    "BINDS_TO": null,
+    "CALL": null,
+    "CAPTURE": null,
+    "CAPTURED_BY": null,
+    "CATCH_BODY": null,
+    "CDG": null,
+    "CFG": null,
+    "CONDITION": null,
+    "CONTAINS": null,
+    "DOMINATE": null,
+    "DO_BODY": null,
+    "EVAL_TYPE": null,
+    "FALSE_BODY": null,
+    "FINALLY_BODY": null,
+    "FOR_BODY": null,
+    "FOR_INIT": null,
+    "FOR_UPDATE": null,
+    "IMPORTS": null,
+    "INHERITS_FROM": null,
+    "IS_CALL_FOR_IMPORT": null,
+    "JUMP_ARGUMENT": null,
+    "PARAMETER_LINK": null,
+    "POST_DOMINATE": null,
+    "REACHING_DEF": "VARIABLE",
+    "RECEIVER": null,
+    "REF": null,
+    "SOURCE_FILE": null,
+    "TAGGED_BY": null,
+    "TRUE_BODY": null,
+    "TRY_BODY": null
+  }
 }

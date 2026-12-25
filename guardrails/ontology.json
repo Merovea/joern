@@ -32,7 +32,7 @@
         "path": "guardrails/contracts/cpg-schema.json",
         "check": "semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala"
       },
-      "invariant": "Committed node, edge, property, language, and operator lists equal the generated vocabulary."
+      "invariant": "Committed node, edge, property, language, and operator lists plus property metadata, defaults and edge properties equal the generated schema."
     },
     {
       "id": "behavior-snapshot",
@@ -43,7 +43,7 @@
         "path": "guardrails/contracts/behavior/config.json",
         "check": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails/BehaviorSnapshotSupport.scala"
       },
-      "invariant": "Every configured source frontend and Jimple snapshot matches tree counts, query results, and flows."
+      "invariant": "Every configured source frontend and Jimple version 2 node/edge/query snapshot matches committed output."
     },
     {
       "id": "cli-contract",
@@ -206,6 +206,17 @@
         "check": "guardrails/scripts/check-coverage-score.mjs"
       },
       "invariant": "All evidence surface category floors are met and uncovered debt never grows."
+    },
+    {
+      "id": "port-oracle",
+      "unit": "nine local contract layers and provider-neutral bundle artifacts",
+      "owner": "guardrails/contracts/port/config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/port/config.json",
+        "check": "guardrails/scripts/check-port-oracle.mjs"
+      },
+      "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
     }
   ]
 }
