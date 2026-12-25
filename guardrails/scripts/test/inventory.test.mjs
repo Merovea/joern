@@ -54,40 +54,50 @@ test('checkInventory base-ref ratchet rejects a lowered project floor', () => {
 test('checkInventory ratchet rejects newly added debt and allows pruning', () => {
   withTemp((directory) => {
     copyRel(directory, ['guardrails/inventory.json', 'guardrails/thresholds.json', 'guardrails/ontology.json', 'project/Projects.scala']);
+    const inventoryPath = join(directory, 'guardrails/inventory.json');
+    const prunedScanner = 'querydb/src/main/scala/io/joern/scanners/php/OldScanner.scala';
+    const seeded = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+    seeded.querydb.knownUntested.push({ scanner: prunedScanner, reason: 'Seeded debt entry for the pruning ratchet test.' });
+    writeFileSync(inventoryPath, JSON.stringify(seeded, null, 2) + '\n', 'utf8');
     const git = (args) => runProcess('git', ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', ...args], { cwd: directory });
     assert.equal(git(['init']).status, 0);
     assert.equal(git(['add', '.']).status, 0);
     assert.equal(git(['commit', '-m', 'base']).status, 0);
-    const inventoryPath = join(directory, 'guardrails/inventory.json');
     const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+    inventory.querydb.knownUntested = inventory.querydb.knownUntested.filter((entry) => entry.scanner !== prunedScanner);
     inventory.querydb.knownUntested.push({ scanner: 'querydb/src/main/scala/io/joern/scanners/c/NewScanner.scala', reason: 'Not yet covered by a scanner test.' });
     inventory.cliKnownUncovered.push({ binary: 'joern-unknown', reason: 'Temporary uncovered binary entry.' });
-    inventory.querydb.knownUntested = inventory.querydb.knownUntested.filter((entry) => !entry.scanner.endsWith('/java/DangerousFunctions.scala'));
     writeFileSync(inventoryPath, JSON.stringify(inventory, null, 2) + '\n', 'utf8');
     const result = checkInventory(directory, { baseRef: 'HEAD' });
     assert.equal(result.violations.includes('guardrails/inventory.json added querydb.querydb/src/main/scala/io/joern/scanners/c/NewScanner.scala against base'), true);
     assert.equal(result.violations.includes('guardrails/inventory.json added cliKnownUncovered.joern-unknown against base'), true);
-    assert.equal(result.violations.some((item) => item.includes('removed cliKnownUncovered')), false);
+    assert.equal(result.violations.some((item) => item.includes('removed')), false);
   });
 });
 
 test('checkInventory debt ratchet allows an explicit one-for-one replacement', () => {
   withTemp((directory) => {
     copyRel(directory, ['guardrails/inventory.json', 'guardrails/thresholds.json', 'guardrails/ontology.json', 'project/Projects.scala']);
+    const inventoryPath = join(directory, 'guardrails/inventory.json');
+    const replaced = 'querydb/src/main/scala/io/joern/scanners/php/TwigTemplateInjection.scala';
+    const added = 'querydb/src/main/scala/io/joern/scanners/php/NewScanner.scala';
+    const seeded = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+    seeded.querydb.knownUntested = [{ scanner: replaced, reason: 'Seeded replacement debt entry with a written reason.' }];
+    writeFileSync(inventoryPath, JSON.stringify(seeded, null, 2) + '\n', 'utf8');
     const git = (args) => runProcess('git', ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', ...args], { cwd: directory });
     assert.equal(git(['init']).status, 0);
     assert.equal(git(['add', '.']).status, 0);
     assert.equal(git(['commit', '-m', 'base']).status, 0);
-    const inventoryPath = join(directory, 'guardrails/inventory.json');
-    const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
-    const replaced = 'querydb/src/main/scala/io/joern/scanners/php/TwigTemplateInjection.scala';
-    const added = 'querydb/src/main/scala/io/joern/scanners/php/NewScanner.scala';
-    inventory.querydb.knownUntested = inventory.querydb.knownUntested.map((entry) =>
-      entry.scanner === replaced ? { scanner: added, reason: 'Explicit replacement debt entry with a written reason.', replaces: replaced } : entry
-    );
-    writeFileSync(inventoryPath, JSON.stringify(inventory, null, 2) + '\n', 'utf8');
+    const withoutReplaces = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+    withoutReplaces.querydb.knownUntested = [{ scanner: added, reason: 'Explicit replacement debt entry with a written reason.' }];
+    writeFileSync(inventoryPath, JSON.stringify(withoutReplaces, null, 2) + '\n', 'utf8');
+    const rejected = checkInventory(directory, { baseRef: 'HEAD' });
+    assert.equal(rejected.violations.some((item) => item.includes(`added querydb.${added} against base`)), true);
+    const withReplaces = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+    withReplaces.querydb.knownUntested = [{ scanner: added, reason: 'Explicit replacement debt entry with a written reason.', replaces: replaced }];
+    writeFileSync(inventoryPath, JSON.stringify(withReplaces, null, 2) + '\n', 'utf8');
     const result = checkInventory(directory, { baseRef: 'HEAD' });
-    assert.equal(result.violations.some((item) => item.includes(`added querydb.querydb/${added} against base`)), false);
+    assert.equal(result.violations.some((item) => item.includes(`added querydb.${added} against base`)), false);
   });
 });
 
@@ -137,12 +147,15 @@ test('querydb coverage maps scanners by package and alias without basename false
   const allFiles = walkFiles(ROOT);
   const result = querydbCoverage(ROOT, allFiles, inventory, thresholds);
   assert.deepEqual(result.violations, []);
-  assert.equal(result.covered, 28);
+  assert.equal(result.covered, 37);
   assert.equal(result.total, 37);
-  assert.equal(result.uncovered.includes('querydb/src/main/scala/io/joern/scanners/java/DangerousFunctions.scala'), true);
+  assert.deepEqual(result.uncovered, []);
+  assert.equal(result.uncovered.includes('querydb/src/main/scala/io/joern/scanners/java/DangerousFunctions.scala'), false);
   assert.equal(result.uncovered.includes('querydb/src/main/scala/io/joern/scanners/php/PhpJoern.scala'), false);
   assert.equal(result.uncovered.includes('querydb/src/main/scala/io/joern/scanners/c/CopyLoops.scala'), false);
   assert.equal(result.uncovered.includes('querydb/src/main/scala/io/joern/scanners/android/ArbitraryFileWrites.scala'), false);
+  const resultsMode = querydbCoverage(ROOT, allFiles, inventory, thresholds, { results: ROOT });
+  assert.deepEqual(resultsMode.violations, []);
 });
 
 test('CLI launcher discovery normalizes platform suffixes and ignores helpers', () => {
@@ -250,8 +263,8 @@ test('closureCoverage rejects duplicate identities and missing checks', () => {
     writeFileSync(join(directory, 'artifact.txt'), 'artifact', 'utf8');
     writeFileSync(join(directory, 'check.mjs'), 'check', 'utf8');
     const closure = { artifact: 'artifact.txt', check: 'check.mjs' };
-    const thresholds = { inventory: { minClosures: 17 } };
-    const result = closureCoverage(directory, { closures: Array(17).fill(closure) }, thresholds);
+    const thresholds = { inventory: { minClosures: 18 } };
+    const result = closureCoverage(directory, { closures: Array(18).fill(closure) }, thresholds);
     assert.equal(result.violations.includes('duplicate closure identity artifact.txt::check.mjs'), true);
     assert.equal(result.covered, 1);
   });
@@ -274,6 +287,77 @@ test('checkInventory base-ref ratchet rejects lowered model and coverageScore fl
     assert.equal(result.violations.includes('thresholds.model.minCoverage lowered from 100 to 99'), true);
     assert.equal(result.violations.includes('thresholds.coverageScore.categories.cliProbes lowered from 95.4 to 50'), true);
     assert.equal(result.violations.includes('thresholds.testFiles added zero-case entry src/NewEmptyTests.scala against base'), true);
+  });
+});
+
+test('querydb coverage rejects hollow tests and requires executed suite floors', () => {
+  withTemp((directory) => {
+    const scanner = 'querydb/src/main/scala/io/joern/scanners/c/Demo.scala';
+    const testPath = 'querydb/src/test/scala/io/joern/scanners/c/DemoTests.scala';
+    mkdirSync(join(directory, 'querydb/src/main/scala/io/joern/scanners/c'), { recursive: true });
+    mkdirSync(join(directory, 'querydb/src/test/scala/io/joern/scanners/c'), { recursive: true });
+    writeFileSync(join(directory, scanner), 'object Demo {}\n', 'utf8');
+    writeFileSync(join(directory, testPath), 'class DemoTests\n', 'utf8');
+    const inventory = { querydb: { knownUntested: [], aliases: [] } };
+    const thresholds = { querydb: { minScanners: 1, minTests: 1 }, testExecuted: { suites: {} } };
+    const hollow = querydbCoverage(directory, walkFiles(directory), inventory, thresholds);
+    assert.equal(hollow.covered, 0);
+    assert.equal(hollow.total, 1);
+    assert.deepEqual(hollow.uncovered, [scanner]);
+    assert.equal(hollow.violations.some((item) => item.includes(`querydb scanner has no test and no knownUntested entry: ${scanner}`)), true);
+    writeFileSync(join(directory, testPath), 'class DemoTests extends CQueryTestSuite(Demo) {\n  "demo" in {\n    val value = 1\n  }\n}\n', 'utf8');
+    const missingAssertion = querydbCoverage(directory, walkFiles(directory), inventory, thresholds);
+    assert.equal(missingAssertion.covered, 0);
+    writeFileSync(join(directory, testPath), 'class DemoTests {\n  "demo" in {\n    val value = 1\n    value shouldBe 1\n  }\n}\n', 'utf8');
+    const missingWiring = querydbCoverage(directory, walkFiles(directory), inventory, thresholds);
+    assert.equal(missingWiring.covered, 0);
+    writeFileSync(
+      join(directory, testPath),
+      'class DemoTests extends CQueryTestSuite(Demo) {\n  "demo" in {\n    val value = 1\n    value shouldBe 1\n  }\n}\n',
+      'utf8'
+    );
+    const covered = querydbCoverage(directory, walkFiles(directory), inventory, thresholds);
+    assert.deepEqual(covered.violations, []);
+    assert.equal(covered.covered, 1);
+    assert.equal(covered.total, 1);
+    const missingFloor = querydbCoverage(directory, walkFiles(directory), inventory, thresholds, { results: 'target' });
+    assert.equal(missingFloor.violations.includes('querydb suite io.joern.scanners.c.DemoTests missing testExecuted floor'), true);
+    thresholds.testExecuted.suites['io.joern.scanners.c.DemoTests'] = { minTests: 0, maxSkipped: -1 };
+    const invalidFloor = querydbCoverage(directory, walkFiles(directory), inventory, thresholds, { results: 'target' });
+    assert.equal(invalidFloor.violations.includes('querydb suite io.joern.scanners.c.DemoTests minTests must be positive'), true);
+    assert.equal(invalidFloor.violations.includes('querydb suite io.joern.scanners.c.DemoTests maxSkipped must be non-negative integer'), true);
+    thresholds.testExecuted.suites['io.joern.scanners.c.DemoTests'] = { minTests: 3, maxSkipped: 2 };
+    const skippedCeiling = querydbCoverage(directory, walkFiles(directory), inventory, thresholds, { results: 'target' });
+    assert.deepEqual(skippedCeiling.violations, []);
+    thresholds.testExecuted.suites['io.joern.scanners.c.DemoTests'] = { minTests: 3, maxSkipped: 0 };
+    const validFloor = querydbCoverage(directory, walkFiles(directory), inventory, thresholds, { results: 'target' });
+    assert.deepEqual(validFloor.violations, []);
+  });
+});
+
+test('checkInventory base-ref ratchet rejects removed or loosened testExecuted floors and allows additions', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['guardrails/inventory.json', 'guardrails/thresholds.json', 'guardrails/ontology.json', 'project/Projects.scala']);
+    const git = (args) => runProcess('git', ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', ...args], { cwd: directory });
+    assert.equal(git(['init']).status, 0);
+    assert.equal(git(['add', '.']).status, 0);
+    assert.equal(git(['commit', '-m', 'base']).status, 0);
+    const thresholdsPath = join(directory, 'guardrails/thresholds.json');
+    const thresholds = JSON.parse(readFileSync(thresholdsPath, 'utf8'));
+    const suites = thresholds.testExecuted.suites;
+    const removedSuite = 'io.joern.scanners.php.MagicHashTests';
+    const loweredSuite = 'io.joern.scanners.php.PHPJoernTests';
+    const loosenedSuite = 'io.joern.scanners.java.CryptographyMisuseTests';
+    delete suites[removedSuite];
+    suites[loweredSuite].minTests = 1;
+    suites[loosenedSuite].maxSkipped = 1;
+    suites['io.joern.scanners.c.AddedSuite'] = { minTests: 3, maxSkipped: 0 };
+    writeFileSync(thresholdsPath, JSON.stringify(thresholds, null, 2) + '\n', 'utf8');
+    const result = checkInventory(directory, { baseRef: 'HEAD' });
+    assert.equal(result.violations.includes(`thresholds.testExecuted suite removed: ${removedSuite}`), true);
+    assert.equal(result.violations.some((item) => item.includes(`thresholds.testExecuted.${loweredSuite}.minTests lowered`)), true);
+    assert.equal(result.violations.some((item) => item.includes(`thresholds.testExecuted.${loosenedSuite}.maxSkipped loosened`)), true);
+    assert.equal(result.violations.some((item) => item.includes('AddedSuite')), false);
   });
 });
 

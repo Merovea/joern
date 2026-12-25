@@ -41,7 +41,8 @@ object CertificateChecks extends QueryBundle {
           case _ => false
         }
         def skipPrologue(node: nodes.CfgNode): Iterator[nodes.CfgNode] =
-          node.start.repeat(_.cfgNext)(_.until(_.filter(!isPrologue(_))))
+          if (isPrologue(node)) node.start.repeat(_.cfgNext)(_.until(_.filter(!isPrologue(_))))
+          else Iterator.single(node)
 
         cpg.method
           .nameExact(validators.keys.toSeq*)
@@ -52,8 +53,8 @@ object CertificateChecks extends QueryBundle {
             case lit: nodes.Literal =>
               lit.code == "1" && lit.cfgNext
                 .forall(_.isInstanceOf[nodes.Return])
-            case _: nodes.Return => true
-            case _               => false
+            case ret: nodes.Return => ret.method.methodReturn.evalTypeExact("void").nonEmpty
+            case _                 => false
           }
       }),
       tags = List(QueryTags.badimpl, QueryTags.default)

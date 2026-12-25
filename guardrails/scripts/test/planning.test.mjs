@@ -76,3 +76,16 @@ test('checkPlanning rejects a deleted 07 PR-readiness report', () => {
     assert.equal(result.violations.some((item) => item.includes('07_pr_readiness_review.md')), true);
   });
 });
+
+test('checkPlanning validates the coverage plan and rejects missing reports or headings', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['docs/plans']);
+    rmSync(join(directory, 'docs/plans/joern-coverage-95-reviews/06_revision_review.md'));
+    const planPath = join(directory, 'docs/plans/joern-coverage-95.md');
+    const text = readFileSync(planPath, 'utf8').replace('## Verification Plan', '## Removed verification');
+    writeFileSync(planPath, text, 'utf8');
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.some((item) => item.includes('06_revision_review.md')), true);
+    assert.equal(result.violations.includes('plan missing heading ## Verification Plan'), true);
+  });
+});

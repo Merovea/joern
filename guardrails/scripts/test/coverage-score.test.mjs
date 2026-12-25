@@ -5,10 +5,13 @@ import { join } from 'node:path';
 import { ROOT, runProcess } from '../lib.mjs';
 import { coverageScoreEntry, runFastChecks } from '../check-all.mjs';
 import {
+  ABSOLUTE_FLOORS,
+  MIN_CATEGORY_FLOOR,
   evaluateCategory,
   evaluateCoverageScore,
   selectMinimum,
   truncateOne,
+  validateAbsoluteFloors,
   validateFloors,
   writeCoverageSummary
 } from '../check-coverage-score.mjs';
@@ -19,22 +22,23 @@ test('guardrail coverage score passes with measured repository floors', () => {
   assert.deepEqual(result.violations, []);
   const summary = result.summary;
   assert.equal(summary.status, 'passed');
-  assert.equal(summary.minScore, 75.6);
-  assert.equal(summary.minCategory, 'querydbScanners');
-  assert.equal(summary.minFloor, 75.6);
-  assert.equal(summary.average, 97.1);
-  assert.equal(summary.uncoveredCount, 11);
+  assert.equal(summary.minScore, 95.4);
+  assert.equal(summary.minCategory, 'cliProbes');
+  assert.equal(summary.minFloor, 95.4);
+  assert.equal(summary.average, 99.5);
+  assert.equal(summary.uncoveredCount, 2);
+  assert.equal(summary.debt.length, 2);
   assert.deepEqual(summary.debt, [...new Set(summary.debt)].sort());
   const byId = Object.fromEntries(summary.categories.map((entry) => [entry.id, entry]));
   const expected = {
     projects: [24, 24],
-    testFiles: [877, 878],
+    testFiles: [886, 887],
     guardrailTests: [18, 18],
     behaviorFrontends: [13, 13],
     fuzzFrontends: [13, 13],
     cliProbes: [21, 22],
-    querydbScanners: [28, 37],
-    closures: [17, 17],
+    querydbScanners: [37, 37],
+    closures: [18, 18],
     ontology: [18, 18],
     requiredDeepChecks: [6, 6]
   };
@@ -46,21 +50,21 @@ test('guardrail coverage score passes with measured repository floors', () => {
 
 test('truncation and exact category comparisons match the floor rule', () => {
   assert.equal(truncateOne((21 / 22) * 100), 95.4);
-  assert.equal(truncateOne((28 / 37) * 100), 75.6);
+  assert.equal(truncateOne((886 / 887) * 100), 99.8);
   const violations = [];
-  const passing = evaluateCategory('querydbScanners', { covered: 28, total: 37, uncovered: ['b', 'a'] }, 75.6, violations);
+  const passing = evaluateCategory('cliProbes', { covered: 21, total: 22, uncovered: ['b', 'a'] }, 95.4, violations);
   assert.deepEqual(violations, []);
   assert.deepEqual(passing.summary.uncovered, ['a', 'b']);
   const failing = [];
-  evaluateCategory('querydbScanners', { covered: 29, total: 39, uncovered: [] }, 75.6, failing);
-  assert.equal(failing.some((item) => item.includes('below floor 75.6')), true);
+  evaluateCategory('querydbScanners', { covered: 36, total: 37, uncovered: [] }, 100, failing);
+  assert.equal(failing.some((item) => item.includes('below floor 100.0')), true);
 });
 
 test('validateFloors rejects missing, lowered and extra category floors', () => {
   const violations = [];
   const floors = validateFloors({ coverageScore: { categories: { projects: 99, querydbScanners: 70, extra: 100 } } }, violations);
   assert.equal(violations.some((item) => item.includes('projects must be >= 100')), true);
-  assert.equal(violations.some((item) => item.includes('querydbScanners must be >= 75.6')), true);
+  assert.equal(violations.some((item) => item.includes('querydbScanners must be >= 100')), true);
   assert.equal(violations.some((item) => item.includes('unknown category extra')), true);
   assert.equal(violations.some((item) => item.includes('testFiles') && item.includes('missing')), true);
   assert.equal(floors.projects, 100);
@@ -84,11 +88,11 @@ test('zero denominator and missing categories fail closed', () => {
 
 test('covered additions do not prevent a later uncovered addition from failing', () => {
   const first = [];
-  evaluateCategory('querydbScanners', { covered: 29, total: 38, uncovered: [] }, 75.6, first);
+  evaluateCategory('querydbScanners', { covered: 38, total: 38, uncovered: [] }, 100, first);
   assert.deepEqual(first, []);
   const second = [];
-  evaluateCategory('querydbScanners', { covered: 29, total: 39, uncovered: ['new-scanner'] }, 75.6, second);
-  assert.equal(second.some((item) => item.includes('below floor 75.6')), true);
+  evaluateCategory('querydbScanners', { covered: 38, total: 39, uncovered: ['new-scanner'] }, 100, second);
+  assert.equal(second.some((item) => item.includes('below floor 100.0')), true);
 });
 
 test('writeCoverageSummary writes deterministic JSON at the report path', () => {
@@ -114,9 +118,30 @@ test('coverageScoreEntry writes the failure summary before returning violations'
 test('standalone coverage-score CLI prints headline and canonical category lines', () => {
   const result = runProcess(process.execPath, ['guardrails/scripts/check-coverage-score.mjs'], { cwd: ROOT, timeoutMs: 120000 });
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.includes('guardrail coverage: min 75.6 (querydbScanners) / floor 75.6, average 97.1, uncovered 11'), true);
-  assert.equal(result.stdout.includes('  querydbScanners: 28/37 75.6 / floor 75.6'), true);
+  assert.equal(result.stdout.includes('guardrail coverage: min 95.4 (cliProbes) / floor 95.4, average 99.5, uncovered 2'), true);
+  assert.equal(result.stdout.includes('  querydbScanners: 37/37 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  testFiles: 886/887 99.8 / floor 99.8'), true);
+  assert.equal(result.stdout.includes('  cliProbes: 21/22 95.4 / floor 95.4'), true);
+  assert.equal(result.stdout.includes('  closures: 18/18 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  projects: 24/24 100.0 / floor 100.0'), true);
+});
+
+test('category floor invariant requires every absolute and configured floor at least 95', () => {
+  assert.equal(MIN_CATEGORY_FLOOR, 95);
+  assert.equal(Object.keys(ABSOLUTE_FLOORS).length, 10);
+  for (const floor of Object.values(ABSOLUTE_FLOORS)) assert.equal(floor >= 95, true);
+  const thresholds = JSON.parse(readFileSync(join(ROOT, 'guardrails/thresholds.json'), 'utf8'));
+  const configured = thresholds.coverageScore.categories;
+  for (const floor of Object.values(configured)) assert.equal(floor >= 95, true);
+  const absoluteViolations = [];
+  validateAbsoluteFloors({ ...ABSOLUTE_FLOORS, cliProbes: 94.9 }, absoluteViolations);
+  assert.equal(absoluteViolations.includes('absolute coverage floor cliProbes below minimum 95'), true);
+  const floorViolations = [];
+  validateFloors({ coverageScore: { categories: { ...configured, cliProbes: 94.9 } } }, floorViolations);
+  assert.equal(floorViolations.some((item) => item.includes('thresholds.coverageScore.categories.cliProbes must be >= 95.4')), true);
+  const evaluated = evaluateCoverageScore(ROOT);
+  assert.deepEqual(evaluated.violations, []);
+  for (const category of evaluated.summary.categories) assert.equal(category.score >= 95.4, true);
 });
 
 test('runFastChecks evaluates coverage-score and writes the summary artifact', () => {

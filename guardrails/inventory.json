@@ -488,45 +488,7 @@
     "scannerGlobs": [
       "querydb/src/main/scala/io/joern/scanners/**/*.scala"
     ],
-    "knownUntested": [
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/c/MissingLengthCheck.scala",
-        "reason": "Upstream query bundle MissingLengthCheck ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/java/CertificateChecks.scala",
-        "reason": "Upstream query bundle CertificateChecks ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/java/CrossSiteScripting.scala",
-        "reason": "Upstream query bundle CrossSiteScripting ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/java/DangerousFunctions.scala",
-        "reason": "Upstream query bundle DangerousFunctions ships without a Java regression suite under querydb/src/test/scala; the C and Ghidra tests do not cover the Java scanner, so it is tracked as accepted debt.",
-        "replaces": "querydb/src/main/scala/io/joern/scanners/php/PhpJoern.scala"
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/java/SQLInjection.scala",
-        "reason": "Upstream query bundle SQLInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/java/SpringExpressionLanguageInjection.scala",
-        "reason": "Upstream query bundle SpringExpressionLanguageInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/php/SQLInjection.scala",
-        "reason": "Upstream query bundle SQLInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/php/ShellExec.scala",
-        "reason": "Upstream query bundle ShellExec ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      },
-      {
-        "scanner": "querydb/src/main/scala/io/joern/scanners/php/TwigTemplateInjection.scala",
-        "reason": "Upstream query bundle TwigTemplateInjection ships without a matching file under querydb/src/test/scala/io/joern/scanners; tracked as accepted debt until a dedicated regression suite is added."
-      }
-    ],
+    "knownUntested": [],
     "aliases": [
       {
         "scanner": "querydb/src/main/scala/io/joern/scanners/c/CopyLoops.scala",
@@ -786,6 +748,10 @@
     },
     {
       "artifact": "docs/plans/joern-deep-pr-checks.md",
+      "check": "guardrails/scripts/check-planning.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-coverage-95.md",
       "check": "guardrails/scripts/check-planning.mjs"
     }
   ]

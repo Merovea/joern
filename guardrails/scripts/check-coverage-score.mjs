@@ -19,14 +19,16 @@ const CATEGORY_ORDER = [
   'requiredDeepChecks'
 ];
 
-const ABSOLUTE_FLOORS = {
+export const MIN_CATEGORY_FLOOR = 95;
+
+export const ABSOLUTE_FLOORS = {
   projects: 100,
   testFiles: 99.8,
   guardrailTests: 100,
   behaviorFrontends: 100,
   fuzzFrontends: 100,
   cliProbes: 95.4,
-  querydbScanners: 75.6,
+  querydbScanners: 100,
   closures: 100,
   ontology: 100,
   requiredDeepChecks: 100
@@ -36,7 +38,17 @@ export function truncateOne(value) {
   return Number((Math.floor(value * 10) / 10).toFixed(1));
 }
 
+export function validateAbsoluteFloors(floors, violations) {
+  for (const id of CATEGORY_ORDER) {
+    const floor = floors?.[id];
+    if (!Number.isFinite(floor) || floor < MIN_CATEGORY_FLOOR) {
+      violations.push(`absolute coverage floor ${id} below minimum ${MIN_CATEGORY_FLOOR}`);
+    }
+  }
+}
+
 export function validateFloors(thresholds, violations) {
+  validateAbsoluteFloors(ABSOLUTE_FLOORS, violations);
   const configured = thresholds.coverageScore?.categories;
   if (configured === null || typeof configured !== 'object' || Array.isArray(configured)) {
     violations.push('thresholds.coverageScore.categories missing');
