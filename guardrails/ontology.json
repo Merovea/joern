@@ -219,15 +219,15 @@
       "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
     },
     {
-      "id": "live-differential",
-      "unit": "same-input provider observations and divergence ledger",
-      "owner": "guardrails/contracts/live-differential/config.json",
+      "id": "rust-provider-harness",
+      "unit": "provider checks, candidate bundle provenance and provider deep lanes",
+      "owner": "rust-provider/guardrails/provider.json",
       "mechanism": {
         "type": "script",
-        "path": "guardrails/contracts/live-differential/config.json",
-        "check": "guardrails/scripts/check-live-differential.mjs"
+        "path": "rust-provider/guardrails/provider.json",
+        "check": "rust-provider/scripts/check-provider.mjs"
       },
-      "invariant": "Both providers receive identical inputs, observations are normalized by the harness, and every divergence requires an exact ledger entry."
+      "invariant": "Provider workflow checks map to the canonical provider partition, candidate export binds clean provenance, and provider harness model/mutation/fuzz/DST lanes execute real harness work without claiming Joern parser or behavioral parity."
     }
   ]
 }

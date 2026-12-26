@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "valid": {
+    "bundle-paths": [
+      "behavior/config.json\ncpg-schema.json",
+      "behavior/fixtures/c2cpg/c2cpg.c\nbehavior/snapshots/c2cpg.json"
+    ],
+    "contract-projection": [
+      "{\"version\":1,\"fixtures\":[{\"id\":\"c2cpg\",\"frontend\":\"c2cpg\",\"language\":\"c\",\"sourceFile\":\"guardrails/contracts/behavior/fixtures/c2cpg.c\",\"snapshot\":\"guardrails/contracts/behavior/snapshots/c2cpg.json\",\"dataflow\":true}],\"excluded\":[],\"dataflowGapFrontends\":[\"rust2cpg\",\"c2cpg\"]}",
+      "{\"version\":1,\"seeds\":[1],\"casesPerSeed\":1,\"nightlySeeds\":[2],\"nightlyCasesPerSeed\":2,\"maxInputBytes\":128,\"corpus\":\"guardrails/fuzz/corpus.json\",\"targets\":[{\"frontend\":\"c2cpg\",\"kind\":\"source\",\"language\":\"c\",\"corpusKeys\":[\"c2cpg\"],\"validKeys\":[\"c2cpg\"],\"minCpgInputs\":2}],\"excluded\":[]}"
+    ],
+    "manifest-fields": [
+      "{\"version\":1,\"provider\":\"rust\",\"implementationCommit\":\"0000000000000000000000000000000000000000\",\"cleanTree\":true,\"producer\":{\"path\":\"bin/joern-provider\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"generatorCommand\":[\"bin/joern-provider\",\"export\"],\"oracleCommit\":\"1111111111111111111111111111111111111111\",\"artifacts\":{\"cpg-schema.json\":\"2222222222222222222222222222222222222222222222222222222222222222\"}}",
+      "{\"version\":1,\"provider\":\"rust\",\"implementationCommit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"cleanTree\":true,\"producer\":{\"path\":\"rust-provider/target/release/joern-provider\",\"sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},\"generatorCommand\":[\"rust-provider/target/release/joern-provider\",\"export\",\"--output\",\"<candidate-bundle>\"],\"oracleCommit\":\"cccccccccccccccccccccccccccccccccccccccc\",\"artifacts\":{\"cli.json\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"cpg-schema.json\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"}}"
+    ]
+  },
+  "hostile": {
+    "bundle-paths": [
+      "../outside/file",
+      "D:/outside/file",
+      "//server/share/file",
+      "behavior\\fixtures\\c2cpg.c"
+    ],
+    "contract-projection": [
+      "not json",
+      "{\"version\":1,\"fixtures\":[]}",
+      "{\"version\":1,\"fixtures\":[{\"id\":\"..\",\"frontend\":\"c2cpg\",\"language\":\"c\",\"sourceFile\":\"guardrails/contracts/behavior/fixtures/c2cpg.c\",\"snapshot\":\"guardrails/contracts/behavior/snapshots/c2cpg.json\",\"dataflow\":true}]}",
+      "{\"version\":1,\"targets\":\"bad\"}"
+    ],
+    "manifest-fields": [
+      "null",
+      "{\"version\":1,\"provider\":\"rust\"}",
+      "{\"version\":1,\"provider\":\"rust\",\"implementationCommit\":\"0000000000000000000000000000000000000000\",\"cleanTree\":true,\"producer\":{\"path\":\"../outside\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"generatorCommand\":[\"../outside\",\"export\"],\"oracleCommit\":\"1111111111111111111111111111111111111111\",\"artifacts\":{\"cpg-schema.json\":\"2222222222222222222222222222222222222222222222222222222222222222\"}}",
+      "{\"version\":1,\"provider\":\"rust\",\"implementationCommit\":\"0000000000000000000000000000000000000000\",\"cleanTree\":true,\"producer\":{\"path\":\"bin/joern-provider\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"generatorCommand\":[\"other-producer\",\"export\"],\"oracleCommit\":\"1111111111111111111111111111111111111111\",\"artifacts\":{\"cpg-schema.json\":\"2222222222222222222222222222222222222222222222222222222222222222\"}}"
+    ]
+  }
+}

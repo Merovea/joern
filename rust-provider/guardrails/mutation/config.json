@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "floor": 80,
+  "coverageFloor": 100,
+  "timeoutMs": 300000,
+  "requiredKilled": [
+    "manifest-accepts-unsafe-producer",
+    "model-coverage-tenths"
+  ],
+  "mutants": [
+    {
+      "id": "path-allows-parent-traversal",
+      "tier": "smoke",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/paths.rs",
+      "find": ".all(|segment| !segment.is_empty() && segment != \".\" && segment != \"..\")",
+      "replace": ".all(|segment| !segment.is_empty() && segment != \".\")",
+      "reason": "Parent traversal segments must be rejected by path validation tests.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "evidence"
+          ]
+        }
+      }
+    },
+    {
+      "id": "projection-keeps-unsorted-gaps",
+      "tier": "smoke",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/contracts.rs",
+      "find": "dataflow_gaps.sort();",
+      "replace": "let _ = &dataflow_gaps;",
+      "reason": "Behavior config projection must sort dataflowGapFrontends deterministically.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "evidence"
+          ]
+        }
+      }
+    },
+    {
+      "id": "manifest-accepts-unsafe-producer",
+      "tier": "smoke",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/manifest.rs",
+      "find": "    let relative = relative_posix(&repo_real, &producer_real).ok_or_else(|| {\n        format!(\n            \"rust provider unsafe producer path {}\",\n            producer_path.display()\n        )\n    })?;",
+      "replace": "    let relative = producer_path.to_string_lossy().replace('\\\\', \"/\");",
+      "reason": "A producer outside the candidate repository must fail manifest provenance checks.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "evidence"
+          ]
+        }
+      }
+    },
+    {
+      "id": "manifest-ignores-dirty-tree",
+      "tier": "smoke",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/manifest.rs",
+      "find": "if !status.is_empty() {",
+      "replace": "if false {",
+      "reason": "A dirty candidate checkout must fail manifest provenance checks.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "evidence"
+          ]
+        }
+      }
+    },
+    {
+      "id": "model-coverage-tenths",
+      "tier": "full",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/model.rs",
+      "find": "let percent_tenth = (covered * 1000).checked_div(expected).unwrap_or(0) as u64;",
+      "replace": "let percent_tenth = (covered * 100).checked_div(expected).unwrap_or(0) as u64;",
+      "reason": "Model operator coverage must be reported in tenths of a percent.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "lanes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fuzz-accepts-hostile-input",
+      "tier": "full",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/fuzz.rs",
+      "find": "    for entry in hostile_entries {\n        let (ok, _) = classify(validator, entry);\n        if ok {",
+      "replace": "    for entry in hostile_entries {\n        let (ok, _) = classify(validator, entry);\n        if false {",
+      "reason": "Fuzz lane must reject hostile corpus inputs for every target.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "lanes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dst-ignores-baseline-equality",
+      "tier": "full",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/dst.rs",
+      "find": "            \"bundle-equals-baseline\" => {\n                result.is_ok() && final_files == baseline_map && !ops.staging_left()\n            }",
+      "replace": "            \"bundle-equals-baseline\" => true,",
+      "reason": "DST publish scenarios must compare the final tree against the rendered baseline.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "lanes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "writer-skips-fixture-artifacts",
+      "tier": "full",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/writer.rs",
+      "find": "ops.write_file(&target, content)?;",
+      "replace": "if !relative.contains(\"fixtures\") {\n            ops.write_file(&target, content)?;\n        }",
+      "reason": "Staged bundle writing must emit every rendered fixture artifact.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "lanes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "model-accepts-tla-drift",
+      "tier": "full",
+      "language": "rust",
+      "file": "rust-provider/crates/joern-provider/src/model.rs",
+      "find": "if tla_text != generated.tla {",
+      "replace": "if tla_text.is_empty() {",
+      "reason": "Committed provider model TLA must equal Rust-generated model text.",
+      "providers": {
+        "rust": {
+          "testCommand": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust-provider/Cargo.toml",
+            "--locked",
+            "--quiet",
+            "--test",
+            "lanes"
+          ]
+        }
+      }
+    }
+  ]
+}

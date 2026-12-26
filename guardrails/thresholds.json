@@ -6579,8 +6579,8 @@
     }
   },
   "guardrailTests": {
-    "minFiles": 20,
-    "minCases": 196,
+    "minFiles": 19,
+    "minCases": 186,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
@@ -6612,9 +6612,6 @@
       "guardrails/scripts/test/lib.test.mjs": {
         "minCases": 12
       },
-      "guardrails/scripts/test/live-differential.test.mjs": {
-        "minCases": 12
-      },
       "guardrails/scripts/test/merge-gate.test.mjs": {
         "minCases": 12
       },
@@ -6622,7 +6619,7 @@
         "minCases": 11
       },
       "guardrails/scripts/test/mutation.test.mjs": {
-        "minCases": 11
+        "minCases": 13
       },
       "guardrails/scripts/test/ontology.test.mjs": {
         "minCases": 4

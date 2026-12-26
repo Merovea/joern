@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../lib.mjs';
 import { checkMutation } from '../check-mutation.mjs';
-import { classifyOutcome, commandFor, coverageResults, runMutationSuite, scoreResults, selectMutants } from '../mutation.mjs';
+import { classifyOutcome, commandFor, coverageResults, runMutationSuite, runMutationSuiteFromManifest, scoreResults, selectMutants } from '../mutation.mjs';
 import { copyRel, withTemp } from './helpers.mjs';
 
 const files = [
@@ -235,5 +235,47 @@ test('runMutationSuite rejects baseline precheck and missing commands', () => {
     assert.equal(result.violations.some((item) => item.includes('baseline precheck failed')), true);
     assert.equal(result.report.mutants[0].status, 'invalid');
     assert.equal(readFileSync(join(directory, 'data.bin'), 'utf8'), 'TOKEN');
+  });
+});
+
+test('commandFor selects providers.rust.testCommand for Rust mutants', () => {
+  const mutant = { language: 'rust', providers: { rust: { testCommand: ['cargo', 'test', '--test', 'evidence'] } } };
+  assert.deepEqual(commandFor(mutant), ['cargo', 'test', '--test', 'evidence']);
+  assert.equal(classifyOutcome(101, false, false, [1, 101]), 'killed');
+  assert.equal(classifyOutcome(101, false, false), 'invalid');
+});
+
+test('runMutationSuiteFromManifest writes a custom report and executes a PATH executable', () => {
+  withTemp((directory) => {
+    mkdirSync(join(directory, 'provider/mutation'), { recursive: true });
+    writeFileSync(join(directory, 'data.bin'), 'TOKEN');
+    const config = {
+      version: 1,
+      floor: 0,
+      coverageFloor: 100,
+      timeoutMs: 30000,
+      mutants: [
+        {
+          id: 'path-executable',
+          tier: 'smoke',
+          language: 'rust',
+          file: 'data.bin',
+          find: 'TOKEN',
+          replace: 'MUTATED',
+          reason: 'PATH executables must run through the generic manifest runner.',
+          providers: { rust: { testCommand: ['git', '--version'] } }
+        }
+      ]
+    };
+    writeFileSync(join(directory, 'provider/mutation/config.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
+    const result = runMutationSuiteFromManifest(directory, 'provider/mutation/config.json', 'provider/reports/mutation.json', 'smoke');
+    assert.deepEqual(result.violations, []);
+    assert.equal(result.report.selected, 1);
+    assert.equal(result.report.configured, 1);
+    assert.equal(result.report.mutants[0].status, 'survived');
+    assert.equal(result.report.coverage, 100);
+    assert.equal(result.report.tier, 'smoke');
+    const report = JSON.parse(readFileSync(join(directory, 'provider/reports/mutation.json'), 'utf8'));
+    assert.deepEqual(report, result.report);
   });
 });

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "bundle-publish",
+  "initial": "absent",
+  "states": [
+    { "id": "absent", "terminal": false, "invariant": "absent-no-staging" },
+    { "id": "staging", "terminal": false, "invariant": "staging-unpublished" },
+    { "id": "published", "terminal": false, "invariant": "published-complete" },
+    { "id": "failed", "terminal": false, "invariant": "failed-cleaned" }
+  ],
+  "events": [
+    { "id": "begin", "description": "Start a staged bundle publication" },
+    { "id": "stage", "description": "Write an artifact into staging" },
+    { "id": "publish", "description": "Publish the staged bundle" },
+    { "id": "fail", "description": "Fail staging and clean partial output" },
+    { "id": "cleanup", "description": "Remove a failed staging state" }
+  ],
+  "transitions": [
+    { "event": "begin", "from": "absent", "to": "staging", "action": "begin", "result": "some" },
+    { "event": "begin", "from": "failed", "to": "staging", "action": "begin", "result": "some" },
+    { "event": "begin", "from": "published", "to": "staging", "action": "begin", "result": "some" },
+    { "event": "stage", "from": "staging", "to": "staging", "action": "stage", "result": "some" },
+    { "event": "publish", "from": "staging", "to": "published", "action": "publish", "result": "some" },
+    { "event": "publish", "from": "published", "to": "published", "action": "publish", "result": "some" },
+    { "event": "fail", "from": "staging", "to": "failed", "action": "fail", "result": "some" },
+    { "event": "cleanup", "from": "staging", "to": "failed", "action": "cleanup", "result": "some" },
+    { "event": "cleanup", "from": "failed", "to": "absent", "action": "cleanup", "result": "some" }
+  ],
+  "rejected": [
+    { "event": "publish", "from": "absent", "expected": "noop" },
+    { "event": "stage", "from": "published", "expected": "noop" }
+  ],
+  "concurrency": {
+    "clients": 2,
+    "serialization": "provider-export-writer-mutex",
+    "statement": "Provider export writes serialize through the bundle writer mutex so staged publication and cleanup are atomic per export."
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "nightlySeeds": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "rules": [
+    {
+      "id": "bundle-equals-baseline",
+      "description": "Fault-free seeded publishing returns the same 37 rendered artifacts."
+    },
+    {
+      "id": "no-lost-tasks",
+      "description": "Every scheduled writer task completes or fails explicitly."
+    },
+    {
+      "id": "all-staging-closed",
+      "description": "No staging paths or handles remain after publishing or failure cleanup."
+    },
+    {
+      "id": "artifact-outcome-contract",
+      "description": "Injected write failure returns an error with an empty destination and clean staging."
+    }
+  ],
+  "faults": [
+    {
+      "id": "clock-jump",
+      "description": "Virtual writer clock jumps between scheduled tasks."
+    },
+    {
+      "id": "reverse-order",
+      "description": "Artifact write tasks execute in reversed and seeded rotated order."
+    },
+    {
+      "id": "io-fault",
+      "description": "A deterministic writer task fails with an injected I/O error."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "bundle-publish",
+      "rules": [
+        "bundle-equals-baseline",
+        "no-lost-tasks",
+        "all-staging-closed"
+      ],
+      "faults": [
+        "clock-jump",
+        "reverse-order"
+      ],
+      "usesSeeds": true
+    },
+    {
+      "id": "bundle-io-fault",
+      "rules": [
+        "artifact-outcome-contract",
+        "no-lost-tasks",
+        "all-staging-closed"
+      ],
+      "faults": [
+        "io-fault"
+      ],
+      "usesSeeds": false
+    }
+  ],
+  "floors": {
+    "minSeeds": 4,
+    "minNightlySeeds": 8,
+    "minScenarios": 2,
+    "minRules": 4,
+    "minFaults": 3,
+    "minCoverage": 100
+  }
+}
