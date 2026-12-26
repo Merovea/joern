@@ -25,6 +25,8 @@ count drops below the floor in `guardrails/thresholds.json`.
 | `assurance-lanes` | six deep-risk lane names | Every lane answers with existing evidence or a written waiver. |
 | `guardrail-coverage-score` | evidence surface percentages and debt count | All evidence surface category floors are met and uncovered debt never grows. |
 | `port-oracle` | nine local contract layers and provider-neutral bundle artifacts | Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness. |
+| `live-differential` | same-input provider observations and divergence ledger | Both providers receive identical inputs, observations are normalized by the harness, and every divergence requires an exact ledger entry. |
+
 
 External query packs are outside this repository and never tracked; the ontology names the boundary without naming
 any private rule content. The canonical private-content rule keeps raw rule content, names, source, fixtures, paths,

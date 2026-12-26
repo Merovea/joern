@@ -22,6 +22,8 @@ TLC jars fetched with SHA-256 verification.
 - `node guardrails/scripts/check-port-oracle.mjs`
 - `node guardrails/scripts/check-port-parity.mjs --export <dir>`
 - `node guardrails/scripts/check-port-parity.mjs --candidate <dir> --candidate-repo <repo>`
+- `node guardrails/scripts/check-live-differential.mjs --contract`
+- `node guardrails/scripts/check-live-differential.mjs --candidate-repo <clean repo> --candidate-command <repo-relative provider> --candidate-bin-dir <repo-relative bin dir>` (future Rust candidate; not runnable until a real provider exists)
 
 Required checks are `slop gate`, `guardrails fast`, `guardrails evidence`, `guardrails mutation`, the six required deep checks
 `guardrails model nightly`, `guardrails mutation full`, `guardrails fuzz nightly (ubuntu-latest)`,
@@ -41,6 +43,7 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
   `nodeProperties`, `propertyTypes`, `propertyDefaults` and `edgeProperties`, checked by
   `CpgSchemaContractTests`; behavior fixtures and version 2 snapshots with full canonical node/edge records and
   query projections live under `guardrails/contracts/behavior/`.
+- `guardrails/contracts/live-differential/config.json` and `guardrails/contracts/live-differential/divergences.json` own the live differential protocol and divergence ledger; `guardrails/scripts/check-live-differential.mjs`, its helper modules, `guardrails/scripts/live-differential-scala-provider.mjs`, and `guardrails/scripts/live-differential-process.mjs` execute both providers on identical salted inputs, normalize five surfaces (`cpg`, `queryResults`, `dataflowFlows`, `cli`, `serialization`; 195 comparisons: 13 cpg, 104 queryResults, 13 dataflowFlows, 63 cli, 2 serialization), and write `guardrails/reports/live-differential/report.json` plus bounded diffs under `guardrails/reports/live-differential/diffs/`. A real staged Scala distribution and frontend toolchains are required for live runs; the harness does not claim Rust readiness without a real Rust provider, and staged smoke verification is listed in `docs/plans/joern-rust-live-differential.md`.
 - `guardrails/contracts/port/config.json` declares the nine local port contract layers, their provider-neutral
   shared artifacts and the Rust provider check declaration; `guardrails/scripts/check-port-oracle.mjs` validates
   that declaration and delegates every layer to its authoritative validator, and
