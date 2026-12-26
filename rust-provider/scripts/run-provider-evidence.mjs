@@ -141,6 +141,7 @@ function runCandidateParity(config, producerPath, violations) {
     violations.push('producer binary missing');
     return candidate;
   }
+  const portConfig = readJson(ROOT, lanePath(config, 'parity', 'oracleContract'));
   const repoHead = runProcess('git', ['rev-parse', 'HEAD'], { cwd: ROOT, timeoutMs: 60000 });
   if (repoHead.missing || repoHead.status !== 0) {
     violations.push('candidate repo unavailable');
@@ -174,7 +175,7 @@ function runCandidateParity(config, producerPath, violations) {
       violations.push(`evidence oracle artifact count ${entries.length} expected ${TOTAL_ARTIFACTS}`);
       return candidate;
     }
-    const manifest = validateCandidateManifest(output, entries, config, violations);
+    const manifest = validateCandidateManifest(output, entries, portConfig, violations);
     if (manifest !== null) candidate.artifacts = Object.keys(manifest.artifacts).length;
     const comparer = lanePath(config, 'parity', 'comparator');
     const compareResult = runProcess(
