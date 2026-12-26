@@ -4,6 +4,7 @@ import process from 'node:process';
 import { isDeepStrictEqual } from 'node:util';
 import { cliMain, fileExists, normalizeLf, readText, ROOT, runProcess, sha256Bytes, violationsToError } from './lib.mjs';
 import { bundleArtifacts, checkPortOracle } from './check-port-oracle.mjs';
+import { validateBehaviorSnapshot } from './check-behavior.mjs';
 
 const TOTAL_ARTIFACTS = 37;
 const MANIFEST_PATH = 'manifest.json';
@@ -329,13 +330,107 @@ function checkProvenance(root, candidateRepo, manifest, violations) {
   else if (oracleHead.stdout.trim() !== manifest.oracleCommit) violations.push('port parity oracle commit mismatch');
 }
 
-function compareArtifact(root, entry, candidateBytes, violations) {
+function resolvePointer(value, pointer) {
+  const segments = pointer.split('/').slice(1);
+  let current = value;
+  for (const segment of segments) {
+    if (Array.isArray(current)) {
+      if (!/^\d+$/.test(segment)) return { found: false, value: undefined };
+      const index = Number.parseInt(segment, 10);
+      if (index >= current.length) return { found: false, value: undefined };
+      current = current[index];
+    } else if (isPlainObject(current)) {
+      if (!Object.hasOwn(current, segment)) return { found: false, value: undefined };
+      current = current[segment];
+    } else {
+      return { found: false, value: undefined };
+    }
+  }
+  return { found: true, value: current };
+}
+
+function setPointer(value, pointer, replacement) {
+  const segments = pointer.split('/').slice(1);
+  let current = value;
+  for (let index = 0; index < segments.length - 1; index += 1) {
+    current = Array.isArray(current) ? current[Number.parseInt(segments[index], 10)] : current[segments[index]];
+  }
+  const last = segments[segments.length - 1];
+  if (Array.isArray(current)) current[Number.parseInt(last, 10)] = replacement;
+  else current[last] = replacement;
+}
+
+function behaviorDivergences(root) {
+  const config = readJsonFile(root, 'guardrails/contracts/behavior/config.json');
+  const grouped = new Map();
+  for (const entry of config.divergences ?? []) {
+    if (!grouped.has(entry.fixture)) grouped.set(entry.fixture, []);
+    grouped.get(entry.fixture).push(entry);
+  }
+  return grouped;
+}
+
+function readJsonFile(root, rel) {
+  return parseStrictJson(readText(root, rel), rel);
+}
+
+function snapshotFixtureId(candidatePath) {
+  if (!candidatePath.startsWith('behavior/snapshots/') || !candidatePath.endsWith('.json')) return null;
+  const fixtureId = candidatePath.slice('behavior/snapshots/'.length, -'.json'.length);
+  return fixtureId.includes('/') ? null : fixtureId;
+}
+
+function compareBehaviorSnapshot(root, entry, candidateValue, oracleValue, fixtureId, ledgerByFixture, violations) {
+  const entries = ledgerByFixture.get(fixtureId) ?? [];
+  if (isDeepStrictEqual(candidateValue, oracleValue)) {
+    for (const divergence of entries) violations.push(`port parity divergence not observed ${divergence.id}`);
+    return entries.length === 0 ? { equal: true, accepted: [] } : { equal: false, accepted: [] };
+  }
+  const snapshotViolations = validateBehaviorSnapshot(root, fixtureId, candidateValue);
+  if (snapshotViolations.length > 0) {
+    violations.push(`port parity invalid snapshot ${entry.candidatePath}`);
+    return { equal: false, accepted: [] };
+  }
+  if (entries.length === 0) {
+    violations.push(`port parity mismatch ${entry.candidatePath}`);
+    return { equal: false, accepted: [] };
+  }
+  const substitutions = [];
+  const accepted = [];
+  let ledgerValid = true;
+  for (const divergence of entries) {
+    const oracleResolved = resolvePointer(oracleValue, divergence.pointer);
+    const candidateResolved = resolvePointer(candidateValue, divergence.pointer);
+    if (!oracleResolved.found || !candidateResolved.found || isDeepStrictEqual(candidateResolved.value, oracleResolved.value)) {
+      violations.push(`port parity divergence not observed ${divergence.id}`);
+      ledgerValid = false;
+      continue;
+    }
+    if (!isDeepStrictEqual(candidateResolved.value, divergence.expected)) {
+      violations.push(`port parity divergence expected mismatch ${divergence.id}`);
+      ledgerValid = false;
+      continue;
+    }
+    substitutions.push({ pointer: divergence.pointer, value: oracleResolved.value });
+    accepted.push(divergence.id);
+  }
+  if (!ledgerValid) return { equal: false, accepted: [] };
+  const adjusted = JSON.parse(JSON.stringify(candidateValue));
+  for (const substitution of substitutions) setPointer(adjusted, substitution.pointer, substitution.value);
+  if (!isDeepStrictEqual(adjusted, oracleValue)) {
+    violations.push(`port parity mismatch ${entry.candidatePath}`);
+    return { equal: false, accepted: [] };
+  }
+  return { equal: true, accepted: accepted.sort() };
+}
+
+function compareArtifact(root, entry, candidateBytes, violations, ledgerByFixture) {
   let oracle;
   try {
     oracle = renderOracleArtifact(root, entry);
   } catch (error) {
     violations.push(error instanceof Error ? error.message : String(error));
-    return false;
+    return { equal: false, accepted: [] };
   }
   const candidateText = candidateBytes.toString('utf8');
   if (entry.media === 'json') {
@@ -344,15 +439,19 @@ function compareArtifact(root, entry, candidateBytes, violations) {
       candidateValue = parseStrictJson(candidateText, entry.candidatePath);
     } catch {
       violations.push(`port parity invalid JSON ${entry.candidatePath}`);
-      return false;
+      return { equal: false, accepted: [] };
+    }
+    const fixtureId = snapshotFixtureId(entry.candidatePath);
+    if (fixtureId !== null) {
+      return compareBehaviorSnapshot(root, entry, candidateValue, oracle.value, fixtureId, ledgerByFixture, violations);
     }
     const equal = isDeepStrictEqual(candidateValue, oracle.value);
     if (!equal) violations.push(`port parity mismatch ${entry.candidatePath}`);
-    return equal;
+    return { equal, accepted: [] };
   }
   const equal = normalizeText(candidateText) === oracle.content;
   if (!equal) violations.push(`port parity mismatch ${entry.candidatePath}`);
-  return equal;
+  return { equal, accepted: [] };
 }
 
 export function comparePortBundles(root, candidateRoot, options = {}) {
@@ -411,16 +510,26 @@ export function comparePortBundles(root, candidateRoot, options = {}) {
     return { violations: [...new Set(violations)].sort(), matched: 0, total: TOTAL_ARTIFACTS };
   }
   checkProvenance(root, options.candidateRepo, manifest, violations);
+  const ledgerByFixture = behaviorDivergences(root);
   let matched = 0;
+  const acceptedDivergences = [];
   for (const entry of entries) {
     if (!actualFiles.has(entry.candidatePath)) continue;
     const candidateBytes = readFileSync(resolve(candidateRoot, ...entry.candidatePath.split('/')));
     const hashOk = sha256Bytes(candidateBytes) === manifest.artifacts[entry.candidatePath];
     if (!hashOk) violations.push(`port parity manifest hash mismatch ${entry.candidatePath}`);
-    const equal = compareArtifact(root, entry, candidateBytes, violations);
-    if (hashOk && equal) matched += 1;
+    const compared = compareArtifact(root, entry, candidateBytes, violations, ledgerByFixture);
+    if (hashOk && compared.equal) {
+      matched += 1;
+      acceptedDivergences.push(...compared.accepted);
+    }
   }
-  return { violations: [...new Set(violations)].sort(), matched, total: TOTAL_ARTIFACTS };
+  return {
+    violations: [...new Set(violations)].sort(),
+    matched,
+    total: TOTAL_ARTIFACTS,
+    acceptedDivergences: [...new Set(acceptedDivergences)].sort()
+  };
 }
 
 function parseArguments(args) {

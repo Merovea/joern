@@ -41,6 +41,7 @@ scala_test(
         ":php2cpg",
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
+        "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/guardrails",
         "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/testfixtures",
         "//semanticcpg",
         "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",

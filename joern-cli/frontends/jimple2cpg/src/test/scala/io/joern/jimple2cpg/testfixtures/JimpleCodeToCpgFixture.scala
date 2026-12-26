@@ -6,6 +6,7 @@ import io.joern.dataflowengineoss.testfixtures.{SemanticCpgTestFixture, Semantic
 import io.joern.jimple2cpg.{Config, Jimple2Cpg}
 import io.joern.x2cpg.X2Cpg
 import io.joern.x2cpg.testfixtures.{Code2CpgFixture, DefaultTestCpg, LanguageFrontend, TestCpg}
+import io.joern.x2cpg.utils.ExcludeRegex
 import io.shiftleft.semanticcpg.utils.FileUtil.*
 import io.shiftleft.codepropertygraph.generated.Cpg
 import io.shiftleft.semanticcpg.validation.{PostFrontendValidator, ValidationLevel}
@@ -41,7 +42,11 @@ class JimpleTestCpg extends DefaultTestCpg with Jimple2CpgFrontend with Semantic
   }
 
   override protected def codeDirPreProcessing(rootFile: Path, codeFiles: List[Path]): Unit = {
-    val sourceFiles = codeFiles.map(_.toFile).filter(_.getName.endsWith(".java"))
+    val ignoredRegex = getConfig().map(_.ignoredFilesRegex).getOrElse("".r)
+    val sourceFiles  = codeFiles
+      .map(_.toFile)
+      .filter(_.getName.endsWith(".java"))
+      .filterNot(file => ExcludeRegex.matchesRelative(ignoredRegex, file.getAbsolutePath, rootFile.toString))
     if (sourceFiles.nonEmpty) JimpleCodeToCpgFixture.compileJava(rootFile, sourceFiles)
   }
 

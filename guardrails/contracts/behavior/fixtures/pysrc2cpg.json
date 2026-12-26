@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "def broken(:",
+    "expectedOutcome": "rejected",
+    "path": "src/Broken.py"
+  },
+  "files": [
+    {
+      "content": "def generatedOnly():\n    return 7\n",
+      "path": "ignored/Generated.py"
+    },
+    {
+      "content": "def helperIdentity(value):\n    return value\n",
+      "path": "src/Helper.py"
+    },
+    {
+      "content": "def sanitize(value):\n    return value\n\ndef crossFileRun():\n    return helperIdentity(1)\n\ndef sanitizedRun():\n    source = 1\n    value = source\n    clean = sanitize(value)\n    sinkSanitized(clean)\n    return clean\n",
+      "path": "src/Main.py"
+    },
+    {
+      "content": "def hello():\n    x = 1\n    return x\n\ndef run():\n    source = 1\n    value = source\n    sink(value)\n    return value\n",
+      "path": "src/Minimal.py"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,41 @@
+{
+  "errorInput": {
+    "content": "fn broken( {",
+    "expectedOutcome": "rejected",
+    "path": "src/Broken.rs"
+  },
+  "files": [
+    {
+      "content": "[package]\nname = \"rust2cpgtest\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[lib]\npath = \"src/lib.rs\"\n",
+      "path": "Cargo.toml"
+    },
+    {
+      "content": "pub fn generatedOnly() -> i32 { 7 }\n",
+      "path": "ignored/Generated.rs"
+    },
+    {
+      "content": "pub fn helperIdentity(value: i32) -> i32 { value }\n",
+      "path": "src/helper.rs"
+    },
+    {
+      "content": "mod helper;\nmod sanitized;\n\nfn main() {\n    let x = 1;\n    println!(\"{}\", x);\n}\n\n\nfn run() -> i32 {\n    let source = 1;\n    let value = source;\n    sink(value);\n    value\n}\n",
+      "path": "src/lib.rs"
+    },
+    {
+      "content": "fn sanitize(value: i32) -> i32 {\n    value\n}\n\n\npub fn crossFileRun() -> i32 {\n    crate::helper::helperIdentity(1)\n}\n\npub fn sanitizedRun() -> i32 {\n    let source = 1;\n    let value = source;\n    let clean = sanitize(value);\n    sinkSanitized(clean);\n    clean\n}\n",
+      "path": "src/sanitized.rs"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/",
+      "target/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

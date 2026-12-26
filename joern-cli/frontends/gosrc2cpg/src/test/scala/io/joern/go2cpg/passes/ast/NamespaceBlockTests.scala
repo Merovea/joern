@@ -71,6 +71,8 @@ class NamespaceBlockTests extends GoCodeToCpgSuite {
     )
     val List(expected) = cpg.namespaceBlock.fullNameNot(NamespaceTraversal.globalNamespaceName).fullName.l
     expected shouldBe "main"
+    cpg.file.name("foo.go").ast.isNamespaceBlock.fullName.l shouldBe List("main")
+    cpg.file.name("woo.go").ast.isNamespaceBlock.fullName.l shouldBe List()
   }
 
   "Simple sample with go.mod and main package" in {

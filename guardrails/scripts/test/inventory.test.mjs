@@ -125,10 +125,22 @@ test('checkInventory base-ref ratchet rejects removed frontends, closures and co
       'guardrails/thresholds.json',
       'guardrails/ontology.json',
       'guardrails/contracts/port/config.json',
+      'guardrails/contracts/behavior/config.json',
       'guardrails/policy.json',
       'slopbuster.config.json',
       'project/Projects.scala'
     ]);
+    const behaviorConfigPath = join(directory, 'guardrails/contracts/behavior/config.json');
+    const seedBehaviorConfig = JSON.parse(readFileSync(behaviorConfigPath, 'utf8'));
+    const seedEntry = {
+      expected: 'candidateCode',
+      fixture: 'c2cpg',
+      id: 'RD-001',
+      pointer: '/observables/resolvedCalls/0/code',
+      reason: 'Initial accepted divergence reason for ratchet test.'
+    };
+    seedBehaviorConfig.divergences = [seedEntry];
+    writeFileSync(behaviorConfigPath, JSON.stringify(seedBehaviorConfig, null, 2) + '\n', 'utf8');
     const git = (args) => runProcess('git', ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', ...args], { cwd: directory });
     assert.equal(git(['init']).status, 0);
     assert.equal(git(['add', '.']).status, 0);
@@ -158,17 +170,31 @@ test('checkInventory base-ref ratchet rejects removed frontends, closures and co
     const slop = JSON.parse(readFileSync(slopPath, 'utf8'));
     slop.ignore = slop.ignore.filter((entry) => entry !== 'guardrails/private-rules/');
     writeFileSync(slopPath, JSON.stringify(slop, null, 2) + '\n', 'utf8');
+    const behaviorConfig = JSON.parse(readFileSync(behaviorConfigPath, 'utf8'));
+    behaviorConfig.divergences = [
+      { ...seedEntry, reason: 'Changed accepted divergence reason against base.' },
+      {
+        expected: 'candidateCodeTwo',
+        fixture: 'c2cpg',
+        id: 'RD-002',
+        pointer: '/observables/resolvedCalls/1/code',
+        reason: 'Newly added divergence for ratchet test.'
+      }
+    ];
+    writeFileSync(behaviorConfigPath, JSON.stringify(behaviorConfig, null, 2) + '\n', 'utf8');
     const result = checkInventory(directory, { baseRef: 'HEAD' });
     assert.equal(result.violations.includes('guardrails/inventory.json removed frontends.x2cpg against base'), true);
     assert.equal(result.violations.includes('guardrails/inventory.json removed closures.guardrails/evidence.json::guardrails/scripts/run-evidence.mjs against base'), true);
     assert.equal(result.violations.includes('guardrails/ontology.json removed concepts.merge-gate against base'), true);
-    assert.equal(result.violations.includes('guardrails/contracts/port/config.json layer behavior floor minDataflowFixtures lowered from 2 to 1'), true);
+    assert.equal(result.violations.includes('guardrails/contracts/port/config.json layer behavior floor minDataflowFixtures lowered from 13 to 1'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json layer model removed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json bundle artifact ontology removed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json bundle artifact cli mapping changed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json rustProvider.producerChecks removed entry rustfmt against base'), true);
     assert.equal(result.violations.includes('guardrails/policy.json removed privatePathPrefixes.guardrails/query-packs/ against base'), true);
     assert.equal(result.violations.includes('slopbuster.config.json removed ignore.guardrails/private-rules/ against base'), true);
+    assert.equal(result.violations.includes('guardrails/contracts/behavior/config.json added divergence RD-002 against base'), true);
+    assert.equal(result.violations.includes('guardrails/contracts/behavior/config.json changed divergence RD-001 against base'), true);
   });
 });
 

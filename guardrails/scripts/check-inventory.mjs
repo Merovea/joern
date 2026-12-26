@@ -446,6 +446,32 @@ function comparePortManifest(root, baseRef, violations) {
   }
 }
 
+function compareDivergences(root, baseRef, violations) {
+  const rel = 'guardrails/contracts/behavior/config.json';
+  const baseText = gitFileAt(root, baseRef, rel);
+  if (baseText === null) return;
+  let previous;
+  let current;
+  try {
+    previous = JSON.parse(baseText);
+    current = readJson(root, rel);
+  } catch {
+    return;
+  }
+  const oldEntries = new Map((previous.divergences ?? []).map((entry) => [entry.id, entry]));
+  for (const entry of current.divergences ?? []) {
+    const oldEntry = oldEntries.get(entry.id);
+    if (oldEntry === undefined) {
+      violations.push(`${rel} added divergence ${entry.id} against base`);
+      continue;
+    }
+    const fields = ['expected', 'fixture', 'pointer', 'reason'];
+    if (fields.some((field) => JSON.stringify(oldEntry[field] ?? null) !== JSON.stringify(entry[field] ?? null))) {
+      violations.push(`${rel} changed divergence ${entry.id} against base`);
+    }
+  }
+}
+
 function compareFrontendCategories(root, baseRef, inventory, violations) {
   const baseText = gitFileAt(root, baseRef, 'guardrails/inventory.json');
   if (baseText === null) return;
@@ -513,6 +539,7 @@ function checkRatchet(root, baseRef, thresholds, inventory, violations) {
   compareRemoved(root, baseRef, 'guardrails/policy.json', 'privatePathPrefixes', null, violations);
   compareRemoved(root, baseRef, 'slopbuster.config.json', 'ignore', null, violations);
   comparePortManifest(root, baseRef, violations);
+  compareDivergences(root, baseRef, violations);
 }
 
 function compareKnown(root, baseRef, rel, key, nested, field, violations) {

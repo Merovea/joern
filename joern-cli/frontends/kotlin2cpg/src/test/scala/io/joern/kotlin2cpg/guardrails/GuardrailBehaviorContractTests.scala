@@ -1,17 +1,64 @@
 package io.joern.kotlin2cpg.guardrails
 
-import io.joern.kotlin2cpg.testfixtures.KotlinCode2CpgFixture
+import io.joern.dataflowengineoss.DefaultSemantics
+import io.joern.dataflowengineoss.guardrails.DataflowSnapshotSupport
+import io.joern.dataflowengineoss.queryengine.EngineContext
+import io.joern.dataflowengineoss.semanticsloader.Semantics
 import io.joern.x2cpg.guardrails.BehaviorSnapshotSupport
-import io.shiftleft.semanticcpg.language.*
+import io.joern.x2cpg.guardrails.BehaviorSnapshotSupport.{ProjectObservations, SemanticsObservation}
+import io.joern.kotlin2cpg.Config
+import io.joern.kotlin2cpg.testfixtures.KotlinTestCpg
+import org.scalatest.matchers.should.Matchers
+import org.scalatest.wordspec.AnyWordSpec
 
-class GuardrailBehaviorContractTests extends KotlinCode2CpgFixture() {
+class GuardrailBehaviorContractTests extends AnyWordSpec with Matchers {
 
   "GuardrailBehaviorContractTests" should {
 
     "guardrail behavior snapshot" in {
-      val input = BehaviorSnapshotSupport.source("kotlin2cpg")
-      val cpg   = code(input, "kotlin2cpg.kt")
-      BehaviorSnapshotSupport.verify("kotlin2cpg", cpg)
+      val projectValue = BehaviorSnapshotSupport.project("kotlin2cpg")
+      val ignoredRegex = BehaviorSnapshotSupport.ignoredFilesRegex(projectValue)
+      val config = Config(classpath = Set.empty, includeJavaSourceFiles = true).withIgnoredFilesRegex(ignoredRegex)
+      val defaultSemantics = DefaultSemantics()
+      val semantics        = DataflowSnapshotSupport.semantics(projectValue.semantics.regex)
+      def createCpg(semanticsValue: Semantics): KotlinTestCpg =
+        BehaviorSnapshotSupport.withProjectFiles(
+          new KotlinTestCpg(false).withConfig(config).withOssDataflow(true).withSemantics(semanticsValue),
+          projectValue
+        )
+
+      val defaultCpg   = createCpg(defaultSemantics)
+      val semanticsCpg = createCpg(semantics)
+      try {
+        val defaultContext        = EngineContext(defaultSemantics)
+        val customContext         = EngineContext(semantics)
+        val flows                 = DataflowSnapshotSupport.flowCodes(defaultCpg, "source", "sink")(defaultContext)
+        val defaultSanitizedFlows =
+          DataflowSnapshotSupport.flowCodes(defaultCpg, "source", "sinkSanitized")(defaultContext)
+        val reachableBy = DataflowSnapshotSupport.reachableByCodes(defaultCpg, "source", "sink")(defaultContext)
+        val customSanitizedFlows =
+          DataflowSnapshotSupport.flowCodes(semanticsCpg, "source", "sinkSanitized")(customContext)
+        val customDirectFlows = DataflowSnapshotSupport.flowCodes(semanticsCpg, "source", "sink")(customContext)
+        val errorObservation  = BehaviorSnapshotSupport.captureErrorInput(
+          projectValue,
+          () => {
+            val errorCpg = new KotlinTestCpg(false).withConfig(config)
+            errorCpg.moreCode(projectValue.errorInput.content, projectValue.errorInput.path)
+            errorCpg
+          }
+        )
+        val semanticsObservation = SemanticsObservation(
+          defaultFlows = defaultSanitizedFlows,
+          directFlows = customDirectFlows,
+          flows = customSanitizedFlows,
+          regex = projectValue.semantics.regex
+        )
+        val observations = ProjectObservations(flows, reachableBy, semanticsObservation, errorObservation)
+        BehaviorSnapshotSupport.verify("kotlin2cpg", defaultCpg, observations)
+      } finally {
+        defaultCpg.close()
+        semanticsCpg.close()
+      }
     }
 
   }

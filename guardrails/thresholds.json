@@ -6580,7 +6580,7 @@
   },
   "guardrailTests": {
     "minFiles": 19,
-    "minCases": 183,
+    "minCases": 187,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
@@ -6589,7 +6589,7 @@
         "minCases": 4
       },
       "guardrails/scripts/test/contract.test.mjs": {
-        "minCases": 11
+        "minCases": 13
       },
       "guardrails/scripts/test/coverage-score.test.mjs": {
         "minCases": 11
@@ -6625,13 +6625,13 @@
         "minCases": 4
       },
       "guardrails/scripts/test/planning.test.mjs": {
-        "minCases": 9
+        "minCases": 10
       },
       "guardrails/scripts/test/policy.test.mjs": {
         "minCases": 5
       },
       "guardrails/scripts/test/port-contracts.test.mjs": {
-        "minCases": 12
+        "minCases": 13
       },
       "guardrails/scripts/test/statechart.test.mjs": {
         "minCases": 7

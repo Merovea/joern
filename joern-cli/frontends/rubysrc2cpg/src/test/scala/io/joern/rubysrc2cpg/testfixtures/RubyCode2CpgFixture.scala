@@ -26,7 +26,7 @@ trait RubyFrontend(disableFileContent: Boolean) extends LanguageFrontend {
 
   protected def sharedJRubyEnv: Option[JRubyEnvironment] = None
 
-  implicit val config: Config =
+  implicit lazy val config: Config =
     getConfig()
       .getOrElse(Config().withSchemaValidation(ValidationMode.Enabled))
       .withDisableFileContent(disableFileContent)

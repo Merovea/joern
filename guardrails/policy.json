@@ -53,7 +53,9 @@
     "guardrails/contracts/port/config.json",
     "guardrails/scripts/check-port-oracle.mjs",
     "guardrails/scripts/check-port-parity.mjs",
-    "guardrails/scripts/test/port-contracts.test.mjs"
+    "guardrails/scripts/test/port-contracts.test.mjs",
+    "docs/plans/joern-rust-behavior-corpus.md",
+    "docs/plans/joern-rust-behavior-corpus-reviews/00_consolidated_review_report.md"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

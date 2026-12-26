@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "fun broken( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.kt"
+  },
+  "files": [
+    {
+      "content": "class Generated { fun generatedOnly(): Int { return 7 } }\n",
+      "path": "ignored/Generated.kt"
+    },
+    {
+      "content": "class Helper { fun helperIdentity(value: Int): Int { return value } }\n",
+      "path": "src/Helper.kt"
+    },
+    {
+      "content": "class GuardrailSanitized {\n  fun sanitize(value: Int): Int { return value }\n  fun crossFileRun(): Int { return Helper().helperIdentity(1) }\n  fun sanitizedRun(): Int {\n    val source = 1\n    val value = source\n    val clean = sanitize(value)\n    sinkSanitized(clean)\n    return clean\n  }\n}\n",
+      "path": "src/Main.kt"
+    },
+    {
+      "content": "class Minimal {\n  fun hello(): Int { val x = 1; return x }\n  fun run(): Int {\n    val source = 1\n    val value = source\n    sink(value)\n    return value\n  }\n}\n",
+      "path": "src/Minimal.kt"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

@@ -25,25 +25,25 @@
     },
     {
       "id": "schema-contract",
-      "unit": "CPG vocabulary names",
+      "unit": "CPG vocabulary, property, default, edge property, and reflected edge endpoint metadata",
       "owner": "guardrails/contracts/cpg-schema.json",
       "mechanism": {
         "type": "test",
         "path": "guardrails/contracts/cpg-schema.json",
         "check": "semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala"
       },
-      "invariant": "Committed node, edge, property, language, and operator lists plus property metadata, defaults and edge properties equal the generated schema."
+      "invariant": "Committed node, edge, property, language, and operator lists plus property metadata, defaults, edge properties and reflection-derived edge endpoint pairs/cardinalities equal the generated schema."
     },
     {
       "id": "behavior-snapshot",
-      "unit": "normalized CPG output",
+      "unit": "normalized CPG node/edge records, observables, error inputs, and dataflow flow pairs",
       "owner": "guardrails/contracts/behavior/config.json",
       "mechanism": {
         "type": "test",
         "path": "guardrails/contracts/behavior/config.json",
         "check": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails/BehaviorSnapshotSupport.scala"
       },
-      "invariant": "Every configured source frontend and Jimple version 2 node/edge/query snapshot matches committed output."
+      "invariant": "Every configured source frontend and Jimple version 3 project snapshot matches committed observables, error inputs, and flow/reachableBy output; the divergence ledger is validated and ratcheted."
     },
     {
       "id": "cli-contract",
