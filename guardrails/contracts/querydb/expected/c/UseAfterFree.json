@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "scanner": "c/UseAfterFree",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/UseAfterFree/Fixture.c",
+      "sha256": "35d76463442beb26893daac7561cdb41cbdfc0cd70c1293421f9a7f77d44fdee"
+    }
+  ],
+  "queries": [
+    {
+      "name": "free-field-no-reassign",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 1,
+            "CODE": "a_struct->ptr",
+            "COLUMN_NUMBER": 8,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indirectFieldAccess",
+            "NAME": "<operator>.indirectFieldAccess",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "free-follows-value-reuse",
+      "evidence": [
+        {
+          "label": "IDENTIFIER",
+          "properties": {
+            "CODE": "value",
+            "COLUMN_NUMBER": 10,
+            "LINE_NUMBER": 20,
+            "NAME": "value",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "void*"
+          }
+        },
+        {
+          "label": "IDENTIFIER",
+          "properties": {
+            "CODE": "value",
+            "COLUMN_NUMBER": 10,
+            "LINE_NUMBER": 31,
+            "NAME": "value",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "void*"
+          }
+        }
+      ]
+    },
+    {
+      "name": "free-returned-value",
+      "evidence": [
+        {
+          "label": "IDENTIFIER",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "value",
+            "COLUMN_NUMBER": 19,
+            "LINE_NUMBER": 11,
+            "NAME": "value",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "void*"
+          }
+        }
+      ]
+    }
+  ]
+}

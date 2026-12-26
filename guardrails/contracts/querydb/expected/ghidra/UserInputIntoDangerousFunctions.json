@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scanner": "ghidra/UserInputIntoDangerousFunctions",
+  "language": "ghidra",
+  "fixtures": [
+    {
+      "path": "fixtures/ghidra/UserInputIntoDangerousFunctions/Fixture.c",
+      "sha256": "14547464c3ab87c54543eacdda7868fd266e5b5932ea2963965de42d2d292620"
+    }
+  ],
+  "queries": [
+    {
+      "name": "getenv-to-strcpy",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "getenv(\"BUF2IN\")",
+            "COLUMN_NUMBER": 23,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 6,
+            "METHOD_FULL_NAME": "getenv",
+            "NAME": "getenv",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

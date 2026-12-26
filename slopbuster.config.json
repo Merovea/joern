@@ -221,8 +221,8 @@
         "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md",
         "docs/plans/joern-rust-port-contracts.md",
         "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md",
-        "docs/plans/joern-rust-behavior-corpus.md",
-        "docs/plans/joern-rust-behavior-corpus-reviews/00_consolidated_review_report.md"
+        "docs/plans/joern-rust-querydb-oracle.md",
+        "docs/plans/joern-rust-querydb-oracle-reviews/00_consolidated_review_report.md"
       ],
       "check": [
         "node",

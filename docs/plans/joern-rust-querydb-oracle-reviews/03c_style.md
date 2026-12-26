@@ -1,0 +1,14 @@
+# Style Review - Language-Neutral Querydb Oracle
+
+Fresh Goldfish review of `docs/plans/joern-rust-querydb-oracle.md` (plan revision 1).
+
+| ID | Severity | Finding | Citation | Suggested fix |
+| --- | --- | --- | --- | --- |
+| SY-001 | Major | Ambiguous and partly contradictory frontend/language pinning: "Java scanners and Java Android scanners use language package" and "Kotlin and Kotlin Android scanners use package language" introduce undefined terms ("language package", "package language") and conflict with the Open questions rule that `language` equals the ID prefix from `{android,c,ghidra,java,kotlin,php}` — Android scanners carry language `android`, not a Java/Kotlin language. | plan line 98; cf. line 62 | Rewrite to name each group's exact `language` and `frontend` (e.g., "Android-Java scanners: language `android`, frontend `javasrc2cpg`; Android-Kotlin scanners: language `android`, frontend `kotlin2cpg`"), mirroring the unambiguous partition in line 63. |
+| SY-002 | Major | Unresolved spec question left in the normative text: "directories are traversed, empty unexpected directories are ignored or reported as unexpected file? Spec: only files considered…" presents two contradictory outcomes as an open "?", despite the section stating "All resolved before implementation". | plan line 112; cf. line 59 | Resolve to a single crisp rule (e.g., "Directories are traversed but not reported; only unexpected files, case-colliding paths, symlinks, and missing files are violations") and delete the dangling "?". |
+| SY-003 | Nit | Subjective adjective "fragile" applied to the rejected "all 58 non-empty" floor; the surrounding rationale already supplies the measurable trade-off (empty results are frozen, fixtures yield positives where feasible). | plan line 152 | Drop "fragile" and rely on the concrete trade-off already stated. |
+| SY-004 | Nit | "The oracle is static evidence" mislabels the artifact; the Glossary defines the querydb oracle as a "Provider-neutral contract", and "static" is never defined against the "live" contrast it implies. | plan line 23; cf. Glossary line 77 | Replace with "The oracle is a static contract" (or "static expectations") to stay consistent with the Glossary definition. |
+| SY-005 | Nit | Goal 8's label "Scala test file and querydb project floors (39/117 to 44/162)" conflates two metrics: the parenthetical values are `testProjects.querydb` `minSuites`/`minCases`, not per-file floors; "test file" is the wrong noun. | plan line 42 | Relabel as "querydb project suite/case floors (39/117 to 44/162)". |
+
+
+Not inspected (read-only scope): `docs/guardrails/README.md`, `guardrails/scripts/check-port-parity.mjs`, `guardrails/scripts/check-ontology.mjs`, `guardrails/scripts/check-policy.mjs`, `guardrails/scripts/check-coverage-score.mjs` (partial), and querydb `.scala` source/test bodies.

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scanner": "kotlin/NetworkCommunication",
+  "language": "kotlin",
+  "fixtures": [
+    {
+      "path": "fixtures/kotlin/NetworkCommunication/Fixture.kt",
+      "sha256": "cf9495c8ee25ad7963c1ed20effc3fde312bbb9ab134c312a5392a5b4519ec3b"
+    }
+  ],
+  "queries": [
+    {
+      "name": "usage-of-nop-trust-manager",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "sslContext.init(null, trustAllCerts, java.security.SecureRandom())",
+            "COLUMN_NUMBER": 4,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 18,
+            "METHOD_FULL_NAME": "javax.net.ssl.SSLContext.init:void(javax.net.ssl.KeyManager[],javax.net.ssl.TrustManager[],java.security.SecureRandom)",
+            "NAME": "init",
+            "ORDER": 8,
+            "SIGNATURE": "void(javax.net.ssl.KeyManager[],javax.net.ssl.TrustManager[],java.security.SecureRandom)",
+            "TYPE_FULL_NAME": "void"
+          }
+        }
+      ]
+    }
+  ]
+}

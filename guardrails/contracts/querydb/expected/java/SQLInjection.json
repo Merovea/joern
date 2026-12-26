@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "scanner": "java/SQLInjection",
+  "language": "java",
+  "fixtures": [
+    {
+      "path": "fixtures/java/SQLInjection/Controller.java",
+      "sha256": "5eea6e2d3393e61008908ebbb574b13449a1fc02bc242e5def5d1b7341b4acd2"
+    },
+    {
+      "path": "fixtures/java/SQLInjection/ModelAndView.java",
+      "sha256": "d724d16de9b01a3f8d7b05696110db3a2e960fdac69535a3ee00fbe183d3d29b"
+    }
+  ],
+  "queries": [
+    {
+      "name": "sql-injection",
+      "evidence": [
+        {
+          "label": "METHOD_PARAMETER_IN",
+          "properties": {
+            "CODE": "String userInput",
+            "COLUMN_NUMBER": 30,
+            "EVALUATION_STRATEGY": "BY_SHARING",
+            "INDEX": 1,
+            "LINE_NUMBER": 4,
+            "NAME": "userInput",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "java.lang.String"
+          }
+        }
+      ]
+    }
+  ]
+}

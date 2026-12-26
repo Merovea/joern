@@ -761,6 +761,14 @@
     {
       "artifact": "guardrails/contracts/port/config.json",
       "check": "guardrails/scripts/check-port-oracle.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/querydb/config.json",
+      "check": "guardrails/scripts/check-querydb-oracle.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/querydb/traversal.json",
+      "check": "guardrails/scripts/check-querydb-oracle.mjs"
     }
   ]
 }

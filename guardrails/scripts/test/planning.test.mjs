@@ -107,19 +107,17 @@ test('checkPlanning validates the rust port plan and rejects missing reports or 
   });
 });
 
-test('checkPlanning validates the behavior corpus plan and rejects missing reports or headings', () => {
+test('checkPlanning validates the querydb oracle plan and rejects missing reports or headings', () => {
   withTemp((directory) => {
     copyRel(directory, ['docs/plans']);
-    rmSync(join(directory, 'docs/plans/joern-rust-behavior-corpus-reviews/06_revision_review.md'));
-    rmSync(join(directory, 'docs/plans/joern-rust-behavior-corpus-reviews/07_pr_readiness_review.md'));
-    rmSync(join(directory, 'docs/plans/joern-rust-behavior-corpus-reviews/08_confirmation_review.md'));
-    const planPath = join(directory, 'docs/plans/joern-rust-behavior-corpus.md');
+    rmSync(join(directory, 'docs/plans/joern-rust-querydb-oracle-reviews/06_revision_review.md'));
+    rmSync(join(directory, 'docs/plans/joern-rust-querydb-oracle-reviews/07_pr_readiness_review.md'));
+    const planPath = join(directory, 'docs/plans/joern-rust-querydb-oracle.md');
     const text = readFileSync(planPath, 'utf8').replace('## Verification Plan', '## Removed verification');
     writeFileSync(planPath, text, 'utf8');
     const result = checkPlanning(directory);
     assert.equal(result.violations.some((item) => item.includes('06_revision_review.md')), true);
     assert.equal(result.violations.some((item) => item.includes('07_pr_readiness_review.md')), true);
-    assert.equal(result.violations.some((item) => item.includes('08_confirmation_review.md')), true);
     assert.equal(result.violations.includes('plan missing heading ## Verification Plan'), true);
   });
 });

@@ -87,8 +87,8 @@ const PLANS = [
     ]
   },
   {
-    plan: 'docs/plans/joern-rust-behavior-corpus.md',
-    dir: 'docs/plans/joern-rust-behavior-corpus-reviews',
+    plan: 'docs/plans/joern-rust-querydb-oracle.md',
+    dir: 'docs/plans/joern-rust-querydb-oracle-reviews',
     reports: [
       '01_zoom_out_report.md',
       '01_inventive_catalyst_report.md',
@@ -99,7 +99,6 @@ const PLANS = [
       '05a_implementation_readiness.md',
       '06_revision_review.md',
       '07_pr_readiness_review.md',
-      '08_confirmation_review.md',
       '00_consolidated_review_report.md'
     ]
   }

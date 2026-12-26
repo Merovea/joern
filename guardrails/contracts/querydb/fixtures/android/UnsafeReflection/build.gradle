@@ -1,0 +1,16 @@
+
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+}
+
+android {
+    compileSdk 32
+    defaultConfig {
+        applicationId "com.example.slimandroid"
+        minSdk 23
+        targetSdk 18
+        versionCode 1
+        versionName "1.0"
+    }
+}

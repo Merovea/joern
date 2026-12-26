@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scanner": "php/MagicHash",
+  "language": "php",
+  "fixtures": [
+    {
+      "path": "fixtures/php/MagicHash/Fixture.php",
+      "sha256": "901dbdb9d418699d1253378c582ba4b21cc63a13af109df19c9cbb3978212d80"
+    }
+  ],
+  "queries": [
+    {
+      "name": "magic-hash",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"password\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

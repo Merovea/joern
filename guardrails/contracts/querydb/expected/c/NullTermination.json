@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "scanner": "c/NullTermination",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/NullTermination/Fixture.c",
+      "sha256": "12e8ad755f6c3a4d476f75e0be9a94d861c8b7565a1360eb19298d666932fa84"
+    }
+  ],
+  "queries": [
+    {
+      "name": "strncpy-no-null-term",
+      "evidence": [
+        {
+          "label": "IDENTIFIER",
+          "properties": {
+            "ARGUMENT_INDEX": 1,
+            "CODE": "ptr",
+            "COLUMN_NUMBER": 11,
+            "LINE_NUMBER": 3,
+            "NAME": "ptr",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "char*"
+          }
+        }
+      ]
+    }
+  ]
+}

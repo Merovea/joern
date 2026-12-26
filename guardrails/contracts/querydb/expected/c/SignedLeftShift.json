@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "scanner": "c/SignedLeftShift",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/SignedLeftShift/Fixture.c",
+      "sha256": "c29d123f8c06fe4f2df3827960cda5d2a7aaeefdb17021f0d4efeb2f79f203ad"
+    }
+  ],
+  "queries": [
+    {
+      "name": "signed-left-shift",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "255 << val",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 6,
+            "METHOD_FULL_NAME": "<operator>.shiftLeft",
+            "NAME": "<operator>.shiftLeft",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "val << val",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 10,
+            "METHOD_FULL_NAME": "<operator>.shiftLeft",
+            "NAME": "<operator>.shiftLeft",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "val << val",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 14,
+            "METHOD_FULL_NAME": "<operator>.shiftLeft",
+            "NAME": "<operator>.shiftLeft",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "val <<= 24",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operators>.assignmentShiftLeft",
+            "NAME": "<operators>.assignmentShiftLeft",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

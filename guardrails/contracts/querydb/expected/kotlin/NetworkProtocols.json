@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scanner": "kotlin/NetworkProtocols",
+  "language": "kotlin",
+  "fixtures": [
+    {
+      "path": "fixtures/kotlin/NetworkProtocols/Fixture.kt",
+      "sha256": "b5b5faf512a7e8a9d48e96552e383f4ec3fe1e4be315a4464d3d94b26bcf53e8"
+    }
+  ],
+  "queries": [
+    {
+      "name": "usage-of-insecure-protocol",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "URL(\"http://phrack.org\")",
+            "COLUMN_NUMBER": 14,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 6,
+            "METHOD_FULL_NAME": "java.net.URL.<init>:void(java.lang.String)",
+            "NAME": "<init>",
+            "ORDER": 3,
+            "SIGNATURE": "void(java.lang.String)",
+            "TYPE_FULL_NAME": "void"
+          }
+        }
+      ]
+    }
+  ]
+}

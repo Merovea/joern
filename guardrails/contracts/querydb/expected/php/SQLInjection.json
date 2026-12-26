@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "scanner": "php/SQLInjection",
+  "language": "php",
+  "fixtures": [
+    {
+      "path": "fixtures/php/SQLInjection/Fixture.php",
+      "sha256": "bfbd18bcba5b65abc3fe34d06bb11e05ba1c05ad067d04229c32233111a9982e"
+    }
+  ],
+  "queries": [
+    {
+      "name": "php-sql-injection",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"username\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"username\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scanner": "c/SocketApi",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/SocketApi/Fixture.c",
+      "sha256": "e4758c9f0d477a7a393c81b8ff5e1eff34f08c56821bc09d6493493de54d8a00"
+    }
+  ],
+  "queries": [
+    {
+      "name": "socket-send",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "send(sockfd, buf, len, flags)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "send",
+            "NAME": "send",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

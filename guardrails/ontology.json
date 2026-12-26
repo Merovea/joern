@@ -217,6 +217,17 @@
         "check": "guardrails/scripts/check-port-oracle.mjs"
       },
       "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
+    },
+    {
+      "id": "querydb-oracle",
+      "unit": "language-neutral querydb fixtures, expected evidence, traversal semantics and differential results",
+      "owner": "guardrails/contracts/querydb/config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/querydb/config.json",
+        "check": "guardrails/scripts/check-querydb-oracle.mjs"
+      },
+      "invariant": "Every public querydb bundle has provider-neutral fixtures, canonical expected evidence, pinned traversal semantics and an offline results comparator; 35 bundles are frontend-native and 2 Ghidra bundles are query-level over source fixtures; this is not live candidate execution."
     }
   ]
 }
