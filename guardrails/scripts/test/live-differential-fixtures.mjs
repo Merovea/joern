@@ -38,8 +38,7 @@ function fixtureId(path) {
 function applyFailure(kind) {
   if (kind === 'exit1') process.exit(1);
   if (kind === 'overflow') {
-    process.stdout.write('x'.repeat(2 * 1024 * 1024));
-    process.exit(0);
+    process.stdout.write('x'.repeat(2 * 1024 * 1024), () => process.exit(0));
   }
   if (kind === 'hang') {
     const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore', detached: false });
