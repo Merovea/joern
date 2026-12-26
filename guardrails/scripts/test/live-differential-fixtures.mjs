@@ -79,8 +79,8 @@ function makeGraph(target, useGraphson) {
     { id: 5, label: 'CALL', properties: sourceB }
   ];
   const edges = kind === 'rewire'
-    ? [{ srcId: 1, dstId: 2, label: 'AST', property: null }, { srcId: 4, dstId: 3, label: 'CFG', property: null }, { srcId: 5, dstId: 2, label: 'CFG', property: null }]
-    : [{ srcId: 1, dstId: 2, label: 'AST', property: null }, { srcId: 4, dstId: 2, label: 'CFG', property: null }, { srcId: 5, dstId: 3, label: 'CFG', property: null }];
+    ? [{ srcId: 4, dstId: 2, label: 'AST', property: null }, { srcId: 5, dstId: 3, label: 'CFG', property: null }, { srcId: 4, dstId: 2, label: 'CFG', property: null }]
+    : [{ srcId: 4, dstId: 2, label: 'AST', property: null }, { srcId: 5, dstId: 2, label: 'CFG', property: null }, { srcId: 4, dstId: 3, label: 'CFG', property: null }];
   if (kind === 'missingEndpoint') edges.push({ srcId: 1, dstId: 999, label: 'CFG', property: null });
   if (kind === 'duplicateId') vertices[2].id = 2;
   return { vertices, edges, kind };
@@ -180,13 +180,15 @@ function queryObject(flow, target) {
   const kind = active?.query?.kind;
   const queries = {
     calls: ['sink'],
-    files: ['c2cpg.c'],
+    files: [],
     identifiers: ['source', 'value'],
     literals: ['1'],
     locals: ['value'],
     methods: ['main'],
+    overlays: ${JSON.stringify([...OVERLAY_PREFIX].sort())},
     parameters: ['value'],
-    typeDecls: ['main']
+    typeDecls: ['main'],
+    typeFullNames: []
   };
   if (kind === 'queryChange' || kind === 'all') queries.calls = ['other'];
   if (kind === 'unsorted') queries.calls = ['sink', 'other'];
@@ -396,13 +398,15 @@ export function queryValue(calls = ['sink']) {
     version: 1,
     queries: {
       calls,
-      files: ['abap2cpg.clas.abap'],
+      files: [],
       identifiers: ['source', 'value'],
       literals: ['1'],
       locals: ['value'],
       methods: ['main'],
+      overlays: [...OVERLAY_PREFIX].sort(),
       parameters: ['value'],
-      typeDecls: ['main']
+      typeDecls: ['main'],
+      typeFullNames: []
     },
     flows: []
   };
@@ -425,7 +429,7 @@ export function writeFakeScalaTools(base) {
     "} else if (mode === 'joern') {",
     "  const script = args[args.indexOf('--script') + 1]; if (!existsSync(script) || !readFileSync(script, 'utf8').includes('DefaultSemantics')) process.exit(1);",
     "  const params = {}; for (let i = 0; i < args.length; i += 1) { if (args[i] === '--param') { const pair = args[i + 1]; const index = pair.indexOf('='); params[pair.slice(0, index)] = pair.slice(index + 1); i += 1; } }",
-    "  const result = { version: 1, queries: { calls: ['sink'], files: ['c2cpg.c'], identifiers: ['source', 'value'], literals: ['1'], locals: ['value'], methods: ['main'], parameters: ['value'], typeDecls: ['main'] }, flows: params.flow === 'true' ? [['source', 'sink']] : [], params };",
+    "  const result = { version: 1, queries: { calls: ['sink'], files: [], identifiers: ['source', 'value'], literals: ['1'], locals: ['value'], methods: ['main'], overlays: " + JSON.stringify([...OVERLAY_PREFIX].sort()) + ", parameters: ['value'], typeDecls: ['main'], typeFullNames: [] }, flows: params.flow === 'true' ? [['source', 'sink']] : [], params };",
     "  writeFileSync(params.outFile, JSON.stringify(result) + '\\n');",
     "} else process.exit(2);"
   ].join('\n');
@@ -491,8 +495,8 @@ export function graphsonSample(options = {}) {
   ];
   if (options.duplicateId) vertices[2].id = 2;
   const edges = options.rewire
-    ? [{ srcId: 1, dstId: 2, label: 'AST', property: null }, { srcId: 4, dstId: 3, label: 'CFG', property: null }, { srcId: 5, dstId: 2, label: 'CFG', property: null }]
-    : [{ srcId: 1, dstId: 2, label: 'AST', property: null }, { srcId: 4, dstId: 2, label: 'CFG', property: null }, { srcId: 5, dstId: 3, label: 'CFG', property: null }];
+    ? [{ srcId: 4, dstId: 2, label: 'AST', property: null }, { srcId: 5, dstId: 3, label: 'CFG', property: null }, { srcId: 4, dstId: 2, label: 'CFG', property: null }]
+    : [{ srcId: 4, dstId: 2, label: 'AST', property: null }, { srcId: 5, dstId: 2, label: 'CFG', property: null }, { srcId: 4, dstId: 3, label: 'CFG', property: null }];
   if (options.missingEndpoint) edges.push({ srcId: 1, dstId: 999, label: 'CFG', property: null });
   return {
     '@value': {
@@ -539,7 +543,7 @@ export function graphmlSampleFiles() {
     '<node id="n3"><data key="labelV">CALL</data><data key="prop_CODE">sink(x)</data><data key="prop_NAME">sink</data><data key="prop_ORDER">1</data></node>',
     '<node id="n4"><data key="labelV">CALL</data><data key="prop_CODE">sourceA()</data><data key="prop_NAME">&lt;empty&gt;</data><data key="prop_ORDER">2</data></node>',
     '<node id="n5"><data key="labelV">CALL</data><data key="prop_CODE">sourceB()</data><data key="prop_NAME">sourceB</data><data key="prop_ORDER">3</data></node>',
-    '<edge id="e1" source="n1" target="n2"><data key="labelE">AST</data></edge>',
+    '<edge id="e1" source="n4" target="n2"><data key="labelE">AST</data></edge>',
     '<edge id="e2" source="n4" target="n2"><data key="labelE">CFG</data></edge>',
     '<edge id="e3" source="n5" target="n3"><data key="labelE">CFG</data></edge>',
     '<edge id="e4" source="n4" target="n5"><data key="labelE">REACHING_DEF</data><data key="edge__REACHING_DEF__property"></data></edge>',
@@ -550,7 +554,7 @@ export function graphmlSampleFiles() {
 export function neo4jSampleFiles() {
   return [
     { path: 'edges_AST_cypher.csv', content: 'create edges\n' },
-    { path: 'edges_AST_data.csv', content: '1,2,AST\n' },
+    { path: 'edges_AST_data.csv', content: '4,2,AST\n' },
     { path: 'edges_AST_header.csv', content: ':START_ID,:END_ID,:TYPE\n' },
     { path: 'edges_CFG_cypher.csv', content: 'create edges\n' },
     { path: 'edges_CFG_data.csv', content: '4,2,CFG\n5,3,CFG\n' },

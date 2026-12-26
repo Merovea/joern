@@ -11,6 +11,7 @@ import {
   normalizeCliResult,
   normalizeGraphml,
   normalizeNeo4jCsv,
+  normalizeQueryFiles,
   prepareFixtureInput,
   resolveCliLauncher,
   sanitizeText,
@@ -328,11 +329,12 @@ async function collectFixtureQuery(context, role, fixture, config, violations) {
   }
   try {
     const parsed = parseStrictJson(readFileSync(queryPath, 'utf8'), 'query.json');
-    if (validateQueryResult(parsed, config, fixture.dataflow).length > 0) {
+    const normalized = normalizeQueryFiles(fixture, parsed);
+    if (validateQueryResult(normalized, config, fixture.dataflow).length > 0) {
       violations.push(`live differential provider ${role} query result invalid ${fixture.id}`);
       return null;
     }
-    return parsed;
+    return normalized;
   } catch {
     violations.push(`live differential provider ${role} query result invalid ${fixture.id}`);
     return null;

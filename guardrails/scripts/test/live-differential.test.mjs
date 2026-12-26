@@ -6,12 +6,9 @@ import test from 'node:test';
 import { canonicalJson, ROOT, runProcess, sha256Bytes } from '../lib.mjs';
 import { parseStrictJson } from '../check-port-parity.mjs';
 import { runFastChecks } from '../check-all.mjs';
-import {
-  applyLedger, buildGraphObservation, computeDiff, decodeGraphson, divergenceFingerprint, firstToken, loadLiveConfig,
-  normalizeCliResult, normalizeCliStream, normalizeGraphml, normalizeNeo4jCsv, validateLedger, validateLiveSnapshot,
-  validateQueryResult, writeDiff
-} from '../live-differential-lib.mjs';
+import { applyLedger, buildGraphObservation, computeDiff, decodeGraphson, divergenceFingerprint, firstToken, loadLiveConfig, normalizeCliResult, normalizeCliStream, normalizeGraphml, normalizeNeo4jCsv, validateLedger, validateLiveSnapshot, validateQueryResult, writeDiff } from '../live-differential-lib.mjs';
 import { runLiveDifferential, validateLiveDifferentialContract } from '../check-live-differential.mjs';
+import { assertFullSnapshotBoundary, assertLiveLedgerIsolation, assertLiveStagingAndSalt } from './live-differential-adaptation-fixtures.mjs';
 import { runBoundedProcess, sanitizedEnvironment } from '../live-differential-process.mjs';
 import { prepareCandidate } from '../live-differential-runtime.mjs';
 import {
@@ -25,8 +22,9 @@ test('validateLiveDifferentialContract passes repository contract and ledger', (
   const port = readJsonFile(join(ROOT, 'guardrails/contracts/port/config.json'));
   assert.equal(config.providers.candidate.id, port.bundle.candidateManifest.provider); assert.equal(config.providers.candidate.manifest, port.bundle.candidateManifest.path);
   assert.deepEqual(readJsonFile(join(ROOT, 'guardrails/contracts/live-differential/divergences.json')), { version: 1, entries: [] });
+  assertLiveLedgerIsolation();
   const checks = runFastChecks(ROOT);
-  assert.equal(checks.length, 16);
+  assert.equal(checks.length, 19);
   assert.deepEqual(checks.find((entry) => entry.name === 'live-differential').violations, []);
   const cli = runProcess(process.execPath, ['guardrails/scripts/check-live-differential.mjs', '--contract'], { cwd: ROOT });
   assert.equal(cli.status, 0, cli.stderr);
@@ -52,7 +50,7 @@ test('validateLiveDifferentialContract rejects malformed config, unsafe paths, m
     ]) expectConfigViolation(root, baseline, mutate, 'live differential config protocol invalid');
     expectConfigViolation(root, baseline, (config) => { config.queries = config.queries.filter((entry) => entry !== 'calls'); }, 'live differential config queries must equal sorted snapshot query names');
     expectConfigViolation(root, baseline, (config) => { config.inputs.schema = 'guardrails/contracts/missing.json'; }, 'live differential config input paths invalid');
-    expectConfigViolation(root, baseline, (config) => { config.inputOverrides.rust2cpg.path = '../lib.rs'; }, 'live differential config input overrides invalid');
+    expectConfigViolation(root, baseline, (config) => { config.inputOverrides.jimple2cpg.preparation = 'none'; }, 'live differential config input overrides invalid');
     expectConfigViolation(root, baseline, (config) => { config.serializationScenarios.reverse(); }, 'live differential config serialization scenarios must be sorted unique ids');
     expectConfigViolation(root, baseline, (config) => { config.serializationScenarios.pop(); }, 'live differential config serialization c2cpg-all-neo4jcsv invalid');
     expectConfigViolation(root, baseline, (config) => { config.serializationScenarios[0].behaviorScenario = 'missing'; }, 'live differential config serialization c2cpg-all-graphml behavior scenario missing');
@@ -123,8 +121,8 @@ test('runLiveDifferential passes with matching neutral providers and writes dete
     const report = JSON.parse(firstText);
     assert.deepEqual(Object.keys(report), ['version', 'status', 'protocolVersion', 'challengeSeed', 'configSha256', 'ledgerSha256', 'oracle', 'candidate', 'summary', 'surfaces', 'divergences', 'staleLedgerEntries', 'violations']);
     assert.equal(report.status, 'passed'); assert.equal(report.challengeSeed, 1); assert.equal(report.protocolVersion, 1);
-    assert.deepEqual(report.summary, { expected: 195, comparisons: 195, matched: 195, known: 0, unexpected: 0, staleLedgerEntries: 0, scenarios: { behavior: 13, cli: 21, serialization: 2 } });
-    assert.deepEqual(report.surfaces.map((surface) => [surface.id, surface.comparisons, surface.matched, surface.divergences]), [['cpg', 13, 13, 0], ['queryResults', 104, 104, 0], ['dataflowFlows', 13, 13, 0], ['cli', 63, 63, 0], ['serialization', 2, 2, 0]]);
+    assert.deepEqual(report.summary, { expected: 221, comparisons: 221, matched: 221, known: 0, unexpected: 0, staleLedgerEntries: 0, scenarios: { behavior: 13, cli: 21, serialization: 2 } });
+    assert.deepEqual(report.surfaces.map((surface) => [surface.id, surface.comparisons, surface.matched, surface.divergences]), [['cpg', 13, 13, 0], ['queryResults', 130, 130, 0], ['dataflowFlows', 13, 13, 0], ['cli', 63, 63, 0], ['serialization', 2, 2, 0]]);
     assert.deepEqual(report.divergences, []);
     assert.deepEqual(report.staleLedgerEntries, []);
     assert.deepEqual(report.violations, []);
@@ -169,12 +167,12 @@ test('runLiveDifferential reports cpg topology, query, flow, CLI and serializati
     const report = run.result.report;
     assert.equal(report.status, 'failed');
     assert.equal(report.challengeSeed, 3);
-    assert.equal(report.summary.comparisons, 35);
-    assert.equal(report.summary.matched, 30);
+    assert.equal(report.summary.comparisons, 41);
+    assert.equal(report.summary.matched, 36);
     assert.equal(report.summary.known, 0);
     assert.equal(report.summary.unexpected, 5);
     assert.equal(report.summary.matched + report.summary.known + report.summary.unexpected, report.summary.comparisons);
-    assert.deepEqual(report.surfaces.map((surface) => [surface.id, surface.comparisons, surface.matched, surface.divergences]), [['cpg', 3, 2, 1], ['queryResults', 24, 23, 1], ['dataflowFlows', 3, 2, 1], ['cli', 3, 2, 1], ['serialization', 2, 1, 1]]);
+    assert.deepEqual(report.surfaces.map((surface) => [surface.id, surface.comparisons, surface.matched, surface.divergences]), [['cpg', 3, 2, 1], ['queryResults', 30, 29, 1], ['dataflowFlows', 3, 2, 1], ['cli', 3, 2, 1], ['serialization', 2, 1, 1]]);
     assert.deepEqual(report.divergences.map((entry) => [entry.surface, entry.scenario, entry.subject, entry.status]), [['cli', 'c2cpg', 'exitCode', 'unexpected'], ['cpg', 'c2cpg', 'graph', 'unexpected'], ['dataflowFlows', 'c2cpg', 'flows', 'unexpected'], ['queryResults', 'c2cpg', 'calls', 'unexpected'], ['serialization', 'c2cpg-all-graphml', 'files', 'unexpected']]);
     for (const divergence of report.divergences) {
       assert.deepEqual(Object.keys(divergence), ['surface', 'scenario', 'subject', 'fingerprint', 'oracleDigest', 'candidateDigest', 'status', 'ledgerId', 'diffPath']);
@@ -229,7 +227,7 @@ test('runLiveDifferential accepts exact ledgered divergences and rejects fingerp
     const full = await runLiveDifferential(fullRoot, runOptions(fullRepo));
     assert.deepEqual(full.violations, []);
     assert.equal(full.report.status, 'passed');
-    assert.deepEqual(full.report.summary, { expected: 195, comparisons: 195, matched: 194, known: 1, unexpected: 0, staleLedgerEntries: 0, scenarios: { behavior: 13, cli: 21, serialization: 2 } });
+    assert.deepEqual(full.report.summary, { expected: 221, comparisons: 221, matched: 220, known: 1, unexpected: 0, staleLedgerEntries: 0, scenarios: { behavior: 13, cli: 21, serialization: 2 } });
     assert.equal(full.report.divergences.length, 1);
     assert.equal(full.report.divergences[0].status, 'known');
     assert.equal(full.report.divergences[0].ledgerId, 'LD-001');
@@ -269,10 +267,10 @@ test('runLiveDifferential rejects malformed provider outputs, snapshots, queries
     assert.deepEqual(run.result.violations, [
       'live differential overlay mismatch candidate c2cpg',
       'live differential provider candidate graph records invalid rust2cpg',
+      'live differential provider candidate query result invalid javasrc2cpg',
       'live differential provider candidate query result invalid jimple2cpg',
       'live differential provider candidate serialization invalid c2cpg-all-graphml',
-      'live differential provider candidate serialization invalid c2cpg-all-neo4jcsv',
-      'live differential provider candidate snapshot invalid javasrc2cpg: snapshot javasrc2cpg has no flows while dataflow true'
+      'live differential provider candidate serialization invalid c2cpg-all-neo4jcsv'
     ]);
     assert.equal(run.result.report.status, 'failed');
     assert.equal(run.result.report.summary.comparisons, 3);
@@ -448,8 +446,8 @@ test('runLiveDifferential handles provider failures, timeouts, overflow, environ
         'live differential provider oracle cli contract mismatch c2cpg'
       ]);
       assert.equal(result.report.status, 'failed');
-      assert.equal(result.report.summary.comparisons, 13);
-      assert.equal(result.report.summary.matched, 12);
+      assert.equal(result.report.summary.comparisons, 15);
+      assert.equal(result.report.summary.matched, 14);
       assert.equal(result.report.summary.unexpected, 1);
       const grandchildPid = Number(readFileSync(hangPidFile, 'utf8'));
       await new Promise((resolvePromise) => setTimeout(resolvePromise, 500));
@@ -504,6 +502,7 @@ test('normalization compares CLI streams, JSON parsing options and GraphML/Neo4j
     assert.deepEqual(results[0], results[1]);
     assert.deepEqual(normalizeNeo4jCsv(neo4jSampleFiles(), schema).files, csv.files);
   });
+  await assertLiveStagingAndSalt();
 });
 test('GraphSON decoding produces canonical behavior snapshot validation and topology rewiring detection', () => {
   const schema = readJsonFile(join(ROOT, 'guardrails/contracts/cpg-schema.json'));
@@ -547,6 +546,7 @@ test('GraphSON decoding produces canonical behavior snapshot validation and topo
   const edgeRecords = observation.snapshotGraph.edges.map((record) => canonicalJson(record));
   assert.equal(edgeRecords.every((record, index) => index === 0 || edgeRecords[index - 1] <= record), true);
   assert.equal(observation.snapshotGraph.nodes.every((record) => record.key === sha256Bytes(Buffer.from(canonicalJson({ label: record.label, properties: record.properties }), 'utf8'))), true);
+  assertFullSnapshotBoundary();
 });
 test('Scala adapter executes staged parse/export/query commands and CLI launcher resolution matches the contract', async () => {
   await withTempDir(async (base) => {

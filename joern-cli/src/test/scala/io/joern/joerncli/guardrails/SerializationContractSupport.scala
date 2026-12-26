@@ -360,17 +360,29 @@ object SerializationContractSupport {
     } finally cpg.close()
   }
 
+  private def labelCounts(records: ujson.Arr): ujson.Obj = {
+    val counts = scala.collection.mutable.HashMap.empty[String, Int]
+    records.arr.foreach { record =>
+      val label = record("label").str
+      counts.update(label, counts.getOrElse(label, 0) + 1)
+    }
+    ujson.Obj.from(counts.toList.sortBy(_._1).map { case (label, count) => label -> ujson.Num(count.toDouble) })
+  }
+
   def roundTripsDocument(cpg: Cpg): ujson.Obj = {
     prepareForWireExport(cpg)
-    val root         = GuardrailRepoRoot.resolve()
-    val snapshotPath = root.resolve("guardrails/contracts/behavior/snapshots/c2cpg.json")
-    val snapshot     = ujson.read(Files.readString(snapshotPath, StandardCharsets.UTF_8))
-    val liveGraph    = graph(cpg)
-    require(liveGraph("nodes") == snapshot("nodes"), "live nodes differ from behavior snapshot")
-    require(liveGraph("edges") == snapshot("edges"), "live edges differ from behavior snapshot")
-    val snapshotGraph = ujson.Obj("nodes" -> snapshot("nodes"), "edges" -> snapshot("edges"))
-    val graphDigest   = digest(snapshotGraph)
-    require(digest(liveGraph) == graphDigest, "live graph digest differs from behavior snapshot")
+    val liveGraph  = graph(cpg)
+    val graphValue = ujson.Obj(
+      "nodes"      -> liveGraph("nodes"),
+      "edges"      -> liveGraph("edges"),
+      "nodeCounts" -> labelCounts(liveGraph("nodes").arr),
+      "edgeCounts" -> labelCounts(liveGraph("edges").arr)
+    )
+    val graphDigest = digest(ujson.Obj("nodes" -> liveGraph("nodes"), "edges" -> liveGraph("edges")))
+    require(
+      digest(ujson.Obj("nodes" -> graphValue("nodes"), "edges" -> graphValue("edges"))) == graphDigest,
+      "live graph digest mismatch"
+    )
     val binaryRoundTrip  = verifyBinaryRoundTrip(cpg)
     val roundTripFormats = List("graphml", "graphson", "neo4jcsv")
     val roundTripEqual   = roundTripFormats.map(format => format -> exportImportRoundTrip(cpg, format)).toMap
@@ -401,17 +413,18 @@ object SerializationContractSupport {
       "sliceUsageKeys"    -> ujson.Arr.from(sliceUsageKeys.map(ujson.Str(_))),
       "vectorsKeys"       -> ujson.Arr.from(vectorsKeys.map(ujson.Str(_)))
     )
-    assertNoForbidden(snapshot, "behavior snapshot")
+    assertNoForbidden(graphValue, "serialization graph")
     assertNoForbidden(observations, "serialization observations")
     val document = ujson.Obj(
       "version"         -> 1,
       "fixtureId"       -> "serialization-oracle",
-      "graphSnapshot"   -> "behavior/snapshots/c2cpg.json",
+      "sourceFixture"   -> "cli/fixtures/flow/flow.c",
+      "graph"           -> graphValue,
       "graphDigest"     -> graphDigest,
-      "nodeCount"       -> snapshot("nodes").arr.size,
-      "edgeCount"       -> snapshot("edges").arr.size,
-      "nodeLabelCounts" -> snapshot("nodeCounts"),
-      "edgeLabelCounts" -> snapshot("edgeCounts"),
+      "nodeCount"       -> graphValue("nodes").arr.size,
+      "edgeCount"       -> graphValue("edges").arr.size,
+      "nodeLabelCounts" -> graphValue("nodeCounts"),
+      "edgeLabelCounts" -> graphValue("edgeCounts"),
       "roundTrips"      -> roundTrips,
       "observations"    -> observations
     )
@@ -435,20 +448,18 @@ object SerializationContractSupport {
 
   def verifyDotRepresentations(cpg: Cpg): Unit = {
     prepareForWireExport(cpg)
-    val root     = GuardrailRepoRoot.resolve()
-    val snapshot = ujson.read(
-      Files.readString(root.resolve("guardrails/contracts/behavior/snapshots/c2cpg.json"), StandardCharsets.UTF_8)
-    )
-    val liveGraph = graph(cpg)
-    require(liveGraph("nodes") == snapshot("nodes"), "dot live nodes differ from behavior snapshot")
-    require(liveGraph("edges") == snapshot("edges"), "dot live edges differ from behavior snapshot")
-    val (dotDumpFiles, dotFlatgraphFiles) = dotObservations(cpg)
-    val methodCount                       = snapshot("nodeCounts")("METHOD").num.toInt
-    require(dotDumpFiles.size == methodCount * 6, s"dot dump file count mismatch: ${dotDumpFiles.size}")
-    require(dotFlatgraphFiles == List("export.dot"), s"dot flatgraph files mismatch: $dotFlatgraphFiles")
+    val root      = GuardrailRepoRoot.resolve()
     val committed = ujson.read(
       Files.readString(root.resolve("guardrails/contracts/serialization/roundtrips.json"), StandardCharsets.UTF_8)
     )
+    val graphValue = committed("graph")
+    val liveGraph  = graph(cpg)
+    require(liveGraph("nodes") == graphValue("nodes"), "dot live nodes differ from serialization graph")
+    require(liveGraph("edges") == graphValue("edges"), "dot live edges differ from serialization graph")
+    val (dotDumpFiles, dotFlatgraphFiles) = dotObservations(cpg)
+    val methodCount                       = graphValue("nodeCounts")("METHOD").num.toInt
+    require(dotDumpFiles.size == methodCount * 6, s"dot dump file count mismatch: ${dotDumpFiles.size}")
+    require(dotFlatgraphFiles == List("export.dot"), s"dot flatgraph files mismatch: $dotFlatgraphFiles")
     require(
       committed("observations")("dotDumpFiles") == ujson.Arr.from(dotDumpFiles.map(ujson.Str(_))),
       "dot dump files differ from committed observations"

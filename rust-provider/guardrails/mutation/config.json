@@ -36,8 +36,8 @@
       "tier": "smoke",
       "language": "rust",
       "file": "rust-provider/crates/joern-provider/src/contracts.rs",
-      "find": "dataflow_gaps.sort();",
-      "replace": "let _ = &dataflow_gaps;",
+      "find": "    values.sort();",
+      "replace": "    let _ = &values;",
       "reason": "Behavior config projection must sort dataflowGapFrontends deterministically.",
       "providers": {
         "rust": {

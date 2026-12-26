@@ -13,13 +13,7 @@ const EXPECTED_INPUTS = {
   port: 'guardrails/contracts/port/config.json'
 };
 const EXPECTED_OVERRIDES = {
-  jimple2cpg: { preparation: 'compile-java' },
-  rust2cpg: {
-    path: 'lib.rs',
-    additionalFiles: [
-      { path: 'Cargo.toml', content: '[package]\nname = "rust2cpgtest"\nversion = "0.1.0"\nedition = "2021"\n\n[lib]\npath = "lib.rs"\n' }
-    ]
-  }
+  jimple2cpg: { preparation: 'compile-java' }
 };
 const EXPECTED_SERIALIZATION = [
   { id: 'c2cpg-all-graphml', behaviorScenario: 'c2cpg', representation: 'all', format: 'graphml' },
@@ -69,15 +63,9 @@ function validateInputOverrides(overrides, behaviorFixtures, violations) {
   }
   const fixtureIds = new Set(behaviorFixtures.map((fixture) => fixture.id));
   for (const [id, override] of Object.entries(overrides)) {
-    if (!fixtureIds.has(id) || (override.path !== undefined && !isSafeRelativePath(override.path))) {
+    if (!fixtureIds.has(id) || !isPlainObject(override) || !sameKeys(override, ['preparation']) || override.preparation !== 'compile-java') {
       violations.push('live differential config input overrides invalid');
       return;
-    }
-    for (const file of override.additionalFiles ?? []) {
-      if (!isSafeRelativePath(file.path) || typeof file.content !== 'string') {
-        violations.push('live differential config input overrides invalid');
-        return;
-      }
     }
   }
 }

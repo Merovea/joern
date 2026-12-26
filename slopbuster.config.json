@@ -28,14 +28,14 @@
     "**/*_test.py",
     "**/*_test.go",
     "**/*_test.rs",
-    "**/tests/**/*.rs",
     "**/test/**/*.ts",
     "**/test/**/*.js",
     "**/test/**/*.py",
     "**/test/**/*.mjs",
     "**/tests/**/*.ts",
     "**/tests/**/*.js",
-    "**/tests/**/*.py"
+    "**/tests/**/*.py",
+    "**/tests/**/*.rs"
   ],
   "docs": [
     "**/*.md",
@@ -63,9 +63,9 @@
     "guardrails/private/",
     "guardrails/private-rules/",
     "guardrails/query-packs/",
-    "rust-provider/target/",
     ".slopbuster/",
-    "node_modules/"
+    "node_modules/",
+    "rust-provider/target/"
   ],
   "dialects": {
     ".scala": "c-like",
@@ -232,7 +232,19 @@
         "docs/plans/joern-rust-port-contracts.md",
         "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md",
         "docs/plans/joern-rust-provider.md",
-        "docs/plans/joern-rust-provider-reviews/00_consolidated_review_report.md"
+        "docs/plans/joern-rust-provider-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-querydb-oracle.md",
+        "docs/plans/joern-rust-querydb-oracle-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-live-differential.md",
+        "docs/plans/joern-rust-live-differential-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-differential-lanes.md",
+        "docs/plans/joern-rust-differential-lanes-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-behavior-corpus.md",
+        "docs/plans/joern-rust-behavior-corpus-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-cli-serialization-api.md",
+        "docs/plans/joern-rust-cli-serialization-api-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-guardrails-integration.md",
+        "docs/plans/joern-rust-guardrails-integration-reviews/00_consolidated_review_report.md"
       ],
       "check": [
         "node",
@@ -266,7 +278,20 @@
         "guardrails/contracts/cpg-schema.json",
         "guardrails/contracts/behavior/config.json",
         "guardrails/contracts/behavior/cli.json",
-        "guardrails/scripts/check-contract.mjs"
+        "guardrails/scripts/check-contract.mjs",
+        "guardrails/scripts/check-cli-contract.mjs",
+        "guardrails/contracts/serialization/formats.json",
+        "guardrails/contracts/serialization/roundtrips.json",
+        "guardrails/contracts/console/contracts.json",
+        "guardrails/contracts/cli/fixtures/flow/flow.c",
+        "guardrails/scripts/check-cli-serialization.mjs",
+        "guardrails/scripts/test/cli-serialization.test.mjs",
+        "guardrails/contracts/querydb/config.json",
+        "guardrails/contracts/querydb/traversal.json",
+        "guardrails/scripts/check-querydb-oracle.mjs",
+        "guardrails/scripts/check-behavior.mjs",
+        "guardrails/contracts/differential/config.json",
+        "guardrails/contracts/differential/fuzz-vectors.json"
       ],
       "check": [
         "node",

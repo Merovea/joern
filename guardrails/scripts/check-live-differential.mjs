@@ -208,7 +208,13 @@ async function runLive(root, options) {
   } catch {
     return { violations: [`live differential report write failed ${config.files.diffs}`], report: null, reportPath: null };
   }
-  const fixtures = buildFixtures(root, config);
+  let fixtures;
+  try {
+    fixtures = buildFixtures(root, config);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { violations: [message.startsWith('live differential fixture ') ? message : `live differential fixture invalid ${sanitizeText(message)}`], report: null, reportPath: null };
+  }
   const rootReal = realpathSync(root);
   const metadata = initialMetadata(config);
   const preflight = preparePreflight(root, rootReal, inputs, options, metadata);

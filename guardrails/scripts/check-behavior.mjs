@@ -44,7 +44,7 @@ const SNAPSHOT_EXCLUSIONS = new Map([['META_DATA', new Set(['HASH', 'ROOT'])]]);
 const SEMANTICS_REGEX = '.*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*';
 const DIVERGENCE_POINTER =
   /^\/(?:dataflowFlows\/[0-9]+|observables\/reachableBy\/[0-9]+|observables\/resolvedCalls\/[0-9]+\/(?:calleesNoResolve|calleesResolver|code|methodFullName|name|unresolvedFullNames)|observables\/semantics\/0\/(?:defaultFlows|directFlows|flows|regex)|errorInputs\/0\/(?:edgeCounts|nodeCounts|outcome|path))$/;
-const FORBIDDEN_SNAPSHOT_VALUE_PATTERNS = [
+export const FORBIDDEN_SNAPSHOT_VALUE_PATTERNS = [
   /(?:^|[\s"'(=,:;])[A-Za-z]:[\\/]/,
   /(?:^|[\s"'(=,:;])\/(?:Users|home|tmp|var\/folders)\//,
   /(?:^|[\\/])users[\\/]/i,
@@ -637,6 +637,21 @@ function validateObservables(fixture, snapshot, manifest, nodes, edges, violatio
   validateErrorInputs(fixture, snapshot, manifest, violations);
 }
 
+export function validateSnapshotGraph(fixture, graph, queryResults, schema, violations, manifest = null) {
+  if (!isPlainObject(graph)) {
+    violations.push(`snapshot ${fixture.id} graph invalid`);
+    return { nodes: { records: [] }, edges: { records: [] } };
+  }
+  const nodeContainer = { nodes: graph.nodes };
+  const nodes = validateNodes(fixture, nodeContainer, schema, violations);
+  validateCountMap(fixture, { nodeCounts: graph.nodeCounts }, 'nodeCounts', nodes.counts, violations);
+  const edgeContainer = { edges: graph.edges };
+  const edges = validateEdges(fixture, edgeContainer, schema, nodes, violations);
+  validateCountMap(fixture, { edgeCounts: graph.edgeCounts }, 'edgeCounts', edges.counts, violations);
+  validateQueryResults(fixture, { queryResults }, manifest, nodes, violations);
+  return { nodes, edges };
+}
+
 function validateSnapshot(fixture, snapshot, schema, manifest, violations) {
   if (!isPlainObject(snapshot)) {
     violations.push(`snapshot ${fixture.id} top-level keys invalid`);
@@ -658,13 +673,9 @@ function validateSnapshot(fixture, snapshot, schema, manifest, violations) {
       }
     }
   }
-  const nodes = validateNodes(fixture, snapshot, schema, violations);
-  validateCountMap(fixture, snapshot, 'nodeCounts', nodes.counts, violations);
-  const edges = validateEdges(fixture, snapshot, schema, nodes, violations);
-  validateCountMap(fixture, snapshot, 'edgeCounts', edges.counts, violations);
-  validateQueryResults(fixture, snapshot, manifest, nodes, violations);
+  const graph = validateSnapshotGraph(fixture, snapshot, snapshot.queryResults, schema, violations, manifest);
   validateDataflowFlows(fixture, snapshot, violations);
-  if (isPlainObject(snapshot.observables)) validateObservables(fixture, snapshot, manifest, nodes, edges, violations);
+  if (isPlainObject(snapshot.observables)) validateObservables(fixture, snapshot, manifest, graph?.nodes, graph?.edges, violations);
   else violations.push(`snapshot ${fixture.id} observables keys invalid`);
 }
 

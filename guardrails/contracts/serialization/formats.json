@@ -2,7 +2,7 @@
   "version": 1,
   "fixture": {
     "id": "serialization-oracle",
-    "sourceBehaviorFixture": "c2cpg"
+    "fixtureFile": "cli/fixtures/flow/flow.c"
   },
   "formats": [
     {

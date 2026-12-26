@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { canonicalJson, normalizeLf, sha256Bytes } from './lib.mjs';
 import { parseStrictJson } from './check-port-parity.mjs';
-import { QUERY_KEYS, validateSnapshot } from './check-contract.mjs';
+import { QUERY_KEYS, validateSnapshotGraph } from './check-contract.mjs';
 
 const FORBIDDEN_PATTERNS = [
   /(?:^|[\s"'(=,:;])[A-Za-z]:[\\/]/,
@@ -18,7 +18,6 @@ const VOLATILE_JVM_PATTERNS = [
   /^Java HotSpot\(TM\).*/,
   /^JVM warning:.*/
 ];
-const SNAPSHOT_KEYS = ['version', 'id', 'frontend', 'language', 'nodes', 'edges', 'nodeCounts', 'edgeCounts', 'queryResults', 'dataflowFlows'];
 const PATH_RULES = [
   [/(?<![A-Za-z0-9])[A-Za-z]:[\\/](?:[^\s"'<>|]*)/g, '<PATH>'],
   [/\\\\[^\s"'<>|]+/g, '<PATH>'],
@@ -31,6 +30,33 @@ export function isPlainObject(value) {
 
 export function sortedUnique(values) {
   return [...new Set(values)].sort();
+}
+
+function manifestBasenameMap(fixture) {
+  const map = new Map();
+  for (const file of Array.isArray(fixture?.files) ? fixture.files : []) {
+    if (typeof file?.path !== 'string') continue;
+    const base = file.path.split('/').pop();
+    if (base !== '') map.set(base, file.path);
+  }
+  return map;
+}
+
+export function normalizeQueryFiles(fixture, queryResult) {
+  if (!isPlainObject(queryResult) || !isPlainObject(queryResult.queries) || !Array.isArray(queryResult.queries.files)) return queryResult;
+  const map = manifestBasenameMap(fixture);
+  const files = queryResult.queries.files.map((value) => typeof value === 'string' && map.has(value) ? map.get(value) : value).sort();
+  return { ...queryResult, queries: { ...queryResult.queries, files } };
+}
+
+function normalizeFixturePathProperties(label, properties, fixture) {
+  const map = manifestBasenameMap(fixture);
+  if (map.size === 0) return properties;
+  const output = { ...properties };
+  if (label === 'FILE' && typeof output.NAME === 'string' && map.has(output.NAME)) output.NAME = map.get(output.NAME);
+  if (typeof output.FILENAME === 'string' && map.has(output.FILENAME)) output.FILENAME = map.get(output.FILENAME);
+  if (label === 'CONFIG_FILE' && typeof output.NAME === 'string' && map.has(output.NAME)) output.NAME = map.get(output.NAME);
+  return output;
 }
 
 export function nodeMaxSafe(value) {
@@ -329,7 +355,7 @@ export function buildGraphObservation(fixture, decoded, schema, config, role) {
     const rawNodes = [];
     for (const vertex of decoded.vertices) {
       if (!nodeTypes.has(vertex.label)) throw new Error('graph unknown label');
-      const properties = normalizeGraphProperties(vertex.label, vertex.properties, schema);
+      const properties = normalizeFixturePathProperties(vertex.label, normalizeGraphProperties(vertex.label, vertex.properties, schema), fixture);
       rawNodes.push({ id: vertex.id, label: vertex.label, properties, payloadText: canonicalJson({ label: vertex.label, properties }) });
     }
     const ids = new Set(rawNodes.map((node) => node.id));
@@ -373,32 +399,20 @@ export function validateQueryResult(queryResult, config = {}, expectedFlows = un
     (index === 0 || flows[index - 1].join('\u0000') < flow.join('\u0000')));
   if (!flowsValid) violations.push('query result flows');
   if (expectedFlows === false && Array.isArray(flows) && flows.length > 0) violations.push('query result flows');
+  if (expectedFlows === true && Array.isArray(flows) && flows.length === 0) violations.push('query result flows');
   if (config.queries !== undefined && !isDeepStrictEqual(config.queries, QUERY_KEYS)) violations.push('query config');
   return sortedUnique(violations);
 }
 
 export function validateLiveSnapshot(fixture, graphObservation, queryResult, schema, role) {
   try {
-    if (!isPlainObject(graphObservation) || !isPlainObject(graphObservation.snapshotGraph) || !isPlainObject(queryResult)) {
+    if (!isPlainObject(graphObservation) || !isPlainObject(graphObservation.snapshotGraph) || !isPlainObject(queryResult) || !isPlainObject(fixture)) {
       return ['snapshot shape'];
     }
-    const graph = graphObservation.snapshotGraph;
-    const snapshot = {
-      version: 2,
-      id: fixture.id,
-      frontend: fixture.frontend,
-      language: fixture.language,
-      nodes: graph.nodes,
-      edges: graph.edges,
-      nodeCounts: graph.nodeCounts,
-      edgeCounts: graph.edgeCounts,
-      queryResults: queryResult.queries,
-      dataflowFlows: queryResult.flows
-    };
     const violations = [];
-    if (!sameKeys(snapshot, SNAPSHOT_KEYS) || !isPlainObject(snapshot)) return ['snapshot shape'];
-    validateSnapshot(fixture, snapshot, schema, violations);
-    return violations.map((violation) => sanitizeText(violation));
+    validateSnapshotGraph(fixture, graphObservation.snapshotGraph, queryResult.queries, schema, violations);
+    violations.push(...validateQueryResult(queryResult, {}, fixture.dataflow));
+    return sortedUnique(violations.map((violation) => sanitizeText(violation)));
   } catch (error) {
     return [`snapshot validation error ${sanitizeText(error instanceof Error ? error.message : String(error))}`];
   }

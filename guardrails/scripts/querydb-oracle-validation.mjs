@@ -73,7 +73,7 @@ function readSchema(root, violations) {
   }
   try {
     const schema = parseStrictJson(readText(root, SCHEMA_PATH), SCHEMA_PATH, 'querydb oracle');
-    if (!isPlainObject(schema) || schema.version !== 2 || !Array.isArray(schema.nodeTypes) || !isPlainObject(schema.nodeProperties) || !isPlainObject(schema.propertyTypes) || !isPlainObject(schema.propertyDefaults)) {
+    if (!isPlainObject(schema) || schema.version !== 3 || !Array.isArray(schema.nodeTypes) || !isPlainObject(schema.nodeProperties) || !isPlainObject(schema.propertyTypes) || !isPlainObject(schema.propertyDefaults)) {
       violations.push('querydb oracle schema invalid');
       return null;
     }

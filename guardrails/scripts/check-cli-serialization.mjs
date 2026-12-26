@@ -28,9 +28,9 @@ const EXPECTED_FORMAT_ROUNDTRIPS = [
   { id: 'vectors-json', format: 'vectors-json', mode: 'write-parse' }
 ];
 export const ROUNDTRIP_IDS = EXPECTED_FORMAT_ROUNDTRIPS.map((item) => item.id);
-const EXPECTED_FIXTURE = { id: 'serialization-oracle', sourceBehaviorFixture: 'c2cpg' };
-const EXPECTED_GRAPH_SNAPSHOT = 'behavior/snapshots/c2cpg.json';
-const EXPECTED_ROUNDTRIPS_KEYS = ['version', 'fixtureId', 'graphSnapshot', 'graphDigest', 'nodeCount', 'edgeCount', 'nodeLabelCounts', 'edgeLabelCounts', 'roundTrips', 'observations'];
+const EXPECTED_FIXTURE = { id: 'serialization-oracle', fixtureFile: 'cli/fixtures/flow/flow.c' };
+const EXPECTED_SOURCE_FIXTURE = 'cli/fixtures/flow/flow.c';
+const EXPECTED_ROUNDTRIPS_KEYS = ['version', 'fixtureId', 'sourceFixture', 'graph', 'graphDigest', 'nodeCount', 'edgeCount', 'nodeLabelCounts', 'edgeLabelCounts', 'roundTrips', 'observations'];
 const EXPECTED_OBSERVATION_KEYS = ['binaryRoundTrip', 'dotDumpFiles', 'dotFlatgraphFiles', 'graphmlFiles', 'graphsonFiles', 'neo4jcsvFiles', 'sarif', 'sliceDataflowKeys', 'sliceUsageKeys', 'vectorsKeys'];
 const EXPECTED_SARIF = { resultCount: 1, ruleCount: 1, runCount: 1, schema: 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json', version: '2.1.0' };
 const DOT_SUFFIXES = ['ast', 'cfg', 'cdg', 'ddg', 'pdg', 'cpg'];
@@ -194,9 +194,7 @@ function layoutPaths(root, options) {
       candidate: true,
       formats: 'serialization/formats.json',
       roundtrips: 'serialization/roundtrips.json',
-      behaviorConfig: 'behavior/config.json',
-      snapshotBase: '',
-      snapshot: EXPECTED_GRAPH_SNAPSHOT,
+      fixture: 'cli/fixtures/flow/flow.c',
       console: 'console/contracts.json',
       schema: 'cpg-schema.json'
     };
@@ -205,9 +203,7 @@ function layoutPaths(root, options) {
     candidate: false,
     formats: 'guardrails/contracts/serialization/formats.json',
     roundtrips: 'guardrails/contracts/serialization/roundtrips.json',
-    behaviorConfig: 'guardrails/contracts/behavior/config.json',
-    snapshotBase: 'guardrails/contracts/',
-    snapshot: `guardrails/contracts/${EXPECTED_GRAPH_SNAPSHOT}`,
+    fixture: 'guardrails/contracts/cli/fixtures/flow/flow.c',
     console: 'guardrails/contracts/console/contracts.json',
     schema: 'guardrails/contracts/cpg-schema.json'
   };
@@ -314,12 +310,14 @@ function countsOf(records) {
   return Object.fromEntries(Object.entries(counts).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)));
 }
 
-function validateSnapshotNodes(snapshot, violations) {
+function validateGraphNodes(graph, violations) {
   const keys = new Set();
+  const labelByKey = new Map();
   let previous = null;
   let valid = true;
-  for (const node of snapshot.nodes) {
-    if (!fieldKeysEqual(node, ['key', 'label', 'properties']) || typeof node.key !== 'string' || typeof node.label !== 'string' || !isPlainObject(node.properties) || !Object.keys(node.properties).every((key, index, list) => index === 0 || list[index - 1] < key)) {
+  if (!Array.isArray(graph.nodes) || graph.nodes.length === 0) return { valid: false, keys, labelByKey, counts: {} };
+  for (const node of graph.nodes) {
+    if (!fieldKeysEqual(node, ['key', 'label', 'properties']) || typeof node.key !== 'string' || typeof node.label !== 'string' || !isPlainObject(node.properties) || !Object.keys(node.properties).every((key, index, list) => index === 0 || list[index - 1] < key) || containsForbidden(node)) {
       valid = false;
       continue;
     }
@@ -330,22 +328,23 @@ function validateSnapshotNodes(snapshot, violations) {
       expectedKey = sha256Bytes(Buffer.from(payload, 'utf8'));
     } catch {
       valid = false;
-      keys.add(node.key);
       continue;
     }
     if (node.key !== expectedKey || (previous !== null && previous > payload)) valid = false;
     previous = payload;
     keys.add(node.key);
+    labelByKey.set(node.key, node.label);
   }
-  if (!valid) violations.push('serialization roundtrips graph snapshot mismatch');
-  return keys;
+  return { valid, keys, labelByKey, counts: countsOf(graph.nodes) };
 }
 
-function validateSnapshotEdges(snapshot, schema, nodeKeys, violations) {
+function validateGraphEdges(graph, schema, nodeKeys, labelByKey, violations) {
   let previous = null;
   let valid = true;
-  for (const edge of snapshot.edges) {
-    if (!fieldKeysEqual(edge, ['dst', 'label', 'property', 'src']) || typeof edge.src !== 'string' || typeof edge.dst !== 'string' || typeof edge.label !== 'string') {
+  if (!Array.isArray(graph.edges) || graph.edges.length === 0) return { valid: false, counts: {} };
+  const metadata = isPlainObject(schema?.edgeEndpoints) && isPlainObject(schema.edgeEndpoints.edges) ? schema.edgeEndpoints.edges : null;
+  for (const edge of graph.edges) {
+    if (!fieldKeysEqual(edge, ['dst', 'label', 'property', 'src']) || typeof edge.src !== 'string' || typeof edge.dst !== 'string' || typeof edge.label !== 'string' || containsForbidden(edge)) {
       valid = false;
       continue;
     }
@@ -353,7 +352,11 @@ function validateSnapshotEdges(snapshot, schema, nodeKeys, violations) {
     const schemaProperty = isPlainObject(schema?.edgeProperties) ? schema.edgeProperties[edge.label] : undefined;
     const scalarProperty = typeof edge.property === 'string' || typeof edge.property === 'boolean' || Number.isSafeInteger(edge.property);
     const propertyValid = schemaProperty === null ? edge.property === null : schemaProperty !== undefined ? scalarProperty : (edge.property === null || scalarProperty);
-    if (!propertyValid || containsForbidden(edge)) valid = false;
+    if (!propertyValid) valid = false;
+    if (metadata !== null && metadata[edge.label] !== undefined && labelByKey.has(edge.src) && labelByKey.has(edge.dst)) {
+      const pairAllowed = Array.isArray(metadata[edge.label].pairs) && metadata[edge.label].pairs.some((pair) => pair.source === labelByKey.get(edge.src) && pair.target === labelByKey.get(edge.dst));
+      if (!pairAllowed) valid = false;
+    }
     let text;
     try {
       text = canonicalJson(edge);
@@ -364,28 +367,32 @@ function validateSnapshotEdges(snapshot, schema, nodeKeys, violations) {
     if (previous !== null && previous > text) valid = false;
     previous = text;
   }
-  if (!valid) violations.push('serialization roundtrips graph snapshot mismatch');
+  return { valid, counts: countsOf(graph.edges) };
 }
 
-function validateSnapshotGraph(snapshot, schema, violations) {
-  if (!isPlainObject(snapshot) || snapshot.version !== 2 || !Array.isArray(snapshot.nodes) || snapshot.nodes.length === 0 || !Array.isArray(snapshot.edges) || snapshot.edges.length === 0) {
-    violations.push('serialization roundtrips graph snapshot mismatch');
+function validateSnapshotGraph(graph, schema, violations) {
+  if (!isPlainObject(graph) || !fieldKeysEqual(graph, ['edges', 'nodeCounts', 'edgeCounts', 'nodes'])) {
+    violations.push('serialization roundtrips graph invalid');
     return null;
   }
-  const nodeKeys = validateSnapshotNodes(snapshot, violations);
-  validateSnapshotEdges(snapshot, schema, nodeKeys, violations);
-  const nodeCounts = countsOf(snapshot.nodes);
-  const edgeCounts = countsOf(snapshot.edges);
-  if (!isDeepStrictEqual(snapshot.nodeCounts, nodeCounts) || !isDeepStrictEqual(snapshot.edgeCounts, edgeCounts)) {
-    violations.push('serialization roundtrips graph snapshot mismatch');
+  const nodes = validateGraphNodes(graph, violations);
+  const edges = validateGraphEdges(graph, schema, nodes.keys, nodes.labelByKey, violations);
+  if (!nodes.valid || !edges.valid) {
+    violations.push('serialization roundtrips graph invalid');
+    return null;
+  }
+  if (!isPlainObject(graph.nodeCounts) || !isPlainObject(graph.edgeCounts) || !isDeepStrictEqual(graph.nodeCounts, nodes.counts) || !isDeepStrictEqual(graph.edgeCounts, edges.counts)) {
+    violations.push('serialization roundtrips graph invalid');
+    return null;
   }
   let digest = null;
   try {
-    digest = sha256Bytes(Buffer.from(canonicalJson({ nodes: snapshot.nodes, edges: snapshot.edges }), 'utf8'));
+    digest = sha256Bytes(Buffer.from(canonicalJson({ nodes: graph.nodes, edges: graph.edges }), 'utf8'));
   } catch {
-    digest = null;
+    violations.push('serialization roundtrips graph invalid');
+    return null;
   }
-  return { nodeCounts, edgeCounts, digest };
+  return { nodeCounts: nodes.counts, edgeCounts: edges.counts, digest };
 }
 
 function dotDumpFiles(methodCount) {
@@ -427,28 +434,27 @@ function validateObservations(observations, snapshot, violations) {
   if (!valid) violations.push('serialization roundtrips observations mismatch');
 }
 
-function validateRoundtripsSection(roundtrips, formats, snapshot, schema, violations) {
+function validateRoundtripsSection(roundtrips, formats, schema, violations) {
   if (!isPlainObject(roundtrips)) {
-    violations.push('serialization roundtrips graph snapshot mismatch');
+    violations.push('serialization roundtrips graph invalid');
     return;
   }
   if (JSON.stringify(Object.keys(roundtrips)) !== JSON.stringify(EXPECTED_ROUNDTRIPS_KEYS)) {
-    violations.push('serialization roundtrips graph snapshot mismatch');
+    violations.push('serialization roundtrips graph invalid');
   }
   if (roundtrips.fixtureId !== EXPECTED_FIXTURE.id) violations.push('serialization fixture mismatch');
-  if (roundtrips.graphSnapshot !== EXPECTED_GRAPH_SNAPSHOT) violations.push('serialization roundtrips graph snapshot mismatch');
-  const graph = validateSnapshotGraph(snapshot, schema, violations);
+  if (roundtrips.sourceFixture !== EXPECTED_SOURCE_FIXTURE) violations.push('serialization fixture mismatch');
+  const graph = validateSnapshotGraph(roundtrips.graph, schema, violations);
   if (graph !== null) {
     if (roundtrips.graphDigest !== graph.digest) violations.push('serialization roundtrips graph digest mismatch');
-    const countsValid = roundtrips.nodeCount === snapshot.nodes.length && roundtrips.edgeCount === snapshot.edges.length &&
-      isDeepStrictEqual(roundtrips.nodeLabelCounts, snapshot.nodeCounts) && isDeepStrictEqual(roundtrips.edgeLabelCounts, snapshot.edgeCounts) &&
-      isDeepStrictEqual(graph.nodeCounts, snapshot.nodeCounts) && isDeepStrictEqual(graph.edgeCounts, snapshot.edgeCounts);
+    const countsValid = roundtrips.nodeCount === roundtrips.graph.nodes.length && roundtrips.edgeCount === roundtrips.graph.edges.length &&
+      isDeepStrictEqual(roundtrips.nodeLabelCounts, graph.nodeCounts) && isDeepStrictEqual(roundtrips.edgeLabelCounts, graph.edgeCounts);
     if (!countsValid) violations.push('serialization roundtrips counts mismatch');
-    validateObservations(roundtrips.observations, snapshot, violations);
+    validateObservations(roundtrips.observations, roundtrips.graph, violations);
   }
   const expectedRoundTrips = ROUNDTRIP_IDS.map((id) => ({ id, equal: true }));
   if (!isDeepStrictEqual(roundtrips.roundTrips, expectedRoundTrips)) violations.push('serialization roundtrips roundTrips mismatch');
-  if (containsForbidden(snapshot)) violations.push('serialization roundtrips forbidden value');
+  if (containsForbidden(roundtrips.graph)) violations.push('serialization roundtrips forbidden value');
   if (formats !== null && roundtrips.fixtureId !== formats.fixture?.id) violations.push('serialization fixture mismatch');
 }
 
@@ -458,21 +464,15 @@ export function validateSerializationContract(root = ROOT, options = {}) {
   const formatStatus = new Map(SERIALIZATION_FORMAT_IDS.map((id) => [id, true]));
   const formats = readCheckedJson(root, paths.formats, violations);
   const roundtrips = readCheckedJson(root, paths.roundtrips, violations);
-  const behaviorConfig = readCheckedJson(root, paths.behaviorConfig, violations);
-  const snapshot = readCheckedJson(root, paths.snapshot, violations);
   const schema = fileExists(root, paths.schema) ? readJson(root, paths.schema) : null;
+  if (!fileExists(root, paths.fixture)) violations.push(`serialization fixture file missing ${paths.fixture}`);
   if (formats !== null) validateFormatsSection(formats, violations, formatStatus);
-  if (behaviorConfig !== null) {
-    const fixtures = Array.isArray(behaviorConfig.fixtures) ? behaviorConfig.fixtures : [];
-    const sourceId = formats?.fixture?.sourceBehaviorFixture ?? 'c2cpg';
-    const expectedSnapshot = `${paths.snapshotBase}${EXPECTED_GRAPH_SNAPSHOT}`;
-    if (!fixtures.some((fixture) => fixture?.id === sourceId && fixture?.snapshot === expectedSnapshot)) violations.push('serialization fixture mismatch');
-  }
-  if (roundtrips !== null && formats !== null && snapshot !== null) {
-    validateRoundtripsSection(roundtrips, formats, snapshot, schema, violations);
-  } else if (roundtrips !== null && snapshot !== null) {
-    validateSnapshotGraph(snapshot, schema, violations);
-    if (containsForbidden(snapshot) || containsForbidden(roundtrips)) violations.push('serialization roundtrips forbidden value');
+  if (roundtrips !== null) {
+    if (formats !== null) validateRoundtripsSection(roundtrips, formats, schema, violations);
+    else {
+      validateSnapshotGraph(roundtrips.graph, schema, violations);
+      if (containsForbidden(roundtrips)) violations.push('serialization roundtrips forbidden value');
+    }
   }
   if (options.ownership !== false && !paths.candidate) {
     const invalidIds = checkOwnershipMap(root, SERIALIZATION_OWNERSHIP, violations, {

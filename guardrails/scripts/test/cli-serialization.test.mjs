@@ -95,24 +95,31 @@ test('validateSerializationContract rejects format scope metadata and wire drift
   });
 });
 
-test('validateSerializationContract rejects fixture mismatch and missing behavior fixture', () => {
+test('validateSerializationContract rejects fixture mismatch and missing fixture file with no old snapshot dependency', () => {
+  for (const relative of [
+    'guardrails/contracts/serialization/formats.json',
+    'guardrails/contracts/serialization/roundtrips.json',
+    'guardrails/scripts/check-cli-serialization.mjs',
+    'joern-cli/src/test/scala/io/joern/joerncli/JoernExportTests.scala',
+    'joern-cli/src/test/scala/io/joern/joerncli/guardrails/SerializationContractSupport.scala',
+    'joern-cli/src/test/scala/io/joern/joerncli/guardrails/SerializationGraphSupport.scala'
+  ]) {
+    const text = readFileSync(join(ROOT, relative), 'utf8');
+    assert.equal(text.includes('behavior/snapshots/c2cpg.json'), false, relative);
+    assert.equal(text.includes('behavior/fixtures/c2cpg.c'), false, relative);
+  }
   withTree((directory) => {
     mutateJson(directory, 'guardrails/contracts/serialization/formats.json', (formats) => {
       formats.fixture.sourceBehaviorFixture = 'java';
     }, () => {
       assertViolation(validateSerializationContract(directory), 'serialization fixture mismatch');
     });
-    mutateJson(directory, 'guardrails/contracts/behavior/config.json', (config) => {
-      config.fixtures = config.fixtures.filter((fixture) => fixture.id !== 'c2cpg');
-    }, () => {
-      assertViolation(validateSerializationContract(directory), 'serialization fixture mismatch');
-    });
-    rmSync(join(directory, 'guardrails/contracts/behavior/snapshots/c2cpg.json'));
-    assertViolation(validateSerializationContract(directory), 'missing guardrails/contracts/behavior/snapshots/c2cpg.json');
+    rmSync(join(directory, 'guardrails/contracts/cli/fixtures/flow/flow.c'));
+    assertViolation(validateSerializationContract(directory), 'serialization fixture file missing guardrails/contracts/cli/fixtures/flow/flow.c');
   });
   withTree((directory) => {
-    rmSync(join(directory, 'guardrails/contracts/behavior/config.json'));
-    assertViolation(validateSerializationContract(directory), 'missing guardrails/contracts/behavior/config.json');
+    rmSync(join(directory, 'guardrails/contracts/serialization/formats.json'));
+    assertViolation(validateSerializationContract(directory), 'missing guardrails/contracts/serialization/formats.json');
   });
 });
 
@@ -136,7 +143,7 @@ test('validateSerializationContract rejects roundtrip mapping drift', () => {
   });
 });
 
-test('validateSerializationContract rejects graph snapshot digest counts and observations', () => {
+test('validateSerializationContract rejects embedded graph digest counts and observations', () => {
   withTree((directory) => {
     mutateJson(directory, 'guardrails/contracts/serialization/roundtrips.json', (roundtrips) => {
       roundtrips.graphDigest = '0'.repeat(64);
@@ -149,9 +156,9 @@ test('validateSerializationContract rejects graph snapshot digest counts and obs
       assertViolation(validateSerializationContract(directory), 'serialization roundtrips counts mismatch');
     });
     mutateJson(directory, 'guardrails/contracts/serialization/roundtrips.json', (roundtrips) => {
-      roundtrips.graphSnapshot = 'behavior/snapshots/other.json';
+      roundtrips.graph.nodes[0].key = '0'.repeat(64);
     }, () => {
-      assertViolation(validateSerializationContract(directory), 'serialization roundtrips graph snapshot mismatch');
+      assertViolation(validateSerializationContract(directory), 'serialization roundtrips graph invalid');
     });
     mutateJson(directory, 'guardrails/contracts/serialization/roundtrips.json', (roundtrips) => {
       roundtrips.observations.dotDumpFiles.pop();
@@ -163,10 +170,10 @@ test('validateSerializationContract rejects graph snapshot digest counts and obs
     }, () => {
       assertViolation(validateSerializationContract(directory), 'serialization roundtrips observations mismatch');
     });
-    mutateJson(directory, 'guardrails/contracts/behavior/snapshots/c2cpg.json', (snapshot) => {
-      snapshot.nodes[0].key = '0'.repeat(64);
+    mutateJson(directory, 'guardrails/contracts/serialization/roundtrips.json', (roundtrips) => {
+      roundtrips.graph.nodes[0].properties.FORBIDDEN = 1.5;
     }, () => {
-      assertViolation(validateSerializationContract(directory), 'serialization roundtrips graph snapshot mismatch');
+      assertViolation(validateSerializationContract(directory), 'serialization roundtrips graph invalid');
     });
   });
 });
@@ -344,12 +351,8 @@ test('checkCliSerialization CLI and candidate mode print success and fail closed
     writeCandidateFile(candidate, 'serialization/formats.json', readJson(ROOT, 'guardrails/contracts/serialization/formats.json'));
     writeCandidateFile(candidate, 'serialization/roundtrips.json', readJson(ROOT, 'guardrails/contracts/serialization/roundtrips.json'));
     writeCandidateFile(candidate, 'console/contracts.json', readJson(ROOT, 'guardrails/contracts/console/contracts.json'));
-    writeCandidateFile(candidate, 'behavior/snapshots/c2cpg.json', readJson(ROOT, 'guardrails/contracts/behavior/snapshots/c2cpg.json'));
     writeCandidateFile(candidate, 'cpg-schema.json', readJson(ROOT, 'guardrails/contracts/cpg-schema.json'));
-    writeCandidateFile(candidate, 'behavior/config.json', {
-      version: 1,
-      fixtures: [{ id: 'c2cpg', snapshot: 'behavior/snapshots/c2cpg.json' }]
-    });
+    writeCandidateFile(candidate, 'cli/fixtures/flow/flow.c', readFileSync(join(ROOT, 'guardrails/contracts/cli/fixtures/flow/flow.c'), 'utf8'));
     const candidateResult = runProcess(process.execPath, ['guardrails/scripts/check-cli-serialization.mjs', '--candidate', candidate], { cwd: ROOT });
     assert.equal(candidateResult.status, 0, candidateResult.stderr);
     assert.equal(candidateResult.stdout.includes(successLine), true);
@@ -377,14 +380,18 @@ test('checkContract and conformance bundle wiring include new validators contrac
   assert.deepEqual(portConfig.layers.find((layer) => layer.id === 'console').floors, { minContracts: 8 });
   assert.deepEqual(portConfig.conformance.cli.counts, { probes: 21, commands: 25, workflows: 3 });
   assert.deepEqual(portConfig.conformance.serialization.counts, { formats: 9, interchangeFormats: 8, roundTrips: 7 });
-  assert.equal(portConfig.bundle.artifacts.length, 19);
+  assert.equal(portConfig.bundle.artifacts.length, 25);
   const entries = bundleArtifacts(ROOT);
-  assert.equal(entries.length, 43);
+  assert.equal(entries.length, 134);
   const paths = entries.map((entry) => entry.candidatePath);
   for (const required of [
     'cli/check_cli_contract.py',
     'cli/fixtures/flow/flow.c',
     'console/contracts.json',
+    'differential/config.json',
+    'differential/fuzz-vectors.json',
+    'querydb/config.json',
+    'querydb/traversal.json',
     'serialization/check-cli-serialization.mjs',
     'serialization/formats.json',
     'serialization/roundtrips.json'

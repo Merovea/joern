@@ -298,7 +298,7 @@ fn validate_path_document(input: &[u8]) -> Result<(), String> {
         return Err("rust provider fuzz path empty".to_string());
     }
     let paths: Vec<String> = text.lines().map(str::to_string).collect();
-    if paths.is_empty() || paths.len() > 37 {
+    if paths.is_empty() || paths.len() > 134 {
         return Err("rust provider fuzz path count invalid".to_string());
     }
     validate_candidate_layout(&paths)

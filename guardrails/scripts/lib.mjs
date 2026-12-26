@@ -236,7 +236,7 @@ export function isSafeRelativePath(value) {
 }
 
 function strictJsonError(state) {
-  return new Error(`${state.prefix} invalid JSON ${state.rel}`);
+  return new Error(`${state.errorLabel} ${state.rel}`);
 }
 
 function skipStrictJsonWhitespace(state) {
@@ -276,11 +276,16 @@ function parseStrictJsonString(state) {
 }
 
 function parseStrictJsonNumber(state) {
-  const match = /^-?(?:0|[1-9][0-9]*)/.exec(state.text.slice(state.index));
+  const pattern = state.allowFloats ? /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ : /^-?(?:0|[1-9][0-9]*)/;
+  const match = pattern.exec(state.text.slice(state.index));
   if (match === null) throw strictJsonError(state);
   state.index += match[0].length;
   if (state.index < state.text.length && /[0-9.eE+-]/.test(state.text[state.index])) throw strictJsonError(state);
   const value = Number(match[0]);
+  if (state.allowFloats) {
+    if (!Number.isFinite(value)) throw strictJsonError(state);
+    return value;
+  }
   if (!Number.isSafeInteger(value)) throw strictJsonError(state);
   return value;
 }
@@ -329,8 +334,17 @@ function parseStrictJsonValue(state) {
   throw strictJsonError(state);
 }
 
-export function parseStrictJson(text, rel = 'json', prefix = 'port parity') {
-  const state = { text, rel, prefix, index: 0 };
+export function parseStrictJson(text, rel = 'json', options = 'port parity') {
+  let allowFloats = false;
+  let errorLabel = 'port parity invalid JSON';
+  if (typeof options === 'string') {
+    errorLabel = options.includes('invalid JSON') ? options : `${options} invalid JSON`;
+  } else if (options !== null && typeof options === 'object') {
+    allowFloats = options.allowFloats === true;
+    if (typeof options.errorLabel === 'string') errorLabel = options.errorLabel;
+    else if (typeof options.errorPrefix === 'string') errorLabel = `${options.errorPrefix} invalid JSON`;
+  }
+  const state = { text, rel, errorLabel, allowFloats, index: 0 };
   const value = parseStrictJsonValue(state);
   skipStrictJsonWhitespace(state);
   if (state.index !== text.length) throw strictJsonError(state);

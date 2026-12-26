@@ -61,7 +61,7 @@ class JoernExportTests extends AnyWordSpec with Matchers with OptionValues with 
 
   "serialization contract" should {
     "serialization roundtrip digest" in {
-      val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/behavior/fixtures/c2cpg.c")
+      val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/cli/fixtures/flow/flow.c")
       withTestCpg(Paths.get(fixturePath.toString)) { case (cpg: Cpg, _) =>
         SerializationContractSupport.verifyRoundTripsContract(cpg)
       }
@@ -70,7 +70,7 @@ class JoernExportTests extends AnyWordSpec with Matchers with OptionValues with 
 
   "dot export representations" should {
     "dot representations" in {
-      val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/behavior/fixtures/c2cpg.c")
+      val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/cli/fixtures/flow/flow.c")
       withTestCpg(Paths.get(fixturePath.toString)) { case (cpg: Cpg, _) =>
         SerializationContractSupport.verifyDotRepresentations(cpg)
       }

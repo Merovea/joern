@@ -57,8 +57,10 @@ import java.nio.file.{Files, Paths}
         "literals" -> cpg.literal.code.l.filter(_.nonEmpty).sorted,
         "locals" -> cpg.local.name.l.filter(_.nonEmpty).sorted,
         "methods" -> cpg.method.fullName.l.filter(_.nonEmpty).sorted,
+        "overlays" -> cpg.metaData.l.flatMap { node => node.properties.get("OVERLAYS") match { case Some(values: Iterable[?]) => values.collect { case value: String if value.nonEmpty => value }; case Some(value: String) if value.nonEmpty => List(value); case _ => List.empty[String] } }.distinct.sorted,
         "parameters" -> cpg.parameter.name.l.filter(_.nonEmpty).sorted,
-        "typeDecls" -> cpg.typeDecl.fullName.l.filter(_.nonEmpty).sorted
+        "typeDecls" -> cpg.typeDecl.fullName.l.filter(_.nonEmpty).sorted,
+        "typeFullNames" -> cpg.all.l.flatMap { node => node.properties.get("TYPE_FULL_NAME") match { case Some(value: String) if value.nonEmpty => List(value); case _ => List.empty[String] } }.distinct.sorted
       ),
       "flows" -> flowList
     )
@@ -112,9 +114,18 @@ async function runTool(binary, args, cwd) {
   }
 }
 
+function collectJavaFiles(directory, prefix = '') {
+  const files = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true }).sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0)) {
+    const relative = prefix === '' ? entry.name : prefix + '/' + entry.name;
+    if (entry.isDirectory()) files.push(...collectJavaFiles(join(directory, entry.name), relative));
+    else if (entry.isFile() && entry.name.endsWith('.java')) files.push(join(directory, ...relative.split('/')));
+  }
+  return files;
+}
+
 async function runJavac(inputDirectory, classesDirectory) {
-  const javaFiles = readdirSync(inputDirectory).filter((name) => name.endsWith('.java')).sort()
-    .map((name) => join(inputDirectory, name));
+  const javaFiles = collectJavaFiles(inputDirectory);
   if (javaFiles.length === 0) throw new Error('java source missing');
   mkdirSync(classesDirectory, { recursive: true });
   const result = await runBoundedProcess('javac', ['-g', '-d', classesDirectory, ...javaFiles], {

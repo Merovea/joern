@@ -4,7 +4,10 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
-import { ROOT, readJson, runProcess } from '../../../guardrails/scripts/lib.mjs';
+import { ROOT, readJson, runProcess, sha256Bytes } from '../../../guardrails/scripts/lib.mjs';
+import { bundleArtifacts } from '../../../guardrails/scripts/check-port-oracle.mjs';
+import { exportOracleBundle, renderOracleArtifact } from '../../../guardrails/scripts/check-port-parity.mjs';
+import { validateCandidateManifest } from '../run-provider-evidence.mjs';
 import { checkProvider } from '../check-provider.mjs';
 import { evaluateProviderPullRequest } from '../merge-gate.mjs';
 import { providerRequiredChecks } from '../provider-lib.mjs';
@@ -96,7 +99,7 @@ test('checkProvider rejects fake skipped unpinned and artifact dropping workflow
 test('checkProvider rejects invalid evidence mutation fuzz dst and model lane configs', () => {
   withProviderTree((temp) => {
     mutateJson(temp, 'rust-provider/guardrails/evidence-lane.json', (config) => {
-      config.suites[0].requiredTests[1] = 'missing_decoy_test';
+      config.suites[0].requiredTests = [...config.suites[0].requiredTests, 'missing_decoy_test'].sort();
     });
     assert.equal(checkProvider(temp).violations.includes('provider evidence required test missing missing_decoy_test'), true);
   });
@@ -147,6 +150,95 @@ test('provider merge gate evaluates mapped checks through shared pull request lo
     const result = runProcess(process.execPath, ['rust-provider/scripts/merge-gate.mjs', '--fixture', fixture], { cwd: ROOT, timeoutMs: 60000 });
     assert.equal(result.status, 0);
     assert.equal(result.stdout.includes('provider merge gate: all required provider checks are green'), true);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+
+function candidateConformance(config, entries) {
+  const byPath = new Map(entries.map((entry) => [entry.candidatePath, entry]));
+  const renderedHash = (relative) => sha256Bytes(Buffer.from(renderOracleArtifact(ROOT, byPath.get(relative)).content, 'utf8'));
+  return {
+    cli: {
+      runnerSha256: renderedHash('cli/check_cli_contract.py'),
+      contractSha256: renderedHash('cli.json'),
+      probes: config.conformance.cli.counts.probes,
+      commands: config.conformance.cli.counts.commands,
+      workflows: config.conformance.cli.counts.workflows
+    },
+    serialization: {
+      runnerSha256: renderedHash('serialization/check-cli-serialization.mjs'),
+      contractSha256: renderedHash('serialization/formats.json'),
+      formats: config.conformance.serialization.counts.formats,
+      interchangeFormats: config.conformance.serialization.counts.interchangeFormats,
+      roundTrips: config.conformance.serialization.counts.roundTrips
+    }
+  };
+}
+
+test('checkProvider rejects missing workflow path filters for bundle inputs and validators', () => {
+  withProviderTree((temp) => {
+    const neutralPath = join(temp, '.github/workflows/rust-provider.yml');
+    const deepPath = join(temp, '.github/workflows/rust-provider-deep.yml');
+    const neutral = readFileSync(neutralPath, 'utf8').replace('      - "guardrails/ontology.json"\n', '');
+    const deep = readFileSync(deepPath, 'utf8').replace('      - "guardrails/scripts/querydb-oracle-*.mjs"\n', '');
+    writeFileSync(neutralPath, neutral, 'utf8');
+    writeFileSync(deepPath, deep, 'utf8');
+    const violations = checkProvider(temp).violations;
+    assert.equal(violations.includes('provider workflow .github/workflows/rust-provider.yml missing path filter guardrails/ontology.json'), true);
+    assert.equal(violations.includes('provider workflow .github/workflows/rust-provider-deep.yml missing path filter guardrails/scripts/querydb-oracle-*.mjs'), true);
+  });
+});
+
+test('provider evidence manifest validation rejects missing extra partial artifacts and conformance drift', () => {
+  const config = readJson(ROOT, 'guardrails/contracts/port/config.json');
+  const entries = bundleArtifacts(ROOT);
+  assert.equal(entries.length, 134);
+  const directory = mkdtempSync(join(tmpdir(), 'rust-provider-evidence-'));
+  const candidate = join(directory, 'candidate');
+  try {
+    const exported = exportOracleBundle(ROOT, candidate);
+    assert.deepEqual(exported.violations, []);
+    const artifacts = Object.fromEntries(entries.map((entry) => [entry.candidatePath, sha256Bytes(readFileSync(join(candidate, ...entry.candidatePath.split('/'))))]));
+    const manifest = { artifacts, conformance: candidateConformance(config, entries) };
+    const manifestPath = join(candidate, 'manifest.json');
+    writeFileSync(manifestPath, JSON.stringify(manifest), 'utf8');
+    const baseline = [];
+    assert.notEqual(validateCandidateManifest(candidate, entries, config, baseline), null);
+    assert.deepEqual(baseline, []);
+    const removedPath = entries[0].candidatePath;
+    const removedFile = join(candidate, ...removedPath.split('/'));
+    const removedBytes = readFileSync(removedFile);
+    rmSync(removedFile);
+    const missingFileViolations = [];
+    validateCandidateManifest(candidate, entries, config, missingFileViolations);
+    assert.equal(missingFileViolations.includes(`candidate artifact missing ${removedPath}`), true);
+    writeFileSync(removedFile, removedBytes);
+    const extraFile = join(candidate, 'unexpected.txt');
+    writeFileSync(extraFile, 'extra', 'utf8');
+    const extraFileViolations = [];
+    validateCandidateManifest(candidate, entries, config, extraFileViolations);
+    assert.equal(extraFileViolations.includes('candidate artifact unexpected unexpected.txt'), true);
+    rmSync(extraFile);
+    const partial = { ...manifest, artifacts: { ...artifacts } };
+    delete partial.artifacts[removedPath];
+    writeFileSync(manifestPath, JSON.stringify(partial), 'utf8');
+    const partialViolations = [];
+    validateCandidateManifest(candidate, entries, config, partialViolations);
+    assert.equal(partialViolations.includes('candidate manifest artifact count 133 expected 134'), true);
+    assert.equal(partialViolations.includes(`candidate manifest artifact missing ${removedPath}`), true);
+    const extraManifest = { ...manifest, artifacts: { ...artifacts, 'unexpected.json': '0'.repeat(64) } };
+    writeFileSync(manifestPath, JSON.stringify(extraManifest), 'utf8');
+    const extraManifestViolations = [];
+    validateCandidateManifest(candidate, entries, config, extraManifestViolations);
+    assert.equal(extraManifestViolations.includes('candidate manifest artifact count 135 expected 134'), true);
+    assert.equal(extraManifestViolations.includes('candidate manifest artifact unexpected unexpected.json'), true);
+    const drift = { ...manifest, conformance: { ...manifest.conformance, cli: { ...manifest.conformance.cli, runnerSha256: '0'.repeat(64) } } };
+    writeFileSync(manifestPath, JSON.stringify(drift), 'utf8');
+    const driftViolations = [];
+    validateCandidateManifest(candidate, entries, config, driftViolations);
+    assert.equal(driftViolations.includes('candidate manifest conformance mismatch'), true);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -156,7 +156,7 @@ object JoernVectors {
   /** Computes the vectors for the CPG in `config.cpgFileName` and writes them as JSON to `config.outFile`, or to stdout
     * if no output file is configured.
     */
-  private[joerncli] def run(config: Config): Unit = {
+  def run(config: Config): Unit = {
     Using.resource(CpgBasedTool.loadFromFile(config.cpgFileName)) { cpg =>
       CpgBasedTool.withOutput(config.outFile)(out => writeVectors(cpg, config.dimToFeature, out))
     }

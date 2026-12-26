@@ -35,21 +35,14 @@
     "literals",
     "locals",
     "methods",
+    "overlays",
     "parameters",
-    "typeDecls"
+    "typeDecls",
+    "typeFullNames"
   ],
   "inputOverrides": {
     "jimple2cpg": {
       "preparation": "compile-java"
-    },
-    "rust2cpg": {
-      "path": "lib.rs",
-      "additionalFiles": [
-        {
-          "path": "Cargo.toml",
-          "content": "[package]\nname = \"rust2cpgtest\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[lib]\npath = \"lib.rs\"\n"
-        }
-      ]
     }
   },
   "serializationScenarios": [

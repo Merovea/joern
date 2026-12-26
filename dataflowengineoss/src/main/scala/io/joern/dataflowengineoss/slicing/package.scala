@@ -167,50 +167,6 @@ package object slicing {
 
   case class SliceEdge(src: Long, dst: Long, label: String) derives ReadWriter
 
-  /** A usage slice of an object at the start of its definition until its final usage.
-    *
-    * @param targetObj
-    *   the name and type of the focus object.
-    * @param definedBy
-    *   the name of the call, identifier, or literal that defined the target object, if available.
-    * @param invokedCalls
-    *   calls this object is observed to call.
-    * @param argToCalls
-    *   the calls this object is observed to be an argument of.
-    */
-  case class ObjectUsageSlice(
-    targetObj: DefComponent,
-    definedBy: Option[DefComponent],
-    invokedCalls: List[ObservedCall],
-    argToCalls: List[ObservedCallWithArgPos]
-  ) derives ReadWriter {
-    override def toString: String =
-      s"{tgt: $targetObj${definedBy.map(p => s" = $p").getOrElse("")}, " +
-        s"inv: [${invokedCalls.mkString(",")}], " +
-        s"argsTo: [${argToCalls.mkString(",")}]" +
-        s"}"
-  }
-
-  /** Packages the object usage slices along with the method source code.
-    *
-    * @param code
-    *   raw source code.
-    * @param fullName
-    *   method full name.
-    * @param fileName
-    *   the file name.
-    * @param slices
-    *   the object usage slices.
-    */
-  case class MethodUsageSlice(
-    code: String,
-    fullName: String,
-    fileName: String,
-    slices: Set[ObjectUsageSlice],
-    lineNumber: Option[Int] = None,
-    columnNumber: Option[Int] = None
-  ) derives ReadWriter
-
   /** Represents a source of data-generation, i.e., where data is defined and can be assigned to some variable or used
     * in an argument.
     */
@@ -294,26 +250,77 @@ package object slicing {
   // The following encoders make sure the object does follow ClassName: { properties ... } format but instead
   // is just { properties }. This makes it less automatically serializable but we have `label` to encode classes.
 
-  implicit val defComponentRw: ReadWriter[DefComponent] = readwriter[ujson.Value].bimap[DefComponent](
-    {
-      case local: LocalDef     => write(local)
-      case literal: LiteralDef => write(literal)
-      case call: CallDef       => write(call)
-      case param: ParamDef     => write(param)
-      case unknown: UnknownDef => write(unknown)
-    },
-    json =>
-      json("label").strOpt match {
-        case Some("LOCAL")   => read[LocalDef](json)
-        case Some("LITERAL") => read[LiteralDef](json)
-        case Some("CALL")    => read[CallDef](json)
-        case Some("PARAM")   => read[ParamDef](json)
-        case Some("UNKNOWN") => read[UnknownDef](json)
-        case _               => throw new RuntimeException(s"Unable to deserialize the given `DefComponent`: $json")
-      }
-  )
-
   object DefComponent {
+
+    private def optionJson[T](value: Option[T], convert: T => ujson.Value): ujson.Value =
+      value.map(convert).getOrElse(ujson.Null)
+
+    private def optionStringJson(value: Option[String]): ujson.Value =
+      optionJson(value, ujson.Str(_))
+
+    private def optionIntJson(value: Option[Int]): ujson.Value =
+      optionJson(value, ujson.Num(_))
+
+    val componentReadWriter: ReadWriter[DefComponent] = readwriter[ujson.Value].bimap[DefComponent](
+      {
+        case local: LocalDef =>
+          ujson.Obj(
+            "$type"        -> ujson.Str("LocalDef"),
+            "name"         -> ujson.Str(local.name),
+            "typeFullName" -> ujson.Str(local.typeFullName),
+            "lineNumber"   -> optionIntJson(local.lineNumber),
+            "columnNumber" -> optionIntJson(local.columnNumber),
+            "label"        -> ujson.Str(local.label)
+          )
+        case literal: LiteralDef =>
+          ujson.Obj(
+            "$type"        -> ujson.Str("LiteralDef"),
+            "name"         -> ujson.Str(literal.name),
+            "typeFullName" -> ujson.Str(literal.typeFullName),
+            "lineNumber"   -> optionIntJson(literal.lineNumber),
+            "columnNumber" -> optionIntJson(literal.columnNumber),
+            "label"        -> ujson.Str(literal.label)
+          )
+        case call: CallDef =>
+          ujson.Obj(
+            "$type"          -> ujson.Str("CallDef"),
+            "name"           -> ujson.Str(call.name),
+            "typeFullName"   -> ujson.Str(call.typeFullName),
+            "resolvedMethod" -> optionStringJson(call.resolvedMethod),
+            "lineNumber"     -> optionIntJson(call.lineNumber),
+            "columnNumber"   -> optionIntJson(call.columnNumber),
+            "label"          -> ujson.Str(call.label)
+          )
+        case param: ParamDef =>
+          ujson.Obj(
+            "$type"        -> ujson.Str("ParamDef"),
+            "name"         -> ujson.Str(param.name),
+            "typeFullName" -> ujson.Str(param.typeFullName),
+            "position"     -> ujson.Num(param.position.doubleValue()),
+            "lineNumber"   -> optionIntJson(param.lineNumber),
+            "columnNumber" -> optionIntJson(param.columnNumber),
+            "label"        -> ujson.Str(param.label)
+          )
+        case unknown: UnknownDef =>
+          ujson.Obj(
+            "$type"        -> ujson.Str("UnknownDef"),
+            "name"         -> ujson.Str(unknown.name),
+            "typeFullName" -> ujson.Str(unknown.typeFullName),
+            "lineNumber"   -> optionIntJson(unknown.lineNumber),
+            "columnNumber" -> optionIntJson(unknown.columnNumber),
+            "label"        -> ujson.Str(unknown.label)
+          )
+      },
+      json =>
+        json("label").strOpt match {
+          case Some("LOCAL")   => read[LocalDef](json)
+          case Some("LITERAL") => read[LiteralDef](json)
+          case Some("CALL")    => read[CallDef](json)
+          case Some("PARAM")   => read[ParamDef](json)
+          case Some("UNKNOWN") => read[UnknownDef](json)
+          case _               => throw new RuntimeException(s"Unable to deserialize the given `DefComponent`: $json")
+        }
+    )
 
     val unresolvedCallPattern: Pattern = Pattern.compile("^(<unknown|ANY).*$")
     private val logger                 = LoggerFactory.getLogger(DefComponent.getClass)
@@ -361,6 +368,8 @@ package object slicing {
       }
     }
   }
+
+  implicit val defComponentRw: ReadWriter[DefComponent] = DefComponent.componentReadWriter
 
   /** Call details in the usage slice.
     *
@@ -437,12 +446,12 @@ package object slicing {
           case Right(num) => ujson.Num(num)
         }
         ujson.Obj(
-          "callName"       -> x.callName,
-          "resolvedMethod" -> x.resolvedMethod,
-          "paramTypes"     -> x.paramTypes,
-          "returnType"     -> x.returnType,
-          "lineNumber"     -> x.lineNumber,
-          "columnNumber"   -> x.columnNumber,
+          "callName"       -> ujson.Str(x.callName),
+          "resolvedMethod" -> x.resolvedMethod.map(ujson.Str(_)).getOrElse(ujson.Null),
+          "paramTypes"     -> ujson.Arr.from(x.paramTypes.map(ujson.Str(_))),
+          "returnType"     -> ujson.Str(x.returnType),
+          "lineNumber"     -> x.lineNumber.map(ujson.Num(_)).getOrElse(ujson.Null),
+          "columnNumber"   -> x.columnNumber.map(ujson.Num(_)).getOrElse(ujson.Null),
           "position"       -> position
         )
       },
@@ -476,6 +485,50 @@ package object slicing {
     fields: List[LocalDef],
     procedures: List[ObservedCall],
     fileName: String = "",
+    lineNumber: Option[Int] = None,
+    columnNumber: Option[Int] = None
+  ) derives ReadWriter
+
+  /** A usage slice of an object at the start of its definition until its final usage.
+    *
+    * @param targetObj
+    *   the name and type of the focus object.
+    * @param definedBy
+    *   the name of the call, identifier, or literal that defined the target object, if available.
+    * @param invokedCalls
+    *   calls this object is observed to call.
+    * @param argToCalls
+    *   the calls this object is observed to be an argument of.
+    */
+  case class ObjectUsageSlice(
+    targetObj: DefComponent,
+    definedBy: Option[DefComponent],
+    invokedCalls: List[ObservedCall],
+    argToCalls: List[ObservedCallWithArgPos]
+  ) derives ReadWriter {
+    override def toString: String =
+      s"{tgt: $targetObj${definedBy.map(p => s" = $p").getOrElse("")}, " +
+        s"inv: [${invokedCalls.mkString(",")}], " +
+        s"argsTo: [${argToCalls.mkString(",")}]" +
+        s"}"
+  }
+
+  /** Packages the object usage slices along with the method source code.
+    *
+    * @param code
+    *   raw source code.
+    * @param fullName
+    *   method full name.
+    * @param fileName
+    *   the file name.
+    * @param slices
+    *   the object usage slices.
+    */
+  case class MethodUsageSlice(
+    code: String,
+    fullName: String,
+    fileName: String,
+    slices: Set[ObjectUsageSlice],
     lineNumber: Option[Int] = None,
     columnNumber: Option[Int] = None
   ) derives ReadWriter

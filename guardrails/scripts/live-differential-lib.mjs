@@ -4,16 +4,17 @@ import process from 'node:process';
 import { canonicalJson, readJson, sha256Bytes, toPosix, ROOT } from './lib.mjs';
 import { isSafeRelativePath, parseStrictJson } from './check-port-parity.mjs';
 import { QUERY_KEYS } from './check-contract.mjs';
-import { sanitizeText } from './live-differential-normalize.mjs';
+import { isPlainObject, sanitizeText } from './live-differential-normalize.mjs';
 
-export { decodeGraphson, buildGraphObservation, validateQueryResult, validateLiveSnapshot } from './live-differential-normalize.mjs';
+export { decodeGraphson, buildGraphObservation, normalizeQueryFiles, validateQueryResult, validateLiveSnapshot } from './live-differential-normalize.mjs';
 export { normalizeCliStream, normalizeCliResult, firstToken, sanitizeText } from './live-differential-normalize.mjs';
 export { normalizeGraphml, normalizeNeo4jCsv } from './live-differential-serialize.mjs';
 export { validateLedger, validateConfigValues, validateLiveDifferentialContract } from './live-differential-config.mjs';
 
 const SURFACES = ['cpg', 'queryResults', 'dataflowFlows', 'cli', 'serialization'];
-const EXPECTED_COMPARISONS = 195;
-const EXPECTED_SURFACE_COMPARISONS = { cpg: 13, queryResults: 104, dataflowFlows: 13, cli: 63, serialization: 2 };
+const EXPECTED_COMPARISONS = 221;
+const EXPECTED_SURFACE_COMPARISONS = { cpg: 13, queryResults: 130, dataflowFlows: 13, cli: 63, serialization: 2 };
+const NON_SOURCE_BASENAMES = new Set(['Cargo.toml', 'build.gradle', 'build.gradle.kts', 'AndroidManifest.xml', 'project.json']);
 const DIFF_LIMIT = 50;
 
 function sortedUnique(values) {
@@ -30,16 +31,51 @@ export function loadLiveConfig(root = ROOT) {
   return config;
 }
 
+function validateIgnoredPaths(manifest, fixtureId) {
+  if (!isPlainObject(manifest) || !Array.isArray(manifest.files)) throw new Error(`live differential fixture ${fixtureId} manifest invalid`);
+  const ignoredPaths = manifest.options?.ignoredPaths === undefined ? [] : manifest.options?.ignoredPaths;
+  const valid = Array.isArray(ignoredPaths) && ignoredPaths.every((prefix) =>
+    typeof prefix === 'string' && prefix.endsWith('/') && isSafeRelativePath(prefix.slice(0, -1)))
+    && ignoredPaths.every((prefix, index) => index === 0 || ignoredPaths[index - 1] < prefix);
+  if (!valid) throw new Error(`live differential fixture ${fixtureId} ignored paths invalid`);
+  return ignoredPaths;
+}
+
 export function buildFixtures(root = ROOT, config = loadLiveConfig(root)) {
   const behavior = readJson(root, config.inputs.behavior);
   return [...(behavior.fixtures ?? [])].map((fixture) => {
+    const manifest = readJson(root, fixture.sourceFile);
+    const ignoredPaths = validateIgnoredPaths(manifest, fixture.id);
     const override = config.inputOverrides?.[fixture.id] ?? {};
-    const source = readFileSync(resolve(root, fixture.sourceFile), 'utf8');
-    const path = override.path ?? basename(fixture.sourceFile);
-    const files = [
-      { path, content: source },
-      ...(override.additionalFiles ?? []).map((file) => ({ path: file.path, content: file.content }))
-    ].sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+    const seenPaths = new Set();
+    const seenLower = new Map();
+    const stagedFiles = [];
+    for (const file of manifest.files) {
+      if (!isPlainObject(file) || typeof file.path !== 'string' || typeof file.content !== 'string') {
+        throw new Error(`live differential fixture ${fixture.id} manifest invalid`);
+      }
+      if (!isSafeRelativePath(file.path)) throw new Error(`live differential fixture ${fixture.id} unsafe path ${sanitizeText(file.path)}`);
+      if (seenPaths.has(file.path)) throw new Error(`live differential fixture ${fixture.id} duplicate path ${file.path}`);
+      const lower = file.path.toLowerCase();
+      if (seenLower.has(lower) && seenLower.get(lower) !== file.path) {
+        throw new Error(`live differential fixture ${fixture.id} case-colliding path ${file.path}`);
+      }
+      seenPaths.add(file.path);
+      seenLower.set(lower, file.path);
+      if (!ignoredPaths.some((prefix) => file.path.startsWith(prefix))) stagedFiles.push({ path: file.path, content: file.content });
+    }
+    stagedFiles.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+    const seenBasenames = new Set();
+    for (const file of stagedFiles) {
+      const base = basename(file.path);
+      if (seenBasenames.has(base)) throw new Error(`live differential fixture ${fixture.id} ambiguous basename ${base}`);
+      seenBasenames.add(base);
+    }
+    if (stagedFiles.length === 0) throw new Error(`live differential fixture ${fixture.id} missing files`);
+    const primaryPath = stagedFiles.find((file) => !NON_SOURCE_BASENAMES.has(basename(file.path)))?.path ?? stagedFiles[0].path;
+    if (override.path !== undefined && !isSafeRelativePath(override.path)) throw new Error(`live differential fixture ${fixture.id} unsafe path ${sanitizeText(override.path)}`);
+    const path = override.path ?? primaryPath;
+    const rawSource = readFileSync(resolve(root, fixture.sourceFile), 'utf8');
     return {
       id: fixture.id,
       frontend: fixture.frontend,
@@ -47,9 +83,10 @@ export function buildFixtures(root = ROOT, config = loadLiveConfig(root)) {
       dataflow: fixture.dataflow,
       preparation: override.preparation ?? 'none',
       path,
-      files,
+      files: stagedFiles,
+      ignoredPaths,
       sourceFile: fixture.sourceFile,
-      source
+      source: rawSource
     };
   }).sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
 }
@@ -58,11 +95,23 @@ export function prepareFixtureInput(fixture, override, destination, challengeSee
   const preparation = override?.preparation ?? fixture.preparation;
   const salt = '\n'.repeat(Number(challengeSeed) % 4);
   if (!fixture || !Array.isArray(fixture.files)) throw new Error('live differential fixture invalid');
+  const ignoredPaths = Array.isArray(fixture.ignoredPaths) ? fixture.ignoredPaths : [];
+  const seenPaths = new Set();
+  const seenLower = new Map();
   for (const file of fixture.files) {
+    if (!isPlainObject(file) || typeof file.path !== 'string' || typeof file.content !== 'string') throw new Error('live differential fixture invalid');
     if (!isSafeRelativePath(file.path)) throw new Error(`unsafe fixture path ${sanitizeText(file.path)}`);
+    if (ignoredPaths.some((prefix) => typeof prefix === 'string' && file.path.startsWith(prefix))) {
+      throw new Error(`live differential fixture ignored path ${file.path}`);
+    }
+    if (seenPaths.has(file.path)) throw new Error(`live differential fixture duplicate path ${file.path}`);
+    const lower = file.path.toLowerCase();
+    if (seenLower.has(lower) && seenLower.get(lower) !== file.path) throw new Error(`live differential fixture case-colliding path ${file.path}`);
+    seenPaths.add(file.path);
+    seenLower.set(lower, file.path);
     const target = resolve(destination, ...file.path.split('/'));
     mkdirSync(dirname(target), { recursive: true });
-    const content = file.path === fixture.path ? `${salt}${file.content}` : file.content;
+    const content = NON_SOURCE_BASENAMES.has(basename(file.path)) ? file.content : `${salt}${file.content}`;
     writeFileSync(target, content, 'utf8');
   }
   return { inputDir: destination, preparation, language: fixture.language };

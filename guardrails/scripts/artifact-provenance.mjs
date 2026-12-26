@@ -1,6 +1,8 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { runProcess, sha256Bytes } from './lib.mjs';
+import { isSafeRelativePath, normalizeText, parseStrictJson, runProcess, sha256Bytes } from './lib.mjs';
+
+export { isSafeRelativePath, normalizeText, parseStrictJson };
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
@@ -12,113 +14,6 @@ function isPlainObject(value) {
 
 function fieldKeysEqual(value, expectedKeys) {
   return isPlainObject(value) && JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...expectedKeys].sort());
-}
-
-export function isSafeRelativePath(value) {
-  if (typeof value !== 'string' || value === '' || value.includes('\\') || value.startsWith('/') || /^[A-Za-z]:/.test(value)) return false;
-  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
-}
-
-function jsonError(state) {
-  return new Error(`${state.errorLabel} ${state.rel}`);
-}
-
-function skipJsonWhitespace(state) {
-  while (state.index < state.text.length && ' \t\n\r'.includes(state.text[state.index])) state.index += 1;
-}
-
-function parseJsonString(state) {
-  if (state.text[state.index] !== '"') throw jsonError(state);
-  state.index += 1;
-  let output = '';
-  while (state.index < state.text.length) {
-    const char = state.text[state.index];
-    state.index += 1;
-    if (char === '"') return output;
-    if (char !== '\\') {
-      if (char.charCodeAt(0) < 0x20) throw jsonError(state);
-      output += char;
-      continue;
-    }
-    if (state.index >= state.text.length) throw jsonError(state);
-    const escape = state.text[state.index];
-    state.index += 1;
-    if (escape === '"' || escape === '\\' || escape === '/') output += escape;
-    else if (escape === 'b') output += '\b';
-    else if (escape === 'f') output += '\f';
-    else if (escape === 'n') output += '\n';
-    else if (escape === 'r') output += '\r';
-    else if (escape === 't') output += '\t';
-    else if (escape === 'u') {
-      const hex = state.text.slice(state.index, state.index + 4);
-      if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw jsonError(state);
-      output += String.fromCharCode(Number.parseInt(hex, 16));
-      state.index += 4;
-    } else throw jsonError(state);
-  }
-  throw jsonError(state);
-}
-
-function parseJsonNumber(state) {
-  const match = /^-?(?:0|[1-9][0-9]*)/.exec(state.text.slice(state.index));
-  if (match === null) throw jsonError(state);
-  state.index += match[0].length;
-  if (state.index < state.text.length && /[0-9.eE+-]/.test(state.text[state.index])) throw jsonError(state);
-  const value = Number(match[0]);
-  if (!Number.isSafeInteger(value)) throw jsonError(state);
-  return value;
-}
-
-function parseJsonValue(state) {
-  skipJsonWhitespace(state);
-  const char = state.text[state.index];
-  if (char === '"') return parseJsonString(state);
-  if (char === '-' || (char !== undefined && char >= '0' && char <= '9')) return parseJsonNumber(state);
-  if (state.text.startsWith('true', state.index)) { state.index += 4; return true; }
-  if (state.text.startsWith('false', state.index)) { state.index += 5; return false; }
-  if (state.text.startsWith('null', state.index)) { state.index += 4; return null; }
-  if (char === '[') {
-    state.index += 1;
-    const items = [];
-    skipJsonWhitespace(state);
-    if (state.text[state.index] === ']') { state.index += 1; return items; }
-    for (;;) {
-      items.push(parseJsonValue(state));
-      skipJsonWhitespace(state);
-      if (state.text[state.index] === ',') { state.index += 1; continue; }
-      if (state.text[state.index] === ']') { state.index += 1; return items; }
-      throw jsonError(state);
-    }
-  }
-  if (char === '{') {
-    state.index += 1;
-    const result = {};
-    skipJsonWhitespace(state);
-    if (state.text[state.index] === '}') { state.index += 1; return result; }
-    for (;;) {
-      skipJsonWhitespace(state);
-      const key = parseJsonString(state);
-      if (Object.hasOwn(result, key)) throw jsonError(state);
-      skipJsonWhitespace(state);
-      if (state.text[state.index] !== ':') throw jsonError(state);
-      state.index += 1;
-      const value = parseJsonValue(state);
-      Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
-      skipJsonWhitespace(state);
-      if (state.text[state.index] === ',') { state.index += 1; continue; }
-      if (state.text[state.index] === '}') { state.index += 1; return result; }
-      throw jsonError(state);
-    }
-  }
-  throw jsonError(state);
-}
-
-export function parseStrictJson(text, rel = 'json', errorLabel = 'port parity invalid JSON') {
-  const state = { text, rel, errorLabel, index: 0 };
-  const value = parseJsonValue(state);
-  skipJsonWhitespace(state);
-  if (state.index !== text.length) throw jsonError(state);
-  return value;
 }
 
 export function walkArtifactTree(root) {
@@ -144,8 +39,12 @@ export function walkArtifactTree(root) {
 }
 
 export function validateManifestShape(manifest, options, violations) {
-  const { label, provider, artifactPaths } = options;
-  if (!fieldKeysEqual(manifest, MANIFEST_FIELDS)) {
+  const { label, provider, artifactPaths, extraFields = [] } = options;
+  const allowedFields = [...MANIFEST_FIELDS, ...extraFields];
+  const keysValid = isPlainObject(manifest) &&
+    MANIFEST_FIELDS.every((field) => Object.hasOwn(manifest, field)) &&
+    Object.keys(manifest).every((field) => allowedFields.includes(field));
+  if (!keysValid) {
     violations.push(`${label} invalid manifest`);
     return false;
   }
@@ -235,3 +134,5 @@ export function verifyArtifactProvenance({ root, repo, manifest, label, violatio
   if (oracleHead.missing || oracleHead.status !== 0) violations.push(`${label} oracle repository unavailable`);
   else if (oracleHead.stdout.trim() !== manifest.oracleCommit) violations.push(`${label} oracle commit mismatch`);
 }
+
+export { COMMIT_PATTERN, HASH_PATTERN, MANIFEST_FIELDS, fieldKeysEqual, isPlainObject };

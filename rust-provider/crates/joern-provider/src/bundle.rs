@@ -30,7 +30,15 @@ pub fn export_candidate_bundle(
 ) -> Result<Vec<String>, String> {
     output_outside_repo(candidate_repo, output)?;
     let artifacts = render_candidate_bundle(source_root)?;
-    let manifest = build_manifest(candidate_repo, producer_path, &artifacts, oracle_commit)?;
+    let port_config =
+        crate::contracts::read_json(source_root, "guardrails/contracts/port/config.json")?;
+    let manifest = build_manifest(
+        candidate_repo,
+        producer_path,
+        &artifacts,
+        oracle_commit,
+        &port_config,
+    )?;
     let manifest_text = render_json(&manifest)?;
     let mut published: BTreeMap<String, Vec<u8>> = artifacts.clone();
     published.insert("manifest.json".to_string(), manifest_text.into_bytes());

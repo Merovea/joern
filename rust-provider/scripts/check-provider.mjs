@@ -7,6 +7,36 @@ import { validateLanes } from './provider-lanes.mjs';
 const CONFIG_FIELDS = ['checkNamePrefix', 'checks', 'lanes', 'mergeGate', 'provider', 'version', 'workspace'];
 const CHECK_FIELDS = ['displayName', 'job', 'name', 'partition', 'workflow'];
 const WORKFLOW_PATHS = { neutral: '.github/workflows/rust-provider.yml', deep: '.github/workflows/rust-provider-deep.yml' };
+export const REQUIRED_PATH_FILTERS = [
+  'rust-provider/**',
+  '.github/workflows/rust-provider*.yml',
+  'guardrails/contracts/cpg-schema.json',
+  'guardrails/contracts/behavior/**',
+  'guardrails/contracts/querydb/**',
+  'guardrails/contracts/serialization/**',
+  'guardrails/contracts/console/**',
+  'guardrails/contracts/cli/**',
+  'guardrails/contracts/port/config.json',
+  'guardrails/contracts/differential/**',
+  'guardrails/fuzz/**',
+  'guardrails/model/**',
+  'guardrails/statecharts/**',
+  'guardrails/ontology.json',
+  'guardrails/port-bar.json',
+  'guardrails/scripts/check-port-oracle.mjs',
+  'guardrails/scripts/check-port-parity.mjs',
+  'guardrails/scripts/check-cli-contract.mjs',
+  'guardrails/scripts/check-cli-serialization.mjs',
+  'guardrails/scripts/check_cli_contract.py',
+  'guardrails/scripts/check-querydb-oracle.mjs',
+  'guardrails/scripts/querydb-oracle-*.mjs',
+  'guardrails/scripts/check-behavior.mjs',
+  'guardrails/scripts/check-contract.mjs',
+  'guardrails/scripts/check-tooling.mjs',
+  'guardrails/scripts/lib.mjs',
+  'guardrails/scripts/mutation.mjs',
+  'guardrails/scripts/artifact-provenance.mjs'
+];
 const ALLOWED_ACTIONS = new Set([
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
   'actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903',
@@ -213,7 +243,9 @@ function workflowViolations(workflowKey, relative, root, violations) {
     if (/^(echo|true|sleep|exit 0)\b/.test(match[1].trim())) pushUnique(violations, `provider workflow ${relative} has fake command ${match[1].trim()}`);
   }
   if (!/^\s*pull_request:/m.test(text) || !/^\s*workflow_dispatch:/m.test(text)) pushUnique(violations, `provider workflow ${relative} missing triggers`);
-  if (!text.includes('- "rust-provider/**"') || !text.includes('- "guardrails/contracts/port/config.json"')) pushUnique(violations, `provider workflow ${relative} missing path filters`);
+  for (const filter of REQUIRED_PATH_FILTERS) {
+    if (!text.includes(`      - "${filter}"`)) pushUnique(violations, `provider workflow ${relative} missing path filter ${filter}`);
+  }
   if (workflowKey === 'neutral') {
     if (!text.includes('group: rust-provider-${{ github.head_ref || github.ref }}') || !text.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}")) pushUnique(violations, `provider workflow ${relative} concurrency invalid`);
   } else {
