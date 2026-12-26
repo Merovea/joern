@@ -19,7 +19,7 @@
   "rules": [
     {
       "id": "bundle-equals-baseline",
-      "description": "Fault-free seeded publishing returns the same 37 rendered artifacts."
+      "description": "Fault-free seeded publishing returns the same 134 rendered artifacts."
     },
     {
       "id": "no-lost-tasks",
