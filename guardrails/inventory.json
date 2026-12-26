@@ -761,6 +761,14 @@
     {
       "artifact": "guardrails/contracts/port/config.json",
       "check": "guardrails/scripts/check-port-oracle.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-rust-provider.md",
+      "check": "guardrails/scripts/check-planning.mjs"
+    },
+    {
+      "artifact": "rust-provider/guardrails/provider.json",
+      "check": "rust-provider/scripts/check-provider.mjs"
     }
   ]
 }

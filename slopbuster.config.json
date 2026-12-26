@@ -28,6 +28,7 @@
     "**/*_test.py",
     "**/*_test.go",
     "**/*_test.rs",
+    "**/tests/**/*.rs",
     "**/test/**/*.ts",
     "**/test/**/*.js",
     "**/test/**/*.py",
@@ -62,6 +63,7 @@
     "guardrails/private/",
     "guardrails/private-rules/",
     "guardrails/query-packs/",
+    "rust-provider/target/",
     ".slopbuster/",
     "node_modules/"
   ],
@@ -76,6 +78,14 @@
     },
     {
       "path": "guardrails",
+      "minScore": 90
+    },
+    {
+      "path": "rust-provider/scripts",
+      "minScore": 90
+    },
+    {
+      "path": "rust-provider",
       "minScore": 90
     }
   ],
@@ -220,7 +230,9 @@
         "docs/plans/joern-coverage-95.md",
         "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md",
         "docs/plans/joern-rust-port-contracts.md",
-        "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md"
+        "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-provider.md",
+        "docs/plans/joern-rust-provider-reviews/00_consolidated_review_report.md"
       ],
       "check": [
         "node",

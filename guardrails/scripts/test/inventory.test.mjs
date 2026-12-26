@@ -294,8 +294,8 @@ test('closureCoverage rejects duplicate identities and missing checks', () => {
     writeFileSync(join(directory, 'artifact.txt'), 'artifact', 'utf8');
     writeFileSync(join(directory, 'check.mjs'), 'check', 'utf8');
     const closure = { artifact: 'artifact.txt', check: 'check.mjs' };
-    const thresholds = { inventory: { minClosures: 20 } };
-    const result = closureCoverage(directory, { closures: Array(20).fill(closure) }, thresholds);
+    const thresholds = { inventory: { minClosures: 22 } };
+    const result = closureCoverage(directory, { closures: Array(22).fill(closure) }, thresholds);
     assert.equal(result.violations.includes('duplicate closure identity artifact.txt::check.mjs'), true);
     assert.equal(result.covered, 1);
   });

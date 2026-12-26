@@ -6580,7 +6580,7 @@
   },
   "guardrailTests": {
     "minFiles": 19,
-    "minCases": 183,
+    "minCases": 186,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
@@ -6619,13 +6619,13 @@
         "minCases": 11
       },
       "guardrails/scripts/test/mutation.test.mjs": {
-        "minCases": 11
+        "minCases": 13
       },
       "guardrails/scripts/test/ontology.test.mjs": {
         "minCases": 4
       },
       "guardrails/scripts/test/planning.test.mjs": {
-        "minCases": 9
+        "minCases": 10
       },
       "guardrails/scripts/test/policy.test.mjs": {
         "minCases": 5
@@ -6642,11 +6642,11 @@
     }
   },
   "ontology": {
-    "minConcepts": 19
+    "minConcepts": 20
   },
   "inventory": {
     "minProjects": 24,
-    "minClosures": 20
+    "minClosures": 22
   },
   "querydb": {
     "minScanners": 37,

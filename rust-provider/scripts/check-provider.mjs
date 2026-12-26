@@ -1,0 +1,321 @@
+import process from 'node:process';
+import { cliMain, fileExists, readJson, readText, ROOT, violationsToError, writeJson } from '../../guardrails/scripts/lib.mjs';
+import { parseWorkflowJobs, permissionsAreContentsReadOnly, validateWorkflowPins } from '../../guardrails/scripts/check-tooling.mjs';
+import { fieldKeysEqual, isPlainObject, isSafeRelativePath } from './provider-lib.mjs';
+import { validateLanes } from './provider-lanes.mjs';
+
+const CONFIG_FIELDS = ['checkNamePrefix', 'checks', 'lanes', 'mergeGate', 'provider', 'version', 'workspace'];
+const CHECK_FIELDS = ['displayName', 'job', 'name', 'partition', 'workflow'];
+const WORKFLOW_PATHS = { neutral: '.github/workflows/rust-provider.yml', deep: '.github/workflows/rust-provider-deep.yml' };
+const ALLOWED_ACTIONS = new Set([
+  'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+  'actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903',
+  'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880',
+  'dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31',
+  'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+]);
+const JOB_SNIPPETS = [
+  {
+    workflow: 'neutral',
+    job: 'slop-gate',
+    runner: 'ubuntu-latest',
+    snippets: ['npm ci', 'npm run slop', 'npm run slop:assurance', 'npm run slop:pipeline']
+  },
+  {
+    workflow: 'neutral',
+    job: 'guardrails-fast',
+    runner: 'ubuntu-latest',
+    snippets: [
+      'node rust-provider/scripts/check-provider.mjs',
+      'node --test "rust-provider/scripts/test/*.test.mjs"',
+      'node guardrails/scripts/check-port-oracle.mjs',
+      'name: rust-provider-fast-report',
+      'path: rust-provider/target/reports/fast/summary.json',
+      'if-no-files-found: error',
+      'if: always()'
+    ]
+  },
+  {
+    workflow: 'neutral',
+    job: 'guardrails-evidence',
+    runner: 'ubuntu-latest',
+    snippets: [
+      'node rust-provider/scripts/run-provider-evidence.mjs',
+      'name: rust-provider-evidence-report',
+      'path: rust-provider/target/reports/evidence/summary.json',
+      'if-no-files-found: error',
+      'toolchain: 1.96.0'
+    ]
+  },
+  {
+    workflow: 'neutral',
+    job: 'guardrails-mutation',
+    runner: 'ubuntu-latest',
+    snippets: [
+      'node rust-provider/scripts/run-mutation.mjs --smoke',
+      'name: rust-provider-mutation-report',
+      'path: rust-provider/target/reports/mutation.json',
+      'if-no-files-found: error',
+      'toolchain: 1.96.0'
+    ]
+  },
+  {
+    workflow: 'neutral',
+    job: 'rustfmt',
+    runner: 'ubuntu-latest',
+    snippets: ['cargo fmt --manifest-path rust-provider/Cargo.toml --all --check', 'toolchain: 1.96.0']
+  },
+  {
+    workflow: 'neutral',
+    job: 'clippy',
+    runner: 'ubuntu-latest',
+    snippets: ['cargo clippy --manifest-path rust-provider/Cargo.toml --workspace --all-targets --locked -- -D warnings', 'toolchain: 1.96.0']
+  },
+  {
+    workflow: 'neutral',
+    job: 'test-ubuntu',
+    runner: 'ubuntu-latest',
+    snippets: ['cargo test --manifest-path rust-provider/Cargo.toml --workspace --locked', 'toolchain: 1.96.0']
+  },
+  {
+    workflow: 'deep',
+    job: 'model-nightly',
+    runner: 'ubuntu-latest',
+    snippets: [
+      'node rust-provider/scripts/run-model.mjs',
+      'name: rust-provider-model-nightly-report',
+      'rust-provider/target/reports/model/summary.json',
+      'rust-provider/target/reports/model/tlc.log',
+      'if-no-files-found: error',
+      'toolchain: 1.96.0'
+    ]
+  },
+  {
+    workflow: 'deep',
+    job: 'mutation-full',
+    runner: 'ubuntu-latest',
+    snippets: [
+      'node rust-provider/scripts/run-mutation.mjs --full',
+      'name: rust-provider-mutation-full-report',
+      'path: rust-provider/target/reports/mutation.json',
+      'if-no-files-found: error',
+      'toolchain: 1.96.0'
+    ]
+  },
+  {
+    workflow: 'deep',
+    job: 'fuzz-nightly-ubuntu',
+    runner: 'ubuntu-latest',
+    artifact: 'rust-provider-fuzz-nightly-ubuntu-latest'
+  },
+  {
+    workflow: 'deep',
+    job: 'fuzz-nightly-windows',
+    runner: 'windows-latest',
+    artifact: 'rust-provider-fuzz-nightly-windows-latest'
+  },
+  {
+    workflow: 'deep',
+    job: 'fuzz-nightly-macos',
+    runner: 'macos-latest',
+    artifact: 'rust-provider-fuzz-nightly-macos-latest'
+  },
+  {
+    workflow: 'deep',
+    job: 'dst-nightly',
+    runner: 'ubuntu-latest',
+    snippets: [
+      'cargo run --manifest-path rust-provider/Cargo.toml --release --locked --bin joern-provider -- dst-nightly --config rust-provider/guardrails/dst/config.json --source-root . --report rust-provider/target/reports/dst/summary.json --mode nightly',
+      'name: rust-provider-dst-nightly-report',
+      'path: rust-provider/target/reports/dst/summary.json',
+      'if-no-files-found: error',
+      'toolchain: 1.96.0'
+    ]
+  }
+];
+const FUZZ_COMMAND = 'cargo run --manifest-path rust-provider/Cargo.toml --release --locked --bin joern-provider -- fuzz-nightly --config rust-provider/guardrails/fuzz/config.json --corpus rust-provider/guardrails/fuzz/corpus.json --report rust-provider/target/reports/fuzz/summary.json --mode nightly';
+
+function pushUnique(violations, message) {
+  if (!violations.includes(message)) violations.push(message);
+}
+
+function canonicalPartition(root, violations) {
+  let port;
+  try {
+    port = readJson(root, 'guardrails/contracts/port/config.json');
+  } catch {
+    pushUnique(violations, 'provider config port contract missing');
+    return null;
+  }
+  const provider = port.rustProvider;
+  if (!isPlainObject(provider) || !Array.isArray(provider.neutralChecks) || !Array.isArray(provider.requiredDeepChecks) || !Array.isArray(provider.producerChecks)) {
+    pushUnique(violations, 'provider config port partition invalid');
+    return null;
+  }
+  return {
+    neutral: [...provider.neutralChecks].sort(),
+    deep: [...provider.requiredDeepChecks].sort(),
+    producer: [...provider.producerChecks].sort()
+  };
+}
+
+function partitionFor(partition, name) {
+  return Object.keys(partition).find((key) => partition[key].includes(name)) ?? null;
+}
+
+function validateConfigShape(root, config, partition, violations) {
+  if (!isPlainObject(config) || !fieldKeysEqual(config, CONFIG_FIELDS) || config.version !== 1 || config.provider !== 'rust' || config.workspace !== 'rust-provider' || config.checkNamePrefix !== 'rust-provider: ' || !fieldKeysEqual(config.mergeGate, ['script']) || !isSafeRelativePath(config.mergeGate.script) || !fileExists(root, config.mergeGate.script)) {
+    pushUnique(violations, 'provider config invalid');
+    return false;
+  }
+  if (!Array.isArray(config.checks) || config.checks.length !== 13) {
+    pushUnique(violations, 'provider config checks invalid');
+    return false;
+  }
+  const seenNames = new Set();
+  const seenJobs = new Map();
+  for (const check of config.checks) {
+    if (!isPlainObject(check) || !fieldKeysEqual(check, CHECK_FIELDS) || typeof check.name !== 'string' || typeof check.job !== 'string' || typeof check.displayName !== 'string' || typeof check.workflow !== 'string' || !Object.values(WORKFLOW_PATHS).includes(check.workflow) || !/^[a-z0-9-]+$/.test(check.job)) {
+      pushUnique(violations, `provider config check invalid ${JSON.stringify(check?.name ?? null)}`);
+      continue;
+    }
+    const expectedPartition = partition ? partitionFor(partition, check.name) : null;
+    if (!expectedPartition || expectedPartition !== check.partition || check.displayName !== `${config.checkNamePrefix}${check.name}` || seenNames.has(check.name) || !check.workflow.includes(expectedPartition === 'deep' ? 'rust-provider-deep.yml' : 'rust-provider.yml')) {
+      pushUnique(violations, `provider config check mapping invalid ${check.name}`);
+    }
+    seenNames.add(check.name);
+    const jobKey = `${check.workflow}#${check.job}`;
+    if (seenJobs.has(jobKey)) pushUnique(violations, `provider config duplicate job ${jobKey}`);
+    seenJobs.set(jobKey, check.name);
+  }
+  if (partition && Object.values(partition).flat().some((name) => !seenNames.has(name))) pushUnique(violations, 'provider config check mapping incomplete');
+  return true;
+}
+
+function workflowViolations(workflowKey, relative, root, violations) {
+  if (!fileExists(root, relative)) {
+    pushUnique(violations, `provider workflow missing ${relative}`);
+    return null;
+  }
+  const text = readText(root, relative);
+  if (/secrets\./.test(text)) pushUnique(violations, `provider workflow ${relative} references secrets`);
+  if (!permissionsAreContentsReadOnly(text)) pushUnique(violations, `provider workflow ${relative} must grant only contents: read`);
+  validateWorkflowPins(text, relative, violations);
+  for (const match of text.matchAll(/uses:\s+([^\s]+)/g)) {
+    if (!ALLOWED_ACTIONS.has(match[1])) pushUnique(violations, `provider workflow unexpected action ${match[1]}`);
+  }
+  if (text.includes('continue-on-error')) pushUnique(violations, `provider workflow ${relative} allows continue-on-error`);
+  if (/if:\s*false\b/.test(text)) pushUnique(violations, `provider workflow ${relative} has skipped job condition`);
+  for (const match of text.matchAll(/^\s*if:\s*(.+)$/gm)) {
+    if (match[1].trim() !== 'always()') pushUnique(violations, `provider workflow ${relative} unexpected condition ${match[1].trim()}`);
+  }
+  for (const match of text.matchAll(/^\s*- run:\s*(.+)$/gm)) {
+    if (/^(echo|true|sleep|exit 0)\b/.test(match[1].trim())) pushUnique(violations, `provider workflow ${relative} has fake command ${match[1].trim()}`);
+  }
+  if (!/^\s*pull_request:/m.test(text) || !/^\s*workflow_dispatch:/m.test(text)) pushUnique(violations, `provider workflow ${relative} missing triggers`);
+  if (!text.includes('- "rust-provider/**"') || !text.includes('- "guardrails/contracts/port/config.json"')) pushUnique(violations, `provider workflow ${relative} missing path filters`);
+  if (workflowKey === 'neutral') {
+    if (!text.includes('group: rust-provider-${{ github.head_ref || github.ref }}') || !text.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}")) pushUnique(violations, `provider workflow ${relative} concurrency invalid`);
+  } else {
+    if (!/^\s*schedule:/m.test(text) || !text.includes('cron: "17 3 * * *"') || !text.includes('group: rust-provider-deep-${{ github.ref }}') || !text.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}")) pushUnique(violations, `provider workflow ${relative} schedule or concurrency invalid`);
+  }
+  return { text, parsed: parseWorkflowJobs(text) };
+}
+
+function expectedJobSnippets(workflowKey, jobKey) {
+  const spec = JOB_SNIPPETS.find((entry) => entry.workflow === workflowKey && entry.job === jobKey);
+  if (spec === undefined) return null;
+  if (spec.snippets !== undefined) return spec;
+  return {
+    ...spec,
+    snippets: [FUZZ_COMMAND, `name: ${spec.artifact}`, 'path: rust-provider/target/reports/fuzz/summary.json', 'if-no-files-found: error', 'toolchain: 1.96.0']
+  };
+}
+
+function validateWorkflows(root, config, violations) {
+  for (const [workflowKey, relative] of Object.entries(WORKFLOW_PATHS)) {
+    const parsedWorkflow = workflowViolations(workflowKey, relative, root, violations);
+    if (parsedWorkflow === null) continue;
+    const expectedChecks = config.checks.filter((check) => check.workflow === relative);
+    const expectedJobs = new Set(expectedChecks.map((check) => check.job));
+    for (const job of parsedWorkflow.parsed.jobs) {
+      if (!expectedJobs.has(job.key)) pushUnique(violations, `provider workflow ${relative} has unmapped job ${job.key}`);
+      const spec = expectedJobSnippets(workflowKey, job.key);
+      if (spec === null) continue;
+      if (!job.body.includes(`runs-on: ${spec.runner}`)) pushUnique(violations, `provider workflow job ${job.key} runner invalid`);
+      for (const snippet of spec.snippets) {
+        if (!job.body.includes(snippet)) pushUnique(violations, `provider workflow job ${job.key} missing snippet ${snippet}`);
+      }
+    }
+    for (const check of expectedChecks) {
+      const job = parsedWorkflow.parsed.jobs.find((entry) => entry.key === check.job);
+      if (job === undefined) {
+        pushUnique(violations, `provider workflow ${relative} missing job ${check.job}`);
+        continue;
+      }
+      if (job.display !== check.displayName) pushUnique(violations, `provider workflow job ${check.job} display name mismatch`);
+      if (expectedJobSnippets(workflowKey, check.job) === null) pushUnique(violations, `provider workflow job ${check.job} lacks validation contract`);
+    }
+  }
+}
+
+function validateScripts(root, config, violations) {
+  for (const relative of ['rust-provider/scripts/check-provider.mjs', 'rust-provider/scripts/provider-lib.mjs', 'rust-provider/scripts/provider-lanes.mjs', 'rust-provider/scripts/run-provider-evidence.mjs', 'rust-provider/scripts/run-mutation.mjs', 'rust-provider/scripts/run-model.mjs', 'rust-provider/scripts/merge-gate.mjs']) {
+    if (!fileExists(root, relative)) pushUnique(violations, `provider script missing ${relative}`);
+  }
+  const evidenceScript = fileExists(root, 'rust-provider/scripts/run-provider-evidence.mjs') ? readText(root, 'rust-provider/scripts/run-provider-evidence.mjs') : '';
+  const comparator = config.lanes?.parity?.comparator;
+  if (comparator !== 'guardrails/scripts/check-port-parity.mjs' || config.lanes?.parity?.oracleContract !== 'guardrails/contracts/port/config.json' || !evidenceScript.includes("'parity'") || !evidenceScript.includes("'comparator'") || !evidenceScript.includes('--candidate') || !evidenceScript.includes('--candidate-repo')) {
+    pushUnique(violations, 'provider evidence parity wiring invalid');
+  }
+  const mutationScript = fileExists(root, 'rust-provider/scripts/run-mutation.mjs') ? readText(root, 'rust-provider/scripts/run-mutation.mjs') : '';
+  if (!mutationScript.includes('runMutationSuiteFromManifest')) pushUnique(violations, 'provider mutation runner invalid');
+  const modelScript = fileExists(root, 'rust-provider/scripts/run-model.mjs') ? readText(root, 'rust-provider/scripts/run-model.mjs') : '';
+  if (!modelScript.includes('fetchPinned')) pushUnique(violations, 'provider model runner invalid');
+  if (!fileExists(root, 'rust-provider/scripts/test/provider.test.mjs')) pushUnique(violations, 'provider tests missing');
+  else if ((readText(root, 'rust-provider/scripts/test/provider.test.mjs').match(/^\s*test\s*\(/gm) ?? []).length < 5) pushUnique(violations, 'provider tests count invalid');
+}
+
+export function checkProvider(root = ROOT) {
+  const violations = [];
+  let config = null;
+  try {
+    config = readJson(root, 'rust-provider/guardrails/provider.json');
+  } catch {
+    pushUnique(violations, 'provider config invalid');
+  }
+  const partition = canonicalPartition(root, violations);
+  if (config !== null && validateConfigShape(root, config, partition, violations)) {
+    validateLanes(root, config, violations);
+    validateWorkflows(root, config, violations);
+    validateScripts(root, config, violations);
+  }
+  const sortedViolations = [...new Set(violations)].sort();
+  const summary = {
+    version: 1,
+    lane: 'provider-fast',
+    status: sortedViolations.length === 0 ? 'passed' : 'failed',
+    checks: 13,
+    lanes: 6,
+    violations: sortedViolations
+  };
+  return { violations: sortedViolations, summary };
+}
+
+cliMain(import.meta.url, () => {
+  const result = checkProvider(ROOT);
+  let reportPath = 'rust-provider/target/reports/fast/summary.json';
+  try {
+    const config = readJson(ROOT, 'rust-provider/guardrails/provider.json');
+    reportPath = config?.lanes?.evidence?.fastReport ?? reportPath;
+  } catch {
+    reportPath = 'rust-provider/target/reports/fast/summary.json';
+  }
+  writeJson(ROOT, reportPath, result.summary);
+  if (result.violations.length > 0) {
+    process.stderr.write(`${violationsToError('check-provider', result.violations).message}\n`);
+    return 1;
+  }
+  process.stdout.write('rust provider: 13 checks and 6 lanes valid\n');
+  return 0;
+});

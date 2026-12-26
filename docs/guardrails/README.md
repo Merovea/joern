@@ -22,6 +22,16 @@ TLC jars fetched with SHA-256 verification.
 - `node guardrails/scripts/check-port-oracle.mjs`
 - `node guardrails/scripts/check-port-parity.mjs --export <dir>`
 - `node guardrails/scripts/check-port-parity.mjs --candidate <dir> --candidate-repo <repo>`
+- `node rust-provider/scripts/check-provider.mjs`
+- `node --test "rust-provider/scripts/test/*.test.mjs"`
+- `node rust-provider/scripts/run-provider-evidence.mjs`
+- `node rust-provider/scripts/run-mutation.mjs --smoke`
+- `node rust-provider/scripts/run-mutation.mjs --full`
+- `node rust-provider/scripts/run-model.mjs`
+- `node rust-provider/scripts/merge-gate.mjs --fixture <file>`
+- `cargo fmt --manifest-path rust-provider/Cargo.toml --all --check`
+- `cargo clippy --manifest-path rust-provider/Cargo.toml --workspace --all-targets --locked -- -D warnings`
+- `cargo test --manifest-path rust-provider/Cargo.toml --workspace --locked`
 
 Required checks are `slop gate`, `guardrails fast`, `guardrails evidence`, `guardrails mutation`, the six required deep checks
 `guardrails model nightly`, `guardrails mutation full`, `guardrails fuzz nightly (ubuntu-latest)`,
@@ -60,6 +70,16 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
   all nine declared local contract layers valid. Deep-lane summaries are written under
   `guardrails/reports/model/summary.json`, `guardrails/reports/fuzz/summary.json`, and
   `guardrails/reports/dst/summary.json`; mutation writes `guardrails/reports/mutation.json`.
+- `rust-provider/` is the in-repo Rust provider harness with `rust-provider/guardrails/provider.json`,
+  `rust-provider/scripts/check-provider.mjs`, provider workflows, and real provider lanes. Provider workflow checks are
+  prefixed `rust-provider: ` in this monorepo to avoid duplicate GitHub contexts and map to the canonical 13 names in
+  `guardrails/contracts/port/config.json`; they are advisory here until standalone extraction, where
+  `rust-provider/scripts/merge-gate.mjs` applies the shared merge-gate evaluation. The candidate runner emits 37
+  artifacts plus a provenance manifest and is checked by `check-port-parity.mjs` in a clean checkout as a static
+  projection/provenance self-consistency gate with a bounded oracle trust assumption, not behavioral parity. Its model
+  lane checks a provider-owned `BundlePublish` TLA+/cfg with pinned TLC, while mutation/fuzz/DST exercise provider
+  harness code and the staged writer; none claim Joern parser or frontend parity. Provider reports live under ignored
+  `rust-provider/target/reports/`.
 - `.github/CODEOWNERS` documents owned guardrail, workflow, package, and plan paths for trusted review. Branch
   protection verification checks required contexts; enforced code-owner approval is an accepted residual risk in this
   single-maintainer fork.
@@ -75,12 +95,7 @@ validation lane is implemented in this repository.
 
 ## Rust port roadmap
 
-The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository
-and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay
-parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips,
-console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation
-lanes, performance budgets, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` for the exact
-not-yet-covered list.
+The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. The in-repo `rust-provider/` workspace adds the real provider harness, candidate exporter/provenance manifest, three-OS fuzz jobs, provider model/mutation/DST lanes, and parity comparator wiring; standalone provider repository extraction and prefix-free required checks remain roadmap work. Remaining Rust-readiness work stays outside this PR: a separate provider repository enforced in branch protection, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips, console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation lanes, performance budgets, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` and `docs/plans/joern-rust-provider.md` for the exact remaining lists.
 
 ## Coverage scope
 
