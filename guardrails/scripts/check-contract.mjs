@@ -6,7 +6,7 @@ import { validateCliContract } from './check-cli-contract.mjs';
 
 export { validateCliContract };
 
-const QUERY_KEYS = ['calls', 'files', 'identifiers', 'literals', 'locals', 'methods', 'parameters', 'typeDecls'];
+export const QUERY_KEYS = ['calls', 'files', 'identifiers', 'literals', 'locals', 'methods', 'parameters', 'typeDecls'];
 const NODE_RECORD_KEYS = ['key', 'label', 'properties'];
 const EDGE_RECORD_KEYS = ['dst', 'label', 'property', 'src'];
 const SNAPSHOT_EXCLUSIONS = new Map([['META_DATA', new Set(['HASH', 'ROOT'])]]);
@@ -304,7 +304,7 @@ function validateDataflowFlows(fixture, snapshot, violations) {
   if (fixture.dataflow === true && flowList.length === 0) violations.push(`snapshot ${fixture.id} has no flows while dataflow true`);
 }
 
-function validateSnapshot(fixture, snapshot, schema, violations) {
+export function validateSnapshot(fixture, snapshot, schema, violations) {
   if (snapshot.version !== 2) violations.push(`snapshot ${fixture.id} version must be 2`);
   if (snapshot.id !== fixture.id || snapshot.frontend !== fixture.frontend || snapshot.language !== fixture.language) violations.push(`snapshot ${fixture.id} identity mismatch`);
   const nodes = validateNodes(fixture, snapshot, schema, violations);

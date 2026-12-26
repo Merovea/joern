@@ -678,9 +678,7 @@
   "cliKnownUncovered": [
     {
       "binary": "joern-cpg2scpg",
-      "reason": "The upstream universal launcher points at bin/cpg-2-scpg, which has no Scala main or packaged executable in this repository, so it is recorded as uncovered debt rather than probed.",
-      "owner": "CLI guardrail maintainer",
-      "resolution": "Add a staged CLI probe after bin/cpg-2-scpg maps to an executable, remove this cliKnownUncovered entry, and lower thresholds.debt.maxOpenDebt."
+      "reason": "The upstream universal launcher points at bin/cpg-2-scpg, which has no Scala main or packaged executable in this repository, so it is recorded as uncovered debt rather than probed."
     }
   ],
   "closures": [
@@ -765,16 +763,12 @@
       "check": "guardrails/scripts/check-port-oracle.mjs"
     },
     {
-      "artifact": "docs/plans/joern-rust-differential-lanes.md",
+      "artifact": "docs/plans/joern-rust-live-differential.md",
       "check": "guardrails/scripts/check-planning.mjs"
     },
     {
-      "artifact": "guardrails/contracts/differential/config.json",
-      "check": "guardrails/scripts/check-differential-lanes.mjs"
-    },
-    {
-      "artifact": "guardrails/thresholds.json",
-      "check": "guardrails/scripts/check-debt.mjs"
+      "artifact": "guardrails/contracts/live-differential/config.json",
+      "check": "guardrails/scripts/check-live-differential.mjs"
     }
   ]
 }

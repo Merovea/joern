@@ -22,10 +22,8 @@ TLC jars fetched with SHA-256 verification.
 - `node guardrails/scripts/check-port-oracle.mjs`
 - `node guardrails/scripts/check-port-parity.mjs --export <dir>`
 - `node guardrails/scripts/check-port-parity.mjs --candidate <dir> --candidate-repo <repo>`
-- `node guardrails/scripts/check-differential-lanes.mjs`
-- `node guardrails/scripts/check-differential-lanes.mjs --artifacts <dir> --repo <repo>`
-- `node guardrails/scripts/check-differential-lanes.mjs --oracle <dir> --oracle-repo <repo> --candidate <dir> --candidate-repo <repo>`
-- `node guardrails/scripts/check-debt.mjs`
+- `node guardrails/scripts/check-live-differential.mjs --contract`
+- `node guardrails/scripts/check-live-differential.mjs --candidate-repo <clean repo> --candidate-command <repo-relative provider> --candidate-bin-dir <repo-relative bin dir>` (future Rust candidate; not runnable until a real provider exists)
 
 Required checks are `slop gate`, `guardrails fast`, `guardrails evidence`, `guardrails mutation`, the six required deep checks
 `guardrails model nightly`, `guardrails mutation full`, `guardrails fuzz nightly (ubuntu-latest)`,
@@ -45,6 +43,7 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
   `nodeProperties`, `propertyTypes`, `propertyDefaults` and `edgeProperties`, checked by
   `CpgSchemaContractTests`; behavior fixtures and version 2 snapshots with full canonical node/edge records and
   query projections live under `guardrails/contracts/behavior/`.
+- `guardrails/contracts/live-differential/config.json` and `guardrails/contracts/live-differential/divergences.json` own the live differential protocol and divergence ledger; `guardrails/scripts/check-live-differential.mjs`, its helper modules, `guardrails/scripts/live-differential-scala-provider.mjs`, and `guardrails/scripts/live-differential-process.mjs` execute both providers on identical salted inputs, normalize five surfaces (`cpg`, `queryResults`, `dataflowFlows`, `cli`, `serialization`; 195 comparisons: 13 cpg, 104 queryResults, 13 dataflowFlows, 63 cli, 2 serialization), and write `guardrails/reports/live-differential/report.json` plus bounded diffs under `guardrails/reports/live-differential/diffs/`. A real staged Scala distribution and frontend toolchains are required for live runs; the harness does not claim Rust readiness without a real Rust provider, and staged smoke verification is listed in `docs/plans/joern-rust-live-differential.md`.
 - `guardrails/contracts/port/config.json` declares the nine local port contract layers, their provider-neutral
   shared artifacts and the Rust provider check declaration; `guardrails/scripts/check-port-oracle.mjs` validates
   that declaration and delegates every layer to its authoritative validator, and
@@ -69,7 +68,6 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
   single-maintainer fork.
 - `guardrails/evidence.json` owns the core JVM evidence suites run by `guardrails evidence`.
 - `guardrails/policy.json` owns the tracked-path boundary and generated-artifact allowlist.
-- `guardrails/contracts/differential/config.json` owns the five differential lanes, property ids, mode and budget declarations; `guardrails/scripts/differential-support.mjs` exports the absolute budget minimums, reference property suite and model expectation constants. `guardrails/scripts/check-differential-lanes.mjs` runs the Node reference property suite and exhaustive TLA+ action/invariant model checker in fast checks, evaluates provenance-bound provider artifact directories (five lane JSON files plus `manifest.json`) against that contract, and compares oracle/candidate sets with mutation kill-superset parity. `guardrails/scripts/check-debt.mjs` scans authoritative public debt entries in `inventory.json`/`thresholds.json`, requires owner/resolution metadata and `thresholds.debt.maxOpenDebt` equality with live open debt, and ratchets the counter against the base ref. Budget ceilings derive from existing workflow/runtime limits (fuzz and DST runner timeouts, deep mutation workflow timeout, TLC timeout, fast-adapter timeout and SBT memory settings); absolute minimums prevent flaky over-tight ceilings, artifact bytes are measured directly, and raised ceilings are rejected against base. Provider artifact emission, provider check wiring, parity-bundle expansion and live same-input output comparison remain integration points for the provider harness and live differential harness workstreams; the evaluator validates declarations bound by provenance and reference evidence, not execution proof.
 
 External query packs stay outside this repository and outside CI; the `.gitignore` and SlopBuster ignore
 synchronization for `guardrails/private/`, `guardrails/private-rules/` and `guardrails/query-packs/` is an
@@ -80,7 +78,12 @@ validation lane is implemented in this repository.
 
 ## Rust port roadmap
 
-The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. The differential lane contract adds provider-neutral lane artifact schemas, reference property/model evidence, provenance-bound evaluation, budget ceilings and debt burn-down counters while keeping the 37-artifact parity bundle unchanged. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips, console/REPL/script/plugin/workspace/frontend-server/config/API contracts, provider-side artifact emission and check wiring, parity-bundle export of the differential contract, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` and `docs/plans/joern-rust-differential-lanes.md` for the exact not-yet-covered and integration-point lists.
+The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository
+and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay
+parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips,
+console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation
+lanes, performance budgets, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` for the exact
+not-yet-covered list.
 
 ## Coverage scope
 

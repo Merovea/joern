@@ -107,13 +107,13 @@ test('checkPlanning validates the rust port plan and rejects missing reports or 
   });
 });
 
-test('checkPlanning validates the differential plan and rejects missing reports or headings', () => {
+test('checkPlanning validates the live differential plan and rejects missing reports or headings', () => {
   withTemp((directory) => {
     copyRel(directory, ['docs/plans']);
-    rmSync(join(directory, 'docs/plans/joern-rust-differential-lanes-reviews/06_revision_review.md'));
-    rmSync(join(directory, 'docs/plans/joern-rust-differential-lanes-reviews/07_pr_readiness_review.md'));
-    rmSync(join(directory, 'docs/plans/joern-rust-differential-lanes-reviews/08_confirmation_review.md'));
-    const planPath = join(directory, 'docs/plans/joern-rust-differential-lanes.md');
+    rmSync(join(directory, 'docs/plans/joern-rust-live-differential-reviews/06_revision_review.md'));
+    rmSync(join(directory, 'docs/plans/joern-rust-live-differential-reviews/07_pr_readiness_review.md'));
+    rmSync(join(directory, 'docs/plans/joern-rust-live-differential-reviews/08_confirmation_review.md'));
+    const planPath = join(directory, 'docs/plans/joern-rust-live-differential.md');
     const text = readFileSync(planPath, 'utf8').replace('## Verification Plan', '## Removed verification');
     writeFileSync(planPath, text, 'utf8');
     const result = checkPlanning(directory);

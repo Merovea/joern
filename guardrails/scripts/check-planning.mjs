@@ -87,8 +87,8 @@ const PLANS = [
     ]
   },
   {
-    plan: 'docs/plans/joern-rust-differential-lanes.md',
-    dir: 'docs/plans/joern-rust-differential-lanes-reviews',
+    plan: 'docs/plans/joern-rust-live-differential.md',
+    dir: 'docs/plans/joern-rust-live-differential-reviews',
     reports: [
       '01_zoom_out_report.md',
       '01_inventive_catalyst_report.md',
