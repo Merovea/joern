@@ -507,7 +507,7 @@ package object slicing {
     argToCalls: List[ObservedCallWithArgPos]
   ) derives ReadWriter {
     override def toString: String =
-      s"{tgt: $targetObj${definedBy.map(p => s" = $p").getOrElse("")}, " +
+      s"{tgt: $targetObj${definedBy.map(defined => s" = $defined").getOrElse("")}, " +
         s"inv: [${invokedCalls.mkString(",")}], " +
         s"argsTo: [${argToCalls.mkString(",")}]" +
         s"}"
