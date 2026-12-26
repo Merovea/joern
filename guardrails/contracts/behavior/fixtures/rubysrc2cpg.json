@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "def broken(",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.rb"
+  },
+  "files": [
+    {
+      "content": "def generatedOnly\n  7\nend\n",
+      "path": "ignored/Generated.rb"
+    },
+    {
+      "content": "def helperIdentity(value)\n  value\nend\n",
+      "path": "src/Helper.rb"
+    },
+    {
+      "content": "def sanitize(value)\n  value\nend\n\ndef crossFileRun\n  helperIdentity(1)\nend\n\ndef sanitizedRun\n  source = 1\n  value = source\n  clean = sanitize(value)\n  sinkSanitized(clean)\n  clean\nend\n",
+      "path": "src/Main.rb"
+    },
+    {
+      "content": "def hello\n  x = 1\n  x\nend\n\ndef run\n  source = 1\n  value = source\n  sink(value)\n  value\nend\n",
+      "path": "src/Minimal.rb"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

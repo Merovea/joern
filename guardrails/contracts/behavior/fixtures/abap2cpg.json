@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "CLASS broken DEFINITION.",
+    "expectedOutcome": "rejected",
+    "path": "src/Broken.clas.abap"
+  },
+  "files": [
+    {
+      "content": "CLASS zcl_generated DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    METHODS generatedOnly RETURNING VALUE(rv_result) TYPE string.\nENDCLASS.\nCLASS zcl_generated IMPLEMENTATION.\n  METHOD generatedOnly.\n    rv_result = '7'.\n  ENDMETHOD.\nENDCLASS.\n",
+      "path": "ignored/Generated.clas.abap"
+    },
+    {
+      "content": "CLASS zcl_helper DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    CLASS-METHODS helperIdentity IMPORTING iv_value TYPE string RETURNING VALUE(rv_result) TYPE string.\nENDCLASS.\nCLASS zcl_helper IMPLEMENTATION.\n  METHOD helperIdentity.\n    rv_result = iv_value.\n  ENDMETHOD.\nENDCLASS.\n",
+      "path": "src/Helper.clas.abap"
+    },
+    {
+      "content": "CLASS zcl_main DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    METHODS sanitize IMPORTING iv_value TYPE string RETURNING VALUE(rv_result) TYPE string.\n    METHODS sinkSanitized IMPORTING iv_value TYPE string.\n    METHODS sanitizedRun RETURNING VALUE(rv_result) TYPE string.\n    METHODS crossFileRun RETURNING VALUE(rv_result) TYPE string.\nENDCLASS.\nCLASS zcl_main IMPLEMENTATION.\n  METHOD sanitize.\n    rv_result = iv_value.\n  ENDMETHOD.\n  METHOD sinkSanitized.\n  ENDMETHOD.\n  METHOD sanitizedRun.\n    DATA source TYPE string.\n    DATA value TYPE string.\n    DATA clean TYPE string.\n    source = '1'.\n    value = source.\n    clean = me->sanitize( value ).\n    me->sinkSanitized( clean ).\n    rv_result = clean.\n  ENDMETHOD.\n  METHOD crossFileRun.\n    rv_result = zcl_helper=>helperIdentity( 'x' ).\n  ENDMETHOD.\nENDCLASS.\n",
+      "path": "src/Main.clas.abap"
+    },
+    {
+      "content": "CLASS zcl_minimal DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    METHODS sink IMPORTING iv_value TYPE string.\n    METHODS run RETURNING VALUE(rv_result) TYPE string.\nENDCLASS.\nCLASS zcl_minimal IMPLEMENTATION.\n  METHOD sink.\n  ENDMETHOD.\n  METHOD run.\n    DATA source TYPE string.\n    DATA value TYPE string.\n    source = '1'.\n    value = source.\n    me->sink( value ).\n    rv_result = value.\n  ENDMETHOD.\nENDCLASS.\n",
+      "path": "src/Minimal.clas.abap"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

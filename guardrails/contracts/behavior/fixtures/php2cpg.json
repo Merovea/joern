@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "<?php function broken( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.php"
+  },
+  "files": [
+    {
+      "content": "<?php\nfunction generatedOnly() { return 7; }\n",
+      "path": "ignored/Generated.php"
+    },
+    {
+      "content": "<?php\nfunction helperIdentity($value) { return $value; }\n",
+      "path": "src/Helper.php"
+    },
+    {
+      "content": "<?php\nfunction sanitize($value) { return $value; }\nfunction crossFileRun() { return helperIdentity(1); }\nfunction sanitizedRun() {\n  $source = 1;\n  $value = $source;\n  $clean = sanitize($value);\n  sinkSanitized($clean);\n  return $clean;\n}\n",
+      "path": "src/Main.php"
+    },
+    {
+      "content": "<?php\nfunction hello() { $x = 1; return $x; }\nfunction run() {\n  $source = 1;\n  $value = $source;\n  sink($value);\n  return $value;\n}\n",
+      "path": "src/Minimal.php"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

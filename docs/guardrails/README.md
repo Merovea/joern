@@ -44,8 +44,10 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
 - `guardrails/contracts/port/config.json` declares the nine local port contract layers, their provider-neutral
   shared artifacts and the Rust provider check declaration; `guardrails/scripts/check-port-oracle.mjs` validates
   that declaration and delegates every layer to its authoritative validator, and
-  `guardrails/scripts/check-port-parity.mjs` exports the deterministic 37-artifact oracle bundle and compares a
-  candidate bundle with a provenance manifest. The `portOracle` coverage category measures local Scala contract
+  `guardrails/scripts/check-port-parity.mjs` exports the deterministic 37-artifact oracle bundle (with 13 project
+  manifest fixture artifacts and 13 snapshots) and compares a candidate bundle with a provenance manifest. The
+  behavior config divergence ledger is validated by the behavior layer, rejected on growth by the base-ref ratchet,
+  and accepts only observed leaf-level snapshot differences after candidate snapshot structural validation. The `portOracle` coverage category measures local Scala contract
   layer validity only; it is not Rust candidate readiness and does not execute a candidate implementation.
 - `guardrails/statecharts/workspace-project.json` owns the workspace project lifecycle and generates the TLA+ model.
 - `guardrails/fuzz/config.json` and `corpus.json` own seeded hostile source and Jimple bytecode inputs.
@@ -75,12 +77,7 @@ validation lane is implemented in this repository.
 
 ## Rust port roadmap
 
-The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository
-and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay
-parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips,
-console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation
-lanes, performance budgets, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` for the exact
-not-yet-covered list.
+The static port oracle contract and parity bundle cover shared schema (v3 reflected edge endpoints), CLI, behavior (v2 multi-file project manifests, v3 snapshots with source-location/type/order, CFG/CDG/PDG, resolved-call, overlay, semantics, reachable-by and error-input observables, all 13 frontends with dataflow flows, and the leaf divergence ledger), fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts. Dataflow observables are harness-scoped through frontend test overlays; the product CLI/pass-config path, deeper multi-project corpora, compile-database/dependency matrices, full call-resolution algorithms, broader per-language semantics libraries, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips, console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation lanes, live candidate execution, performance budgets, and residual debt removal remain outside this increment. See `docs/plans/joern-rust-behavior-corpus.md` for this increment and `docs/plans/joern-rust-port-contracts.md` for the exact not-yet-covered list.
 
 ## Coverage scope
 

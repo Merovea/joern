@@ -97,6 +97,9 @@ test('checkPortOracle rejects malformed manifest, layer order, lowered floors an
       config.layers.find((layer) => layer.id === 'behavior').floors.minFixtures = 12;
     }, 'port config layer behavior floor minFixtures below absolute minimum 13');
     mutate((config) => {
+      config.layers.find((layer) => layer.id === 'behavior').floors.minDataflowFixtures = 12;
+    }, 'port config layer behavior floor minDataflowFixtures below absolute minimum 13');
+    mutate((config) => {
       config.layers = config.layers.filter((layer) => layer.id !== 'model');
     }, 'port config missing layer model');
     mutate((config) => {
@@ -140,7 +143,7 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, querydb, fuzz, mut
     }, 'schema', 'cpg-schema cpgVersion 0.0.0 differs from build.sbt');
     runTamper('guardrails/contracts/behavior/snapshots/c2cpg.json', 'json', (value) => {
       value.version = 1;
-    }, 'behavior', 'snapshot c2cpg version must be 2');
+    }, 'behavior', 'snapshot c2cpg version must be 3');
     runTamper('guardrails/contracts/behavior/cli.json', 'json', (value) => {
       value.entries = value.entries.filter((entry) => entry.binary !== 'joern');
     }, 'cli', 'cli.json missing probe for inventory binary joern');
@@ -179,7 +182,7 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, querydb, fuzz, mut
       const config = JSON.parse(originalConfig.toString('utf8'));
       const actuals = {
         schema: { minArtifacts: 1 },
-        behavior: { minFixtures: 13, minDataflowFixtures: 2 },
+        behavior: { minFixtures: 13, minDataflowFixtures: 13 },
         cli: { minEntries: 21 },
         querydb: { minScanners: 37, minTests: 41 },
         fuzz: { minTargets: 13, minSeeds: 3, minCasesPerSeed: 4 },
@@ -261,15 +264,15 @@ test('checkPortOracle maps any manifest violation to zero covered layers and sor
     mutate('guardrails/contracts/behavior/config.json', originalBehavior, (behavior) => {
       const fixture = behavior.fixtures.find((entry) => entry.id === 'abap2cpg');
       fixture.id = 'c2cpg';
-      fixture.sourceFile = 'guardrails/contracts/behavior/fixtures/c2cpg/c2cpg.c';
+      fixture.sourceFile = 'guardrails/contracts/behavior/fixtures/c2cpg.json';
       fixture.snapshot = 'guardrails/contracts/behavior/snapshots/c2cpg.json';
-    }, 'port config bundle duplicate candidate path behavior/fixtures/c2cpg/c2cpg.c');
+    }, 'port config bundle duplicate candidate path behavior/fixtures/c2cpg/c2cpg.json');
     mutate('guardrails/contracts/behavior/config.json', originalBehavior, (behavior) => {
       const fixture = behavior.fixtures.find((entry) => entry.id === 'abap2cpg');
       fixture.id = 'C2CPG';
-      fixture.sourceFile = 'guardrails/contracts/behavior/fixtures/c2cpg/c2cpg.c';
+      fixture.sourceFile = 'guardrails/contracts/behavior/fixtures/c2cpg.json';
       fixture.snapshot = 'guardrails/contracts/behavior/snapshots/c2cpg.json';
-    }, 'port config bundle case-colliding candidate path behavior/fixtures/c2cpg/c2cpg.c');
+    }, 'port config bundle case-colliding candidate path behavior/fixtures/c2cpg/c2cpg.json');
     mutate('guardrails/contracts/behavior/config.json', originalBehavior, (behavior) => {
       behavior.fixtures.find((entry) => entry.id === 'abap2cpg').sourceFile = 'guardrails/contracts/behavior/fixtures/abap2cpg/renamed.abap';
     }, 'port config bundle expanded artifacts mismatch');
@@ -330,9 +333,9 @@ test('comparePortBundles rejects an exported oracle directory without a candidat
 
 test('comparePortBundles rejects missing, unexpected, symlinked and case-colliding candidate files', () => {
   withCandidate(({ candidate, repo }) => {
-    rmSync(join(candidate, 'behavior', 'fixtures', 'c2cpg', 'c2cpg.c'));
+    rmSync(join(candidate, 'behavior', 'fixtures', 'c2cpg', 'c2cpg.json'));
     const missing = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
-    assert.equal(missing.violations.includes('port parity missing behavior/fixtures/c2cpg/c2cpg.c'), true);
+    assert.equal(missing.violations.includes('port parity missing behavior/fixtures/c2cpg/c2cpg.json'), true);
     assert.equal(missing.matched, 36);
   });
   withCandidate(({ candidate, repo }) => {
@@ -443,9 +446,9 @@ test('comparePortBundles rejects schema, behavior config, fixture, snapshot, CLI
     const behavior = readCandidateJson(candidate, 'behavior/config.json');
     behavior.excluded[0].reason = 'Changed behavior exclusion reason text.';
     writeCandidateFile(candidate, 'behavior/config.json', behavior);
-    writeCandidateFile(candidate, 'behavior/fixtures/c2cpg/c2cpg.c', `${readFileSync(join(candidate, 'behavior/fixtures/c2cpg/c2cpg.c'), 'utf8')}\n// extra line\n`);
+    writeCandidateFile(candidate, 'behavior/fixtures/c2cpg/c2cpg.json', `${readFileSync(join(candidate, 'behavior/fixtures/c2cpg/c2cpg.json'), 'utf8')}\n// extra line\n`);
     const snapshot = readCandidateJson(candidate, 'behavior/snapshots/c2cpg.json');
-    snapshot.language = 'changed';
+    snapshot.observables.reachableBy = [...snapshot.observables.reachableBy, 'zzz:zzz'];
     writeCandidateFile(candidate, 'behavior/snapshots/c2cpg.json', snapshot);
     const cli = readCandidateJson(candidate, 'cli.json');
     cli.entries[0].firstToken = 'changed';
@@ -456,11 +459,128 @@ test('comparePortBundles rejects schema, behavior config, fixture, snapshot, CLI
     const manifest = buildCandidateManifest(ROOT, candidate, repo);
     writeCandidateManifest(candidate, manifest);
     const result = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
-    for (const rel of ['cpg-schema.json', 'behavior/config.json', 'behavior/fixtures/c2cpg/c2cpg.c', 'behavior/snapshots/c2cpg.json', 'cli.json', 'fuzz/corpus.json']) {
+    for (const rel of ['cpg-schema.json', 'behavior/config.json', 'behavior/fixtures/c2cpg/c2cpg.json', 'behavior/snapshots/c2cpg.json', 'cli.json', 'fuzz/corpus.json']) {
       assert.equal(result.violations.includes(`port parity mismatch ${rel}`), true, `expected mismatch ${rel}`);
     }
     assert.equal(result.matched, 31);
     assert.equal(result.total, 37);
+  });
+});
+
+test('comparePortBundles accepts only observed leaf divergences and rejects stale, malformed, multi-entry mismatch or unlisted snapshot differences', () => {
+  withTemp((directory) => {
+    const oracle = join(directory, 'oracle');
+    const candidate = join(directory, 'candidate');
+    const repo = join(directory, 'repo');
+    mkdirSync(oracle, { recursive: true });
+    mkdirSync(candidate, { recursive: true });
+    mkdirSync(repo, { recursive: true });
+    copyRel(oracle, portFixtureFiles());
+    const oracleGit = (args) => runProcess('git', ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', ...args], { cwd: oracle });
+    assert.equal(oracleGit(['init']).status, 0);
+    assert.equal(oracleGit(['add', '.']).status, 0);
+    assert.equal(oracleGit(['commit', '-m', 'oracle']).status, 0);
+    initCandidateRepo(repo);
+    writeCandidateFixture(oracle, candidate);
+    const oracleConfigPath = join(oracle, 'guardrails/contracts/behavior/config.json');
+    const setDivergences = (entries) => {
+      const config = JSON.parse(readFileSync(oracleConfigPath, 'utf8'));
+      config.divergences = entries;
+      writeFileSync(oracleConfigPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+    };
+    const writeCandidateSnapshot = (mutate) => {
+      const snapshot = readCandidateJson(candidate, 'behavior/snapshots/c2cpg.json');
+      mutate(snapshot);
+      writeCandidateFile(candidate, 'behavior/snapshots/c2cpg.json', snapshot);
+    };
+    const refreshManifest = () => {
+      const manifest = buildCandidateManifest(oracle, candidate, repo);
+      writeCandidateManifest(candidate, manifest);
+      return manifest;
+    };
+    const baseSnapshot = readCandidateJson(candidate, 'behavior/snapshots/c2cpg.json');
+    const callIndex = baseSnapshot.observables.resolvedCalls.length - 1;
+    const baseCode = baseSnapshot.observables.resolvedCalls[callIndex].code;
+    const expectedCode = `${typeof baseCode === 'string' ? baseCode : 'call'}Candidate`;
+    const entry = {
+      expected: expectedCode,
+      fixture: 'c2cpg',
+      id: 'RD-001',
+      pointer: `/observables/resolvedCalls/${callIndex}/code`,
+      reason: 'Approved candidate resolved-call difference for the oracle.'
+    };
+    setDivergences([entry]);
+    writeCandidateSnapshot((snapshot) => {
+      snapshot.observables.resolvedCalls[callIndex].code = expectedCode;
+    });
+    refreshManifest();
+    let result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.deepEqual(result.violations, []);
+    assert.equal(result.matched, 37);
+    assert.equal(result.total, 37);
+    assert.deepEqual(result.acceptedDivergences, ['RD-001']);
+    writeCandidateSnapshot((snapshot) => {
+      snapshot.observables.resolvedCalls[callIndex].code = 'zzzOtherCode';
+    });
+    refreshManifest();
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.equal(result.violations.includes('port parity divergence expected mismatch RD-001'), true);
+    assert.equal(result.matched, 36);
+    writeCandidateFixture(oracle, candidate);
+    refreshManifest();
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.equal(result.violations.includes('port parity divergence not observed RD-001'), true);
+    assert.equal(result.matched, 36);
+    writeCandidateFixture(oracle, candidate);
+    const reachIndex = baseSnapshot.observables.reachableBy.length - 1;
+    const entryTwo = {
+      expected: 'IDENTIFIER:zzzCandidate',
+      fixture: 'c2cpg',
+      id: 'RD-002',
+      pointer: `/observables/reachableBy/${reachIndex}`,
+      reason: 'Approved candidate reachable-by identity difference for the oracle.'
+    };
+    setDivergences([entry, entryTwo]);
+    writeCandidateSnapshot((snapshot) => {
+      snapshot.observables.resolvedCalls[callIndex].code = expectedCode;
+      snapshot.observables.reachableBy[reachIndex] = 'IDENTIFIER:zzzCandidate';
+    });
+    refreshManifest();
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.deepEqual(result.violations, []);
+    assert.deepEqual(result.acceptedDivergences, ['RD-001', 'RD-002']);
+    assert.equal(result.matched, 37);
+    setDivergences([]);
+    writeCandidateSnapshot((snapshot) => {
+      snapshot.observables.resolvedCalls[callIndex].code = 'zzzUnlistedCode';
+    });
+    refreshManifest();
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.equal(result.violations.includes('port parity mismatch behavior/snapshots/c2cpg.json'), true);
+    assert.equal(result.matched, 36);
+    setDivergences([]);
+    writeCandidateSnapshot((snapshot) => {
+      snapshot.extra = true;
+    });
+    refreshManifest();
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.equal(result.violations.includes('port parity invalid snapshot behavior/snapshots/c2cpg.json'), true);
+    writeCandidateFixture(oracle, candidate);
+    setDivergences([{ ...entry, pointer: '/nodes' }]);
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.equal(result.violations.includes('behavior divergence RD-001 pointer invalid'), true);
+    assert.equal(result.matched, 0);
+    writeCandidateFixture(oracle, candidate);
+    setDivergences([entry]);
+    writeCandidateSnapshot((snapshot) => {
+      snapshot.observables.resolvedCalls[callIndex].code = expectedCode;
+    });
+    const brokenManifest = refreshManifest();
+    brokenManifest.artifacts['behavior/snapshots/c2cpg.json'] = '0'.repeat(64);
+    writeCandidateManifest(candidate, brokenManifest);
+    result = comparePortBundles(oracle, candidate, { candidateRepo: repo });
+    assert.equal(result.violations.includes('port parity manifest hash mismatch behavior/snapshots/c2cpg.json'), true);
+    assert.equal(result.matched, 36);
   });
 });
 
