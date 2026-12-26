@@ -220,7 +220,9 @@
         "docs/plans/joern-coverage-95.md",
         "docs/plans/joern-coverage-95-reviews/00_consolidated_review_report.md",
         "docs/plans/joern-rust-port-contracts.md",
-        "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md"
+        "docs/plans/joern-rust-port-contracts-reviews/00_consolidated_review_report.md",
+        "docs/plans/joern-rust-live-differential.md",
+        "docs/plans/joern-rust-live-differential-reviews/00_consolidated_review_report.md"
       ],
       "check": [
         "node",

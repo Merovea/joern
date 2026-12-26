@@ -53,7 +53,21 @@
     "guardrails/contracts/port/config.json",
     "guardrails/scripts/check-port-oracle.mjs",
     "guardrails/scripts/check-port-parity.mjs",
-    "guardrails/scripts/test/port-contracts.test.mjs"
+    "guardrails/scripts/test/port-contracts.test.mjs",
+    "docs/plans/joern-rust-live-differential.md",
+    "docs/plans/joern-rust-live-differential-reviews/00_consolidated_review_report.md",
+    "guardrails/contracts/live-differential/config.json",
+    "guardrails/contracts/live-differential/divergences.json",
+    "guardrails/scripts/check-live-differential.mjs",
+    "guardrails/scripts/live-differential-config.mjs",
+    "guardrails/scripts/live-differential-lib.mjs",
+    "guardrails/scripts/live-differential-normalize.mjs",
+    "guardrails/scripts/live-differential-process.mjs",
+    "guardrails/scripts/live-differential-runtime.mjs",
+    "guardrails/scripts/live-differential-scala-provider.mjs",
+    "guardrails/scripts/live-differential-serialize.mjs",
+    "guardrails/scripts/test/live-differential.test.mjs",
+    "guardrails/scripts/test/live-differential-fixtures.mjs"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

@@ -761,6 +761,14 @@
     {
       "artifact": "guardrails/contracts/port/config.json",
       "check": "guardrails/scripts/check-port-oracle.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-rust-live-differential.md",
+      "check": "guardrails/scripts/check-planning.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/live-differential/config.json",
+      "check": "guardrails/scripts/check-live-differential.mjs"
     }
   ]
 }

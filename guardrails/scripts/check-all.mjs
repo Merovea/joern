@@ -2,6 +2,7 @@ import process from 'node:process';
 import { cliMain, fileExists, readJson, readText, ROOT } from './lib.mjs';
 import { checkPlanning } from './check-planning.mjs';
 import { checkPolicy } from './check-policy.mjs';
+import { validateLiveDifferentialContract } from './check-live-differential.mjs';
 import { checkTooling } from './check-tooling.mjs';
 import { checkContract } from './check-contract.mjs';
 import { checkPortOracle } from './check-port-oracle.mjs';
@@ -57,7 +58,8 @@ export function runFastChecks(root = ROOT, options = {}) {
     ['mutation', () => checkMutation(root)],
     ['inventory', () => checkInventory(root, { baseRef })],
     ['coverage-score', () => coverageScoreEntry(root)],
-    ['evidence', () => ({ violations: checkEvidence(root) })]
+    ['evidence', () => ({ violations: checkEvidence(root) })],
+    ['live-differential', () => validateLiveDifferentialContract(root, { baseRef })]
   ];
   const results = [];
   for (const [name, run] of entries) {

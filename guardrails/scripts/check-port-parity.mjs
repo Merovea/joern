@@ -25,7 +25,7 @@ export function isSafeRelativePath(value) {
   return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
 }
 
-function normalizeText(text) {
+export function normalizeText(text) {
   return normalizeLf(text).replaceAll('\r', '\n').replace(/\n*$/, '\n');
 }
 
@@ -69,21 +69,26 @@ function parseJsonString(state) {
   throw jsonError(state);
 }
 
-function parseJsonNumber(state) {
-  const match = /^-?(?:0|[1-9][0-9]*)/.exec(state.text.slice(state.index));
+function parseJsonNumber(state, options = {}) {
+  const pattern = options.allowFloats === true ? /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ : /^-?(?:0|[1-9][0-9]*)/;
+  const match = pattern.exec(state.text.slice(state.index));
   if (match === null) throw jsonError(state);
   state.index += match[0].length;
   if (state.index < state.text.length && /[0-9.eE+-]/.test(state.text[state.index])) throw jsonError(state);
   const value = Number(match[0]);
+  if (options.allowFloats === true) {
+    if (!Number.isFinite(value)) throw jsonError(state);
+    return value;
+  }
   if (!Number.isSafeInteger(value)) throw jsonError(state);
   return value;
 }
 
-function parseJsonValue(state) {
+function parseJsonValue(state, options) {
   skipJsonWhitespace(state);
   const char = state.text[state.index];
   if (char === '"') return parseJsonString(state);
-  if (char === '-' || (char !== undefined && char >= '0' && char <= '9')) return parseJsonNumber(state);
+  if (char === '-' || (char !== undefined && char >= '0' && char <= '9')) return parseJsonNumber(state, options);
   if (state.text.startsWith('true', state.index)) { state.index += 4; return true; }
   if (state.text.startsWith('false', state.index)) { state.index += 5; return false; }
   if (state.text.startsWith('null', state.index)) { state.index += 4; return null; }
@@ -93,7 +98,7 @@ function parseJsonValue(state) {
     skipJsonWhitespace(state);
     if (state.text[state.index] === ']') { state.index += 1; return items; }
     for (;;) {
-      items.push(parseJsonValue(state));
+      items.push(parseJsonValue(state, options));
       skipJsonWhitespace(state);
       if (state.text[state.index] === ',') { state.index += 1; continue; }
       if (state.text[state.index] === ']') { state.index += 1; return items; }
@@ -112,7 +117,7 @@ function parseJsonValue(state) {
       skipJsonWhitespace(state);
       if (state.text[state.index] !== ':') throw jsonError(state);
       state.index += 1;
-      const value = parseJsonValue(state);
+      const value = parseJsonValue(state, options);
       Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
       skipJsonWhitespace(state);
       if (state.text[state.index] === ',') { state.index += 1; continue; }
@@ -123,9 +128,9 @@ function parseJsonValue(state) {
   throw jsonError(state);
 }
 
-export function parseStrictJson(text, rel = 'json') {
+export function parseStrictJson(text, rel = 'json', options = {}) {
   const state = { text, rel, index: 0 };
-  const value = parseJsonValue(state);
+  const value = parseJsonValue(state, options);
   skipJsonWhitespace(state);
   if (state.index !== text.length) throw jsonError(state);
   return value;

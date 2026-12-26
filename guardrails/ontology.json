@@ -217,6 +217,17 @@
         "check": "guardrails/scripts/check-port-oracle.mjs"
       },
       "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
+    },
+    {
+      "id": "live-differential",
+      "unit": "same-input provider observations and divergence ledger",
+      "owner": "guardrails/contracts/live-differential/config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/live-differential/config.json",
+        "check": "guardrails/scripts/check-live-differential.mjs"
+      },
+      "invariant": "Both providers receive identical inputs, observations are normalized by the harness, and every divergence requires an exact ledger entry."
     }
   ]
 }
