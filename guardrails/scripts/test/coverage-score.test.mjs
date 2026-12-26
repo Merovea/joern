@@ -33,14 +33,14 @@ test('guardrail coverage score passes with measured repository floors', () => {
   const expected = {
     projects: [24, 24],
     testFiles: [886, 887],
-    guardrailTests: [19, 19],
+    guardrailTests: [21, 21],
     behaviorFrontends: [13, 13],
     portOracle: [9, 9],
     fuzzFrontends: [13, 13],
     cliProbes: [21, 22],
     querydbScanners: [37, 37],
-    closures: [20, 20],
-    ontology: [19, 19],
+    closures: [23, 23],
+    ontology: [21, 21],
     requiredDeepChecks: [6, 6]
   };
   for (const [id, [covered, total]] of Object.entries(expected)) {
@@ -124,7 +124,7 @@ test('standalone coverage-score CLI prints headline and canonical category lines
   assert.equal(result.stdout.includes('  testFiles: 886/887 99.8 / floor 99.8'), true);
   assert.equal(result.stdout.includes('  cliProbes: 21/22 95.4 / floor 95.4'), true);
   assert.equal(result.stdout.includes('  portOracle: 9/9 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  closures: 20/20 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  closures: 23/23 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  projects: 24/24 100.0 / floor 100.0'), true);
 });
 
@@ -148,7 +148,7 @@ test('category floor invariant requires every absolute and configured floor at l
 
 test('runFastChecks evaluates coverage-score and writes the summary artifact', () => {
   const results = runFastChecks(ROOT);
-  assert.equal(results.length, 15);
+  assert.equal(results.length, 17);
   const coverage = results.find((entry) => entry.name === 'coverage-score');
   assert.deepEqual(coverage.violations, []);
   assert.equal(coverage.summary.status, 'passed');

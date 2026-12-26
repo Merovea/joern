@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "lanes": [
+    {
+      "id": "fuzz",
+      "artifact": "fuzz.json",
+      "modes": [
+        "smoke",
+        "nightly"
+      ],
+      "budget": "fuzz"
+    },
+    {
+      "id": "dst",
+      "artifact": "dst.json",
+      "modes": [
+        "smoke",
+        "nightly"
+      ],
+      "budget": "dst"
+    },
+    {
+      "id": "property",
+      "artifact": "property.json",
+      "modes": [
+        "full"
+      ],
+      "budget": "property"
+    },
+    {
+      "id": "mutation",
+      "artifact": "mutation.json",
+      "modes": [
+        "smoke",
+        "full"
+      ],
+      "budget": "mutation"
+    },
+    {
+      "id": "model",
+      "artifact": "model.json",
+      "modes": [
+        "full"
+      ],
+      "budget": "model"
+    }
+  ],
+  "propertyIds": [
+    "canonical-json-determinism",
+    "dst-seed-contract",
+    "fuzz-corpus-bounded",
+    "fuzz-generated-determinism"
+  ],
+  "budgets": {
+    "fuzz": {
+      "maxWallMs": 7200000,
+      "maxPeakRssBytes": 4294967296,
+      "maxArtifactBytes": 16777216,
+      "maxCpgNodesPerInput": 1000000
+    },
+    "dst": {
+      "maxWallMs": 1800000,
+      "maxPeakRssBytes": 4294967296,
+      "maxArtifactBytes": 8388608
+    },
+    "property": {
+      "maxWallMs": 600000,
+      "maxPeakRssBytes": 1073741824,
+      "maxArtifactBytes": 1048576
+    },
+    "mutation": {
+      "maxWallMs": 7200000,
+      "maxPeakRssBytes": 4294967296,
+      "maxArtifactBytes": 1048576
+    },
+    "model": {
+      "maxWallMs": 180000,
+      "maxPeakRssBytes": 2147483648,
+      "maxArtifactBytes": 1048576
+    }
+  }
+}

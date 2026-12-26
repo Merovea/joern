@@ -23,8 +23,8 @@ const FRAMEWORK_SCANNERS = new Set(['Crew.scala', 'QueryTags.scala', 'QueryLangE
 const FRONTEND_CATEGORIES = new Set(['source', 'bytecode', 'binary', 'framework']);
 const BINARY_FRONTENDS = new Set(['ghidra2cpg']);
 const FRAMEWORK_FRONTENDS = new Set(['x2cpg']);
-const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 20, minConcepts: 19, minBinaries: 21 };
-const NODE_TEST_FILES_MIN = 19;
+const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 23, minConcepts: 21, minBinaries: 21 };
+const NODE_TEST_FILES_MIN = 21;
 const NODE_TEST_CASES_ABSOLUTE_MIN = 102;
 const NODE_TEST_PATTERN = /^\s*test\s*\(/gm;
 
