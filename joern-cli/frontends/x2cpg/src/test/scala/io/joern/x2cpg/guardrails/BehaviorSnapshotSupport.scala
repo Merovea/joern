@@ -577,13 +577,20 @@ object BehaviorSnapshotSupport {
   private def propertyStringOrNull(properties: ujson.Obj, name: String): ujson.Value =
     properties.value.get(name).collect { case ujson.Str(value) => ujson.Str(value) }.getOrElse(ujson.Null)
 
-  private def resolvedCalls(cpg: Cpg, callNodes: List[Call], nodeInfoById: Map[Long, NodeInfo]): List[ujson.Obj] = {
+  private def resolvedCalls(
+    cpg: Cpg,
+    callNodes: List[Call],
+    nodeInfoById: Map[Long, NodeInfo],
+    projectPaths: List[String]
+  ): List[ujson.Obj] = {
     val resolver = new PinnedCallResolver(cpg)
     val records  = callNodes.map { call =>
       val properties     = nodeInfoById(call.id()).properties
-      val noResolveNames = call.callee(NoResolve).l.map(_.fullName)
-      val resolverNames  = call.callee(resolver).l.map(_.fullName)
-      val unresolved     = resolver.getUnresolvedMethodFullNames(call).toList
+      val noResolveNames =
+        call.callee(NoResolve).l.map(method => normalizeManifestPaths(method.fullName, projectPaths))
+      val resolverNames = call.callee(resolver).l.map(method => normalizeManifestPaths(method.fullName, projectPaths))
+      val unresolved    =
+        resolver.getUnresolvedMethodFullNames(call).toList.map(name => normalizeManifestPaths(name, projectPaths))
       ujson.Obj(
         "calleesNoResolve"    -> stringArray(noResolveNames),
         "calleesResolver"     -> stringArray(resolverNames),
@@ -759,14 +766,21 @@ object BehaviorSnapshotSupport {
     if (fixtureValue.dataflow) require(flows.nonEmpty, s"${fixtureValue.id} dataflow fixture produced no flows")
     val callNodes   = storedNodes.collect { case call: Call => call }
     val observables = ujson.Obj(
-      "cdg"           -> ujson.Arr.from(edgeProjection(edges, "CDG", withProperty = false)),
-      "cfg"           -> ujson.Arr.from(edgeProjection(edges, "CFG", withProperty = false)),
-      "dominate"      -> ujson.Arr.from(edgeProjection(edges, "DOMINATE", withProperty = false)),
-      "pdg"           -> ujson.Arr.from(edgeProjection(edges, "REACHING_DEF", withProperty = true)),
-      "postDominate"  -> ujson.Arr.from(edgeProjection(edges, "POST_DOMINATE", withProperty = false)),
-      "reachableBy"   -> ujson.Arr.from(observations.reachableBy.filter(_.nonEmpty).distinct.sorted.map(ujson.Str(_))),
-      "resolvedCalls" -> ujson.Arr.from(resolvedCalls(cpg, callNodes, nodeInfoById)),
-      "semantics"     -> ujson.Arr(validateSemantics(observations.semantics, projectValue.semantics.regex, flows)),
+      "cdg"          -> ujson.Arr.from(edgeProjection(edges, "CDG", withProperty = false)),
+      "cfg"          -> ujson.Arr.from(edgeProjection(edges, "CFG", withProperty = false)),
+      "dominate"     -> ujson.Arr.from(edgeProjection(edges, "DOMINATE", withProperty = false)),
+      "pdg"          -> ujson.Arr.from(edgeProjection(edges, "REACHING_DEF", withProperty = true)),
+      "postDominate" -> ujson.Arr.from(edgeProjection(edges, "POST_DOMINATE", withProperty = false)),
+      "reachableBy"  -> ujson.Arr.from(
+        observations.reachableBy
+          .filter(_.nonEmpty)
+          .map(normalizeManifestPaths(_, projectPaths))
+          .distinct
+          .sorted
+          .map(ujson.Str(_))
+      ),
+      "resolvedCalls"   -> ujson.Arr.from(resolvedCalls(cpg, callNodes, nodeInfoById, projectPaths)),
+      "semantics"       -> ujson.Arr(validateSemantics(observations.semantics, projectValue.semantics.regex, flows)),
       "sourceLocations" -> ujson.Arr.from(sourceLocations(nodeRecords))
     )
     ujson.Obj(

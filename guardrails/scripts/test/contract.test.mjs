@@ -428,6 +428,10 @@ test('checkContract rejects edge endpoint metadata drift, missing endpoint metad
       snapshot.observables.reachableBy = [];
     }, 'snapshot c2cpg observables reachableBy invalid');
     assertSnapshotViolation((snapshot) => {
+      const call = snapshot.observables.resolvedCalls.find((record) => record.calleesNoResolve.length > 0);
+      call.calleesNoResolve = ['src\\Main.c::main'];
+    }, 'snapshot c2cpg contains native path separator src\\Main.c');
+    assertSnapshotViolation((snapshot) => {
       snapshot.errorInputs[0].path = 'src/Other.c';
     }, 'snapshot c2cpg errorInputs invalid');
     assertSnapshotViolation((snapshot) => {

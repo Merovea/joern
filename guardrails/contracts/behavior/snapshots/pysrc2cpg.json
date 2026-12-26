@@ -8900,10 +8900,10 @@
       },
       {
         "calleesNoResolve": [
-          "src\\Helper.py:<module>.helperIdentity"
+          "src/Helper.py:<module>.helperIdentity"
         ],
         "calleesResolver": [
-          "src\\Helper.py:<module>.helperIdentity"
+          "src/Helper.py:<module>.helperIdentity"
         ],
         "code": "helperIdentity(1)",
         "methodFullName": "src/Helper.py:<module>.helperIdentity",
@@ -8912,10 +8912,10 @@
       },
       {
         "calleesNoResolve": [
-          "src\\Main.py:<module>.sanitize"
+          "src/Main.py:<module>.sanitize"
         ],
         "calleesResolver": [
-          "src\\Main.py:<module>.sanitize"
+          "src/Main.py:<module>.sanitize"
         ],
         "code": "sanitize(value)",
         "methodFullName": "src/Main.py:<module>.sanitize",

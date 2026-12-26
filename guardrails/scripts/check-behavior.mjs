@@ -100,6 +100,15 @@ export function containsForbiddenSnapshotValue(value) {
   return false;
 }
 
+function containsNativeManifestPath(value, nativePaths) {
+  if (typeof value === 'string') return nativePaths.some((nativePath) => value.includes(nativePath));
+  if (Array.isArray(value)) return value.some((item) => containsNativeManifestPath(item, nativePaths));
+  if (isPlainObject(value)) {
+    return Object.keys(value).some((key) => containsNativeManifestPath(key, nativePaths) || containsNativeManifestPath(value[key], nativePaths));
+  }
+  return false;
+}
+
 function isSafeCanonicalValue(value) {
   if (value === null || typeof value === 'boolean') return true;
   if (typeof value === 'number') return Number.isSafeInteger(value);
@@ -639,6 +648,15 @@ function validateSnapshot(fixture, snapshot, schema, manifest, violations) {
   if (snapshot.version !== 3) violations.push(`snapshot ${fixture.id} version must be 3`);
   if (snapshot.id !== fixture.id || snapshot.frontend !== fixture.frontend || snapshot.language !== fixture.language) {
     violations.push(`snapshot ${fixture.id} identity mismatch`);
+  }
+  if (manifest !== null) {
+    for (const file of manifest.files ?? []) {
+      if (!isPlainObject(file) || typeof file.path !== 'string' || !file.path.includes('/')) continue;
+      const nativePath = file.path.replaceAll('/', '\\');
+      if (containsNativeManifestPath(snapshot, [nativePath])) {
+        violations.push(`snapshot ${fixture.id} contains native path separator ${nativePath}`);
+      }
+    }
   }
   const nodes = validateNodes(fixture, snapshot, schema, violations);
   validateCountMap(fixture, snapshot, 'nodeCounts', nodes.counts, violations);

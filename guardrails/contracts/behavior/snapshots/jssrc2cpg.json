@@ -10530,10 +10530,10 @@
       },
       {
         "calleesNoResolve": [
-          "src\\Main.js::program:helperIdentity"
+          "src/Main.js::program:helperIdentity"
         ],
         "calleesResolver": [
-          "src\\Main.js::program:helperIdentity"
+          "src/Main.js::program:helperIdentity"
         ],
         "code": "helperIdentity(1)",
         "methodFullName": "src/Main.js::program:helperIdentity",
@@ -10542,10 +10542,10 @@
       },
       {
         "calleesNoResolve": [
-          "src\\Main.js::program:sanitize"
+          "src/Main.js::program:sanitize"
         ],
         "calleesResolver": [
-          "src\\Main.js::program:sanitize"
+          "src/Main.js::program:sanitize"
         ],
         "code": "sanitize(value)",
         "methodFullName": "src/Main.js::program:sanitize",
@@ -10554,10 +10554,10 @@
       },
       {
         "calleesNoResolve": [
-          "src\\Main.js::program:sinkSanitized"
+          "src/Main.js::program:sinkSanitized"
         ],
         "calleesResolver": [
-          "src\\Main.js::program:sinkSanitized"
+          "src/Main.js::program:sinkSanitized"
         ],
         "code": "sinkSanitized(clean)",
         "methodFullName": "src/Main.js::program:sinkSanitized",
@@ -10566,10 +10566,10 @@
       },
       {
         "calleesNoResolve": [
-          "src\\Minimal.js::program:sink"
+          "src/Minimal.js::program:sink"
         ],
         "calleesResolver": [
-          "src\\Minimal.js::program:sink"
+          "src/Minimal.js::program:sink"
         ],
         "code": "sink(value)",
         "methodFullName": "src/Minimal.js::program:sink",
