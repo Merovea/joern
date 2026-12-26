@@ -174,7 +174,11 @@ export function runFuzzNightly(root = ROOT, options = {}) {
   const violations = [...evaluated.violations];
   if (result.missing) violations.push('sbt command not found');
   else if (result.timedOut) violations.push('fuzz nightly sbt run timed out');
-  else if (result.status !== 0) violations.push(`fuzz nightly sbt run exited ${result.status}`);
+  else if (result.status !== 0) {
+    violations.push(`fuzz nightly sbt run exited ${result.status}`);
+    if (result.stdout) process.stderr.write(result.stdout);
+    if (result.stderr) process.stderr.write(result.stderr);
+  }
   const report = { ...evaluated.report, status: violations.length === 0 ? 'passed' : 'failed', violations };
   writeJson(root, SUMMARY_PATH, report);
   return { violations, report, commands };
