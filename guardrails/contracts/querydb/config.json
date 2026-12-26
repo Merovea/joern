@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "traversal": "traversal.json",
+  "canonical": {
+    "label": "METHOD",
+    "input": {
+      "FILENAME": "C:\\demo\\Fixture.java",
+      "LINE_NUMBER": 3,
+      "NAME": "demo",
+      "ORDER": -1
+    },
+    "output": {
+      "FILENAME": "Fixture.java",
+      "LINE_NUMBER": 3,
+      "NAME": "demo"
+    },
+    "canonicalJson": "{\"label\":\"METHOD\",\"properties\":{\"FILENAME\":\"Fixture.java\",\"LINE_NUMBER\":3,\"NAME\":\"demo\"}}"
+  },
+  "scanners": [
+    {
+      "id": "android/ArbitraryFileWrites",
+      "language": "android",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "broadcast-to-file-write"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/ArbitraryFileWrites/AndroidManifest.xml",
+        "fixtures/android/ArbitraryFileWrites/MainActivity.java",
+        "fixtures/android/ArbitraryFileWrites/WriteFileBroadcastReceiver.java"
+      ],
+      "expected": "expected/android/ArbitraryFileWrites.json"
+    },
+    {
+      "id": "android/ExternalStorage",
+      "language": "android",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "external-storage-to-dex-classloader"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/ExternalStorage/AndroidManifest.xml",
+        "fixtures/android/ExternalStorage/DexClassLoaderActivity.java"
+      ],
+      "expected": "expected/android/ExternalStorage.json"
+    },
+    {
+      "id": "android/Intents",
+      "language": "android",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "intent-to-runtime-exec"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/Intents/AndroidManifest.xml",
+        "fixtures/android/Intents/DeepLinkActivity.java"
+      ],
+      "expected": "expected/android/Intents.json"
+    },
+    {
+      "id": "android/JavaScriptInterface",
+      "language": "android",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "insecure-load-url-to-exec"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/JavaScriptInterface/AndroidManifest.xml",
+        "fixtures/android/JavaScriptInterface/JavaScriptBridge.java",
+        "fixtures/android/JavaScriptInterface/MainActivity.java"
+      ],
+      "expected": "expected/android/JavaScriptInterface.json"
+    },
+    {
+      "id": "android/Misconfigurations",
+      "language": "android",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "manifest-backup-enabled",
+        "tap-jacking",
+        "vuln-prng-android-v16_18"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/Misconfigurations/AndroidManifest.xml",
+        "fixtures/android/Misconfigurations/SomeActivity.kt",
+        "fixtures/android/Misconfigurations/build.gradle"
+      ],
+      "expected": "expected/android/Misconfigurations.json"
+    },
+    {
+      "id": "android/RootDetection",
+      "language": "android",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "root-detection-via-file-checks"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/RootDetection/RootDetectionActivity.kt"
+      ],
+      "expected": "expected/android/RootDetection.json"
+    },
+    {
+      "id": "android/UnprotectedAppParts",
+      "language": "android",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "intent-redirection"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/UnprotectedAppParts/UnprotectedAppParts.kt"
+      ],
+      "expected": "expected/android/UnprotectedAppParts.json"
+    },
+    {
+      "id": "android/UnsafeReflection",
+      "language": "android",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "fragment-injection"
+      ],
+      "fixtureFiles": [
+        "fixtures/android/UnsafeReflection/SomeActivity.kt",
+        "fixtures/android/UnsafeReflection/build.gradle"
+      ],
+      "expected": "expected/android/UnsafeReflection.json"
+    },
+    {
+      "id": "c/CopyLoops",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "copy-loop"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/CopyLoops/Fixture.c"
+      ],
+      "expected": "expected/c/CopyLoops.json"
+    },
+    {
+      "id": "c/CredentialDrop",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "setgid-without-setgroups",
+        "setuid-without-setgid"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/CredentialDrop/Fixture.c"
+      ],
+      "expected": "expected/c/CredentialDrop.json"
+    },
+    {
+      "id": "c/DangerousFunctions",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "call-to-gets",
+        "call-to-getwd",
+        "call-to-scanf",
+        "call-to-strcat",
+        "call-to-strcpy",
+        "call-to-strtok",
+        "format-controlled-printf"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/DangerousFunctions/Fixture.c"
+      ],
+      "expected": "expected/c/DangerousFunctions.json"
+    },
+    {
+      "id": "c/FileOpRace",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "file-operation-race"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/FileOpRace/Fixture.c"
+      ],
+      "expected": "expected/c/FileOpRace.json"
+    },
+    {
+      "id": "c/HeapBasedOverflow",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "malloc-memcpy-int-overflow"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/HeapBasedOverflow/Fixture.c"
+      ],
+      "expected": "expected/c/HeapBasedOverflow.json"
+    },
+    {
+      "id": "c/IntegerTruncations",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "strlen-truncation"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/IntegerTruncations/Fixture.c"
+      ],
+      "expected": "expected/c/IntegerTruncations.json"
+    },
+    {
+      "id": "c/Metrics",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "multiple-returns",
+        "too-high-complexity",
+        "too-long",
+        "too-many-loops",
+        "too-many-params",
+        "too-nested"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/Metrics/Fixture.c"
+      ],
+      "expected": "expected/c/Metrics.json"
+    },
+    {
+      "id": "c/MissingLengthCheck",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "constant-array-access-no-check"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/MissingLengthCheck/Fixture.c"
+      ],
+      "expected": "expected/c/MissingLengthCheck.json"
+    },
+    {
+      "id": "c/NullTermination",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "strncpy-no-null-term"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/NullTermination/Fixture.c"
+      ],
+      "expected": "expected/c/NullTermination.json"
+    },
+    {
+      "id": "c/RetvalChecks",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "unchecked-read-recv-malloc"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/RetvalChecks/Fixture.c"
+      ],
+      "expected": "expected/c/RetvalChecks.json"
+    },
+    {
+      "id": "c/SignedLeftShift",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "signed-left-shift"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/SignedLeftShift/Fixture.c"
+      ],
+      "expected": "expected/c/SignedLeftShift.json"
+    },
+    {
+      "id": "c/SocketApi",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "socket-send"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/SocketApi/Fixture.c"
+      ],
+      "expected": "expected/c/SocketApi.json"
+    },
+    {
+      "id": "c/UseAfterFree",
+      "language": "c",
+      "frontend": "c2cpg",
+      "queries": [
+        "free-field-no-reassign",
+        "free-follows-value-reuse",
+        "free-returned-value"
+      ],
+      "fixtureFiles": [
+        "fixtures/c/UseAfterFree/Fixture.c"
+      ],
+      "expected": "expected/c/UseAfterFree.json"
+    },
+    {
+      "id": "ghidra/DangerousFunctions",
+      "language": "ghidra",
+      "frontend": "c2cpg",
+      "queries": [
+        "call-to-strcpy-ghidra"
+      ],
+      "fixtureFiles": [
+        "fixtures/ghidra/DangerousFunctions/Fixture.c"
+      ],
+      "expected": "expected/ghidra/DangerousFunctions.json"
+    },
+    {
+      "id": "ghidra/UserInputIntoDangerousFunctions",
+      "language": "ghidra",
+      "frontend": "c2cpg",
+      "queries": [
+        "getenv-to-strcpy"
+      ],
+      "fixtureFiles": [
+        "fixtures/ghidra/UserInputIntoDangerousFunctions/Fixture.c"
+      ],
+      "expected": "expected/ghidra/UserInputIntoDangerousFunctions.json"
+    },
+    {
+      "id": "java/CertificateChecks",
+      "language": "java",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "ineffective-certificate-check"
+      ],
+      "fixtureFiles": [
+        "fixtures/java/CertificateChecks/Fixture.java"
+      ],
+      "expected": "expected/java/CertificateChecks.json"
+    },
+    {
+      "id": "java/CrossSiteScripting",
+      "language": "java",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "xss-servlet"
+      ],
+      "fixtureFiles": [
+        "fixtures/java/CrossSiteScripting/HttpServletRequest.java",
+        "fixtures/java/CrossSiteScripting/HttpServletResponse.java",
+        "fixtures/java/CrossSiteScripting/Servlet.java"
+      ],
+      "expected": "expected/java/CrossSiteScripting.json"
+    },
+    {
+      "id": "java/CryptographyMisuse",
+      "language": "java",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "low-pbe-key-iterations",
+        "unsafe-crypto-hash-algo"
+      ],
+      "fixtureFiles": [
+        "fixtures/java/CryptographyMisuse/Fixture.java"
+      ],
+      "expected": "expected/java/CryptographyMisuse.json"
+    },
+    {
+      "id": "java/DangerousFunctions",
+      "language": "java",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "call-to-exec"
+      ],
+      "fixtureFiles": [
+        "fixtures/java/DangerousFunctions/Fixture.java"
+      ],
+      "expected": "expected/java/DangerousFunctions.json"
+    },
+    {
+      "id": "java/SQLInjection",
+      "language": "java",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "sql-injection"
+      ],
+      "fixtureFiles": [
+        "fixtures/java/SQLInjection/Controller.java",
+        "fixtures/java/SQLInjection/ModelAndView.java"
+      ],
+      "expected": "expected/java/SQLInjection.json"
+    },
+    {
+      "id": "java/SpringExpressionLanguageInjection",
+      "language": "java",
+      "frontend": "javasrc2cpg",
+      "queries": [
+        "Spring-Expression-Language-Injection"
+      ],
+      "fixtureFiles": [
+        "fixtures/java/SpringExpressionLanguageInjection/Fixture.java"
+      ],
+      "expected": "expected/java/SpringExpressionLanguageInjection.json"
+    },
+    {
+      "id": "kotlin/NetworkCommunication",
+      "language": "kotlin",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "usage-of-nop-trust-manager"
+      ],
+      "fixtureFiles": [
+        "fixtures/kotlin/NetworkCommunication/Fixture.kt"
+      ],
+      "expected": "expected/kotlin/NetworkCommunication.json"
+    },
+    {
+      "id": "kotlin/NetworkProtocols",
+      "language": "kotlin",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "usage-of-insecure-protocol"
+      ],
+      "fixtureFiles": [
+        "fixtures/kotlin/NetworkProtocols/Fixture.kt"
+      ],
+      "expected": "expected/kotlin/NetworkProtocols.json"
+    },
+    {
+      "id": "kotlin/PathTraversals",
+      "language": "kotlin",
+      "frontend": "kotlin2cpg",
+      "queries": [
+        "unzip-directory-traversal"
+      ],
+      "fixtureFiles": [
+        "fixtures/kotlin/PathTraversals/Fixture.kt"
+      ],
+      "expected": "expected/kotlin/PathTraversals.json"
+    },
+    {
+      "id": "php/MagicHash",
+      "language": "php",
+      "frontend": "php2cpg",
+      "queries": [
+        "magic-hash"
+      ],
+      "fixtureFiles": [
+        "fixtures/php/MagicHash/Fixture.php"
+      ],
+      "expected": "expected/php/MagicHash.json"
+    },
+    {
+      "id": "php/PhpJoern",
+      "language": "php",
+      "frontend": "php2cpg",
+      "queries": [
+        "phpjoern_cmdi",
+        "phpjoern_codei",
+        "phpjoern_sqli",
+        "phpjoern_uuf",
+        "phpjoern_xss"
+      ],
+      "fixtureFiles": [
+        "fixtures/php/PhpJoern/Fixture.php"
+      ],
+      "expected": "expected/php/PhpJoern.json"
+    },
+    {
+      "id": "php/SQLInjection",
+      "language": "php",
+      "frontend": "php2cpg",
+      "queries": [
+        "php-sql-injection"
+      ],
+      "fixtureFiles": [
+        "fixtures/php/SQLInjection/Fixture.php"
+      ],
+      "expected": "expected/php/SQLInjection.json"
+    },
+    {
+      "id": "php/ShellExec",
+      "language": "php",
+      "frontend": "php2cpg",
+      "queries": [
+        "shell-exec"
+      ],
+      "fixtureFiles": [
+        "fixtures/php/ShellExec/Fixture.php"
+      ],
+      "expected": "expected/php/ShellExec.json"
+    },
+    {
+      "id": "php/TwigTemplateInjection",
+      "language": "php",
+      "frontend": "php2cpg",
+      "queries": [
+        "twig-template-injection"
+      ],
+      "fixtureFiles": [
+        "fixtures/php/TwigTemplateInjection/Fixture.php"
+      ],
+      "expected": "expected/php/TwigTemplateInjection.json"
+    }
+  ]
+}

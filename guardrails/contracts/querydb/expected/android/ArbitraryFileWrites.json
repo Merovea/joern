@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "scanner": "android/ArbitraryFileWrites",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/ArbitraryFileWrites/AndroidManifest.xml",
+      "sha256": "8713fae359ee6d15ee47080c19f81c6be008c515a2e2894c57ebb32d8cd8d059"
+    },
+    {
+      "path": "fixtures/android/ArbitraryFileWrites/MainActivity.java",
+      "sha256": "2e8c0a78dd8b1dff780ddc14512dafe1cd9113c600973c8fbf0bddd7287d9917"
+    },
+    {
+      "path": "fixtures/android/ArbitraryFileWrites/WriteFileBroadcastReceiver.java",
+      "sha256": "e876b65d9639e71465206672b4da47111757654ede7b177c3d8eb248bf299be3"
+    }
+  ],
+  "queries": [
+    {
+      "name": "broadcast-to-file-write",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "outputStream.write(strToBytes)",
+            "COLUMN_NUMBER": 13,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 22,
+            "METHOD_FULL_NAME": "java.io.FileOutputStream.write:void(byte[])",
+            "NAME": "write",
+            "ORDER": 8,
+            "SIGNATURE": "void(byte[])",
+            "TYPE_FULL_NAME": "void"
+          }
+        }
+      ]
+    }
+  ]
+}

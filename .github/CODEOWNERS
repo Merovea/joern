@@ -8,3 +8,4 @@ package-lock.json @Merovea
 docs/plans/joern-deep-pr-checks* @Merovea
 docs/plans/joern-coverage-95* @Merovea
 docs/plans/joern-rust-port-contracts* @Merovea
+docs/plans/joern-rust-querydb-oracle* @Merovea

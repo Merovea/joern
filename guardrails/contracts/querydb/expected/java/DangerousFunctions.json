@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scanner": "java/DangerousFunctions",
+  "language": "java",
+  "fixtures": [
+    {
+      "path": "fixtures/java/DangerousFunctions/Fixture.java",
+      "sha256": "efb0557c6af0e52648fe13da58cad2e6ab147ab520dbcddbe7faa72f02ca488c"
+    }
+  ],
+  "queries": [
+    {
+      "name": "call-to-exec",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "java.lang.Runtime.getRuntime().exec(\"ls\")",
+            "COLUMN_NUMBER": 5,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 3,
+            "METHOD_FULL_NAME": "java.lang.Runtime.exec:java.lang.Process(java.lang.String)",
+            "NAME": "exec",
+            "ORDER": 1,
+            "SIGNATURE": "java.lang.Process(java.lang.String)",
+            "TYPE_FULL_NAME": "java.lang.Process"
+          }
+        }
+      ]
+    }
+  ]
+}

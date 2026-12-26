@@ -20,6 +20,8 @@ TLC jars fetched with SHA-256 verification.
 - `npm run guardrails:coverage`
 - `npm run merge:check -- <pr>`
 - `node guardrails/scripts/check-port-oracle.mjs`
+- `node guardrails/scripts/check-querydb-oracle.mjs`
+- `node guardrails/scripts/check-querydb-oracle.mjs --candidate-results <dir>`
 - `node guardrails/scripts/check-port-parity.mjs --export <dir>`
 - `node guardrails/scripts/check-port-parity.mjs --candidate <dir> --candidate-repo <repo>`
 
@@ -44,16 +46,29 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
 - `guardrails/contracts/port/config.json` declares the nine local port contract layers, their provider-neutral
   shared artifacts and the Rust provider check declaration; `guardrails/scripts/check-port-oracle.mjs` validates
   that declaration and delegates every layer to its authoritative validator, and
-  `guardrails/scripts/check-port-parity.mjs` exports the deterministic 37-artifact oracle bundle and compares a
+  `guardrails/scripts/check-port-parity.mjs` exports the deterministic 126-artifact oracle bundle and compares a
   candidate bundle with a provenance manifest. The `portOracle` coverage category measures local Scala contract
   layer validity only; it is not Rust candidate readiness and does not execute a candidate implementation.
+- `guardrails/contracts/querydb/config.json`, `traversal.json`, `fixtures/` and `expected/` own the provider-neutral
+  querydb oracle: 37 querydb bundles as 35 frontend-native bundles plus 2 Ghidra bundles exercised at query level over
+  C source fixtures, 50 standalone fixtures (49 scanner fixtures plus one traversal fixture), 37 expected evidence
+  files covering 58 queries with 56 required non-empty queries and two pinned allowed-empty queries, a canonical
+  normalization vector, and eight traversal/query-engine semantic expectations. `guardrails/scripts/check-querydb-oracle.mjs`
+  validates the oracle and compares 38 candidate result files (37 scanner files plus one traversal result file) against
+  expected evidence; `querydb/src/test/scala/io/joern/querydb/guardrails/` binds the Scala query bundles to the
+  fixtures, expected files, traversal expectations and fixture digests. The comparator is offline and has no
+  in-pipeline candidate fixture; the Kotlin variant of `android/ArbitraryFileWrites` and Ghidra binary frontend
+  execution remain roadmap work.
 - `guardrails/statecharts/workspace-project.json` owns the workspace project lifecycle and generates the TLA+ model.
 - `guardrails/fuzz/config.json` and `corpus.json` own seeded hostile source and Jimple bytecode inputs.
 - `guardrails/chaos/scenarios.json` owns workspace, loader, CPG, and loopback network fault handlers.
 - `guardrails/dst/config.json` and `guardrails/dst/README.md` own deterministic scheduling and network fault scope.
 - `guardrails/mutation/config.json` owns the smoke and full mutation manifests, score floor 80, and execution coverage floor 100.
 - `guardrails/inventory.json` and `guardrails/thresholds.json` own projects, frontends, querydb scanners, CLI probes,
-  closures, and test/coverage/fuzz/DST/model/guardrail-coverage floors.
+  closures, and test/coverage/fuzz/DST/model/guardrail-coverage floors. `guardrails fast` runs 16 checks, adding
+  `querydb-oracle` after `contract`; the querydb port layer composes Scala provider inventory validation with
+  `validateQuerydbOracle` and additive floors for 50 fixtures, 58 expected queries, 56 non-empty queries and 8 traversal
+  cases.
 - `guardrails/scripts/check-coverage-score.mjs` writes `guardrails/reports/coverage-score/summary.json`. Its headline
   is the weakest evidence-surface percentage with an informational average and explicit uncovered debt; `coverage`
   alone still refers to JaCoCo line and branch coverage. Current categories include `portOracle`, which must report
@@ -75,12 +90,7 @@ validation lane is implemented in this repository.
 
 ## Rust port roadmap
 
-The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository
-and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay
-parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips,
-console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation
-lanes, performance budgets, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` for the exact
-not-yet-covered list.
+The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`), TLA+/cfg artifacts, and the provider-neutral querydb/traversal oracle (config, traversal expectations, 50 querydb fixtures, and 37 expected evidence files; 126 artifacts total). Remaining Rust-readiness work stays outside this PR: a real Rust provider repository and checks, live differential execution, an in-pipeline candidate result bundle, the Kotlin `android/ArbitraryFileWrites` oracle variant, Ghidra binary frontend parity, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay parity for all frontends, full traversal DSL corpus, CLI behavior and serialization round-trips, console/REPL/script/plugin/workspace/frontend-server/config/API contracts, differential fuzz/DST/property/mutation lanes, performance budgets, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` and `docs/plans/joern-rust-querydb-oracle.md` for exact coverage boundaries.
 
 ## Coverage scope
 

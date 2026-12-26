@@ -8,7 +8,7 @@ const EDGE_RECORD_KEYS = ['dst', 'label', 'property', 'src'];
 const SNAPSHOT_EXCLUSIONS = new Map([['META_DATA', new Set(['HASH', 'ROOT'])]]);
 const FORMAL_TYPE_PATTERN = /^(Bool|Byte|Short|Int|Long|Float|Double|String|Ref|Nothing)Type(WithDefault)?$/;
 const FORMAL_QUANTITY_PATTERN = /^(QtyNone|QtyOne|QtyOption|QtyMulti)$/;
-const FORBIDDEN_SNAPSHOT_VALUE_PATTERNS = [
+export const FORBIDDEN_SNAPSHOT_VALUE_PATTERNS = [
   /(?:^|[\s"'(=,:;])[A-Za-z]:[\\/]/,
   /(?:^|[\s"'(=,:;])\/(?:Users|home|tmp|var\/folders)\//,
   /(?:^|[\\/])users[\\/]/i,

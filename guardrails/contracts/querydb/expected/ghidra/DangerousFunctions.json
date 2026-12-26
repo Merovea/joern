@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "scanner": "ghidra/DangerousFunctions",
+  "language": "ghidra",
+  "fixtures": [
+    {
+      "path": "fixtures/ghidra/DangerousFunctions/Fixture.c",
+      "sha256": "f7faf264e27f98477bf51223256f1e9dc51527efca0c1095b67f69ec87c84c1a"
+    }
+  ],
+  "queries": [
+    {
+      "name": "call-to-strcpy-ghidra",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "strcpy(dest, src)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "strcpy",
+            "NAME": "strcpy",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "strncpy(dest, src, size)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 3,
+            "METHOD_FULL_NAME": "strncpy",
+            "NAME": "strncpy",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

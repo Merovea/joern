@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "scanner": "c/FileOpRace",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/FileOpRace/Fixture.c",
+      "sha256": "0221231a4fc05807a4c3663a22375c63d18a47aa4f574d63d1868c50a2315a71"
+    }
+  ],
+  "queries": [
+    {
+      "name": "file-operation-race",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "chmod(path, 0)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "chmod",
+            "NAME": "chmod",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "rename(path, \"new/path\")",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 3,
+            "METHOD_FULL_NAME": "rename",
+            "NAME": "rename",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

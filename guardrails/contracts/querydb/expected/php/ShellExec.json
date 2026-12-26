@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scanner": "php/ShellExec",
+  "language": "php",
+  "fixtures": [
+    {
+      "path": "fixtures/php/ShellExec/Fixture.php",
+      "sha256": "44831f6d9efdaf0f393b335a81c4a25ed84f964d6c502e03e9dd496b5565369a"
+    }
+  ],
+  "queries": [
+    {
+      "name": "shell-exec",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"cmd\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

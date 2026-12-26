@@ -2,10 +2,12 @@ import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFil
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { isDeepStrictEqual } from 'node:util';
-import { cliMain, fileExists, normalizeLf, readText, ROOT, runProcess, sha256Bytes, violationsToError } from './lib.mjs';
+import { cliMain, fileExists, isSafeRelativePath, normalizeText, parseStrictJson, ROOT, readText, runProcess, sha256Bytes, violationsToError } from './lib.mjs';
 import { bundleArtifacts, checkPortOracle } from './check-port-oracle.mjs';
 
-const TOTAL_ARTIFACTS = 37;
+export { isSafeRelativePath, parseStrictJson };
+
+const TOTAL_ARTIFACTS = 126;
 const MANIFEST_PATH = 'manifest.json';
 const USAGE = 'usage: check-port-parity.mjs --candidate <dir> --candidate-repo <repo> | --export <dir>';
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
@@ -18,117 +20,6 @@ function isPlainObject(value) {
 
 function fieldKeysEqual(value, expectedKeys) {
   return isPlainObject(value) && isDeepStrictEqual(Object.keys(value).sort(), [...expectedKeys].sort());
-}
-
-export function isSafeRelativePath(value) {
-  if (typeof value !== 'string' || value === '' || value.includes('\\') || value.startsWith('/') || /^[A-Za-z]:/.test(value)) return false;
-  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
-}
-
-function normalizeText(text) {
-  return normalizeLf(text).replaceAll('\r', '\n').replace(/\n*$/, '\n');
-}
-
-function jsonError(state) {
-  return new Error(`port parity invalid JSON ${state.rel}`);
-}
-
-function skipJsonWhitespace(state) {
-  while (state.index < state.text.length && ' \t\n\r'.includes(state.text[state.index])) state.index += 1;
-}
-
-function parseJsonString(state) {
-  if (state.text[state.index] !== '"') throw jsonError(state);
-  state.index += 1;
-  let output = '';
-  while (state.index < state.text.length) {
-    const char = state.text[state.index];
-    state.index += 1;
-    if (char === '"') return output;
-    if (char !== '\\') {
-      if (char.charCodeAt(0) < 0x20) throw jsonError(state);
-      output += char;
-      continue;
-    }
-    if (state.index >= state.text.length) throw jsonError(state);
-    const escape = state.text[state.index];
-    state.index += 1;
-    if (escape === '"' || escape === '\\' || escape === '/') output += escape;
-    else if (escape === 'b') output += '\b';
-    else if (escape === 'f') output += '\f';
-    else if (escape === 'n') output += '\n';
-    else if (escape === 'r') output += '\r';
-    else if (escape === 't') output += '\t';
-    else if (escape === 'u') {
-      const hex = state.text.slice(state.index, state.index + 4);
-      if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw jsonError(state);
-      output += String.fromCharCode(Number.parseInt(hex, 16));
-      state.index += 4;
-    } else throw jsonError(state);
-  }
-  throw jsonError(state);
-}
-
-function parseJsonNumber(state) {
-  const match = /^-?(?:0|[1-9][0-9]*)/.exec(state.text.slice(state.index));
-  if (match === null) throw jsonError(state);
-  state.index += match[0].length;
-  if (state.index < state.text.length && /[0-9.eE+-]/.test(state.text[state.index])) throw jsonError(state);
-  const value = Number(match[0]);
-  if (!Number.isSafeInteger(value)) throw jsonError(state);
-  return value;
-}
-
-function parseJsonValue(state) {
-  skipJsonWhitespace(state);
-  const char = state.text[state.index];
-  if (char === '"') return parseJsonString(state);
-  if (char === '-' || (char !== undefined && char >= '0' && char <= '9')) return parseJsonNumber(state);
-  if (state.text.startsWith('true', state.index)) { state.index += 4; return true; }
-  if (state.text.startsWith('false', state.index)) { state.index += 5; return false; }
-  if (state.text.startsWith('null', state.index)) { state.index += 4; return null; }
-  if (char === '[') {
-    state.index += 1;
-    const items = [];
-    skipJsonWhitespace(state);
-    if (state.text[state.index] === ']') { state.index += 1; return items; }
-    for (;;) {
-      items.push(parseJsonValue(state));
-      skipJsonWhitespace(state);
-      if (state.text[state.index] === ',') { state.index += 1; continue; }
-      if (state.text[state.index] === ']') { state.index += 1; return items; }
-      throw jsonError(state);
-    }
-  }
-  if (char === '{') {
-    state.index += 1;
-    const result = {};
-    skipJsonWhitespace(state);
-    if (state.text[state.index] === '}') { state.index += 1; return result; }
-    for (;;) {
-      skipJsonWhitespace(state);
-      const key = parseJsonString(state);
-      if (Object.hasOwn(result, key)) throw jsonError(state);
-      skipJsonWhitespace(state);
-      if (state.text[state.index] !== ':') throw jsonError(state);
-      state.index += 1;
-      const value = parseJsonValue(state);
-      Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
-      skipJsonWhitespace(state);
-      if (state.text[state.index] === ',') { state.index += 1; continue; }
-      if (state.text[state.index] === '}') { state.index += 1; return result; }
-      throw jsonError(state);
-    }
-  }
-  throw jsonError(state);
-}
-
-export function parseStrictJson(text, rel = 'json') {
-  const state = { text, rel, index: 0 };
-  const value = parseJsonValue(state);
-  skipJsonWhitespace(state);
-  if (state.index !== text.length) throw jsonError(state);
-  return value;
 }
 
 function projectBehaviorConfig(value) {

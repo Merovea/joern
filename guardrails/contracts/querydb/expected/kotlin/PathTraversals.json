@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scanner": "kotlin/PathTraversals",
+  "language": "kotlin",
+  "fixtures": [
+    {
+      "path": "fixtures/kotlin/PathTraversals/Fixture.kt",
+      "sha256": "91a453075fdee05cee182fe4e857b411887e4eec4bb398be9badd4deda72f229"
+    }
+  ],
+  "queries": [
+    {
+      "name": "unzip-directory-traversal",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "FileOutputStream(fileForEntry)",
+            "COLUMN_NUMBER": 33,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 13,
+            "METHOD_FULL_NAME": "java.io.FileOutputStream.<init>:void(java.io.File)",
+            "NAME": "<init>",
+            "ORDER": 11,
+            "SIGNATURE": "void(java.io.File)",
+            "TYPE_FULL_NAME": "void"
+          }
+        }
+      ]
+    }
+  ]
+}
