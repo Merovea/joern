@@ -11,6 +11,8 @@ import { checkFuzz } from './check-fuzz.mjs';
 import { checkDst } from './check-dst.mjs';
 import { checkChaos } from './check-chaos.mjs';
 import { checkMutation } from './check-mutation.mjs';
+import { checkDifferentialContract } from './check-differential-lanes.mjs';
+import { checkDebt } from './check-debt.mjs';
 import { checkInventory } from './check-inventory.mjs';
 import { checkModelStatic } from './check-model.mjs';
 import { evaluateCoverageScore, writeCoverageSummary } from './check-coverage-score.mjs';
@@ -51,10 +53,12 @@ export function runFastChecks(root = ROOT, options = {}) {
     ['ontology', () => checkOntology(root)],
     ['statechart', () => checkStatechart(root)],
     ['model-static', () => checkModelStatic(root)],
+    ['differential', () => checkDifferentialContract(root, { baseRef })],
     ['fuzz', () => checkFuzz(root)],
     ['dst', () => checkDst(root)],
     ['chaos', () => checkChaos(root)],
     ['mutation', () => checkMutation(root)],
+    ['debt', () => checkDebt(root, { baseRef })],
     ['inventory', () => checkInventory(root, { baseRef })],
     ['coverage-score', () => coverageScoreEntry(root)],
     ['evidence', () => ({ violations: checkEvidence(root) })]

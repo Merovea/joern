@@ -217,6 +217,28 @@
         "check": "guardrails/scripts/check-port-oracle.mjs"
       },
       "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
+    },
+    {
+      "id": "differential-lanes",
+      "unit": "differential lane artifacts, corpora, and budgets",
+      "owner": "guardrails/contracts/differential/config.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/differential/config.json",
+        "check": "guardrails/scripts/check-differential-lanes.mjs"
+      },
+      "invariant": "Provider lane artifacts cover the same valid, hostile, fuzz, DST, property, mutation, and model contracts within budget ceilings."
+    },
+    {
+      "id": "residual-debt",
+      "unit": "open debt ledger entries and burn-down counter",
+      "owner": "guardrails/thresholds.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/thresholds.json",
+        "check": "guardrails/scripts/check-debt.mjs"
+      },
+      "invariant": "Every observed debt item is listed with an owner and resolution, resolved debt is pruned, and max open debt never grows."
     }
   ]
 }

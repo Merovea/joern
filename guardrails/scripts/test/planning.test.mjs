@@ -106,3 +106,20 @@ test('checkPlanning validates the rust port plan and rejects missing reports or 
     assert.equal(result.violations.includes('plan missing heading ## Verification Plan'), true);
   });
 });
+
+test('checkPlanning validates the differential plan and rejects missing reports or headings', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['docs/plans']);
+    rmSync(join(directory, 'docs/plans/joern-rust-differential-lanes-reviews/06_revision_review.md'));
+    rmSync(join(directory, 'docs/plans/joern-rust-differential-lanes-reviews/07_pr_readiness_review.md'));
+    rmSync(join(directory, 'docs/plans/joern-rust-differential-lanes-reviews/08_confirmation_review.md'));
+    const planPath = join(directory, 'docs/plans/joern-rust-differential-lanes.md');
+    const text = readFileSync(planPath, 'utf8').replace('## Verification Plan', '## Removed verification');
+    writeFileSync(planPath, text, 'utf8');
+    const result = checkPlanning(directory);
+    assert.equal(result.violations.some((item) => item.includes('06_revision_review.md')), true);
+    assert.equal(result.violations.some((item) => item.includes('07_pr_readiness_review.md')), true);
+    assert.equal(result.violations.some((item) => item.includes('08_confirmation_review.md')), true);
+    assert.equal(result.violations.includes('plan missing heading ## Verification Plan'), true);
+  });
+});

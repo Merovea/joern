@@ -53,7 +53,20 @@
     "guardrails/contracts/port/config.json",
     "guardrails/scripts/check-port-oracle.mjs",
     "guardrails/scripts/check-port-parity.mjs",
-    "guardrails/scripts/test/port-contracts.test.mjs"
+    "guardrails/scripts/test/port-contracts.test.mjs",
+    "docs/plans/joern-rust-differential-lanes.md",
+    "docs/plans/joern-rust-differential-lanes-reviews/00_consolidated_review_report.md",
+    "guardrails/contracts/differential/config.json",
+    "guardrails/contracts/differential/fuzz-vectors.json",
+    "guardrails/scripts/artifact-provenance.mjs",
+    "guardrails/scripts/differential-support.mjs",
+    "guardrails/scripts/differential-model.mjs",
+    "guardrails/scripts/differential-artifacts.mjs",
+    "guardrails/scripts/check-differential-lanes.mjs",
+    "guardrails/scripts/check-debt.mjs",
+    "guardrails/scripts/test/differential-lanes.test.mjs",
+    "guardrails/scripts/test/debt.test.mjs",
+    "guardrails/scripts/test/differential-fixtures.mjs"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

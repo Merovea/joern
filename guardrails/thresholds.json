@@ -1483,7 +1483,9 @@
     },
     "joern-cli/frontends/kotlin2cpg/src/test/scala/io/joern/kotlin2cpg/querying/LazyBlocksTests.scala": {
       "minCases": 0,
-      "reason": "Upstream @Ignore placeholder with no test cases."
+      "reason": "Upstream @Ignore placeholder with no test cases.",
+      "owner": "Kotlin frontend maintainer",
+      "resolution": "Replace the @Ignore placeholder with real test cases or remove the file, raise thresholds.testFiles.minCases above zero, and lower thresholds.debt.maxOpenDebt."
     },
     "joern-cli/frontends/kotlin2cpg/src/test/scala/io/joern/kotlin2cpg/querying/LiteralTests.scala": {
       "minCases": 3
@@ -6579,8 +6581,8 @@
     }
   },
   "guardrailTests": {
-    "minFiles": 19,
-    "minCases": 183,
+    "minFiles": 21,
+    "minCases": 205,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
@@ -6596,6 +6598,12 @@
       },
       "guardrails/scripts/test/coverage.test.mjs": {
         "minCases": 10
+      },
+      "guardrails/scripts/test/debt.test.mjs": {
+        "minCases": 5
+      },
+      "guardrails/scripts/test/differential-lanes.test.mjs": {
+        "minCases": 15
       },
       "guardrails/scripts/test/dst.test.mjs": {
         "minCases": 11
@@ -6616,7 +6624,7 @@
         "minCases": 12
       },
       "guardrails/scripts/test/model.test.mjs": {
-        "minCases": 11
+        "minCases": 12
       },
       "guardrails/scripts/test/mutation.test.mjs": {
         "minCases": 11
@@ -6625,7 +6633,7 @@
         "minCases": 4
       },
       "guardrails/scripts/test/planning.test.mjs": {
-        "minCases": 9
+        "minCases": 10
       },
       "guardrails/scripts/test/policy.test.mjs": {
         "minCases": 5
@@ -6642,11 +6650,14 @@
     }
   },
   "ontology": {
-    "minConcepts": 19
+    "minConcepts": 21
   },
   "inventory": {
     "minProjects": 24,
-    "minClosures": 20
+    "minClosures": 23
+  },
+  "debt": {
+    "maxOpenDebt": 2
   },
   "querydb": {
     "minScanners": 37,
