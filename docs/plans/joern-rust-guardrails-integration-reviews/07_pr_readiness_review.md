@@ -36,6 +36,6 @@ Runtime/CI reviewer verified #7 overflow fixture fix and #9 resolved-call normal
 
 - PR-01: removed duplicate `isSafeRelativePath` in `guardrails/scripts/check-behavior.mjs` and imported shared helper from `lib.mjs`; provider copy remains isolated in `rust-provider/scripts/` to keep provider harness self-contained.
 - PR-02: removed extra trailing blank lines from the eight CLI serialization review reports; `git diff --check` clean.
-- PR-03: this 07 report and the subsequent fresh `08_confirmation_review.md` bring planning to the final 11 entries/120 reports; `docs/guardrails/README.md`, `check-planning.mjs`, and planning test were updated for final counts.
-- PRR-01: recorded triage evidence above and in aggregate PR notes; merge remains blocked on required three-OS CI including Linux `run-tests`/`CallTests`.
+- PR-03: this 07 report and the subsequent fresh `08_confirmation_review.md` bring planning to the final 11 entries/120 reports; `docs/guardrails/README.md`, `check-planning.mjs`, and planning test were updated for final counts in the final governance commit.
+- PRR-01: recorded triage evidence above and in plan EGM Review/CI section; aggregate PR body includes the same evidence; merge remains blocked on required three-OS CI including Linux `run-tests`/`CallTests`.
 - PRR-02: raised failure-matrix test operation/probe timeout margin from 2500ms to 15000ms so healthy provider operations are not timed out under parallel load while the intentional `csharpsrc2cpg` hang still triggers timeout classification.

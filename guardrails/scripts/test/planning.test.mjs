@@ -212,6 +212,10 @@ test('checkPlanning validates the guardrails integration plan and rejects missin
     writeFileSync(planPath, text, 'utf8');
     const result = checkPlanning(directory);
     assert.equal(result.violations.some((item) => item.includes('06_revision_review.md')), true);
+    assert.equal(result.violations.some((item) => item.includes('07_pr_readiness_review.md')), true);
+    assert.equal(result.violations.some((item) => item.includes('08_confirmation_review.md')), true);
     assert.equal(result.violations.includes('plan missing heading ## Verification Plan'), true);
+    assert.equal(result.requiredReports, 120);
+    assert.equal(checkPlanning(ROOT).requiredReports, 120);
   });
 });
