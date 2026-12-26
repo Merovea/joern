@@ -1,22 +1,13 @@
 import process from 'node:process';
 import { isDeepStrictEqual } from 'node:util';
-import { canonicalJson, cliMain, fileExists, readJson, readText, ROOT, sha256Bytes, violationsToError } from './lib.mjs';
+import { cliMain, fileExists, readJson, readText, ROOT, violationsToError } from './lib.mjs';
+import { validateBehaviorContract, validateBehaviorSnapshot } from './check-behavior.mjs';
 
-const QUERY_KEYS = ['calls', 'files', 'identifiers', 'literals', 'locals', 'methods', 'parameters', 'typeDecls'];
-const NODE_RECORD_KEYS = ['key', 'label', 'properties'];
-const EDGE_RECORD_KEYS = ['dst', 'label', 'property', 'src'];
-const SNAPSHOT_EXCLUSIONS = new Map([['META_DATA', new Set(['HASH', 'ROOT'])]]);
+export { validateBehaviorContract, validateBehaviorSnapshot };
+
 const FORMAL_TYPE_PATTERN = /^(Bool|Byte|Short|Int|Long|Float|Double|String|Ref|Nothing)Type(WithDefault)?$/;
 const FORMAL_QUANTITY_PATTERN = /^(QtyNone|QtyOne|QtyOption|QtyMulti)$/;
-const FORBIDDEN_SNAPSHOT_VALUE_PATTERNS = [
-  /(?:^|[\s"'(=,:;])[A-Za-z]:[\\/]/,
-  /(?:^|[\s"'(=,:;])\/(?:Users|home|tmp|var\/folders)\//,
-  /(?:^|[\\/])users[\\/]/i,
-  /rustc_fingerprint/,
-  /rustc \d+\.\d+\.\d+/,
-  /x86_64-pc-windows-msvc/,
-  /target[\\/]\.rustc_info\.json/
-];
+const CARDINALITIES = new Set(['one', 'zeroOrOne', 'many']);
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -30,12 +21,8 @@ function isSortedStrings(value) {
   return Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'string' && item !== '') && value.every((item, index) => index === 0 || value[index - 1] < item);
 }
 
-function isSortedStringsAllowEmpty(value) {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string' && item !== '') && value.every((item, index) => index === 0 || value[index - 1] <= item);
-}
-
 function fieldKeysEqual(value, expected) {
-  return isPlainObject(value) && JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...expected].sort());
+  return isPlainObject(value) && isDeepStrictEqual(Object.keys(value).sort(), [...expected].sort());
 }
 
 function isScalarDefault(value) {
@@ -48,7 +35,7 @@ function validateNodeProperties(contract, propertySet, violations) {
     return;
   }
   const labels = Object.keys(contract.nodeProperties);
-  if (!isSortedKeys(contract.nodeProperties) || JSON.stringify(labels) !== JSON.stringify(contract.nodeTypes ?? [])) {
+  if (!isSortedKeys(contract.nodeProperties) || !isDeepStrictEqual(labels, contract.nodeTypes ?? [])) {
     violations.push('cpg-schema nodeProperties keys must equal nodeTypes');
   }
   for (const [label, properties] of Object.entries(contract.nodeProperties)) {
@@ -69,7 +56,7 @@ function validatePropertyTypes(contract, violations) {
     }
   }
   const expected = [...union].sort();
-  if (!isPlainObject(contract.propertyTypes) || !isSortedKeys(contract.propertyTypes) || JSON.stringify(Object.keys(contract.propertyTypes)) !== JSON.stringify(expected)) {
+  if (!isPlainObject(contract.propertyTypes) || !isSortedKeys(contract.propertyTypes) || !isDeepStrictEqual(Object.keys(contract.propertyTypes), expected)) {
     violations.push('cpg-schema propertyTypes keys must equal nodeProperties property union');
     return;
   }
@@ -100,12 +87,83 @@ function validatePropertyDefaults(contract, violations) {
 }
 
 function validateEdgeProperties(contract, violations) {
-  if (!isPlainObject(contract.edgeProperties) || !isSortedKeys(contract.edgeProperties) || JSON.stringify(Object.keys(contract.edgeProperties)) !== JSON.stringify(contract.edgeTypes ?? [])) {
+  if (!isPlainObject(contract.edgeProperties) || !isSortedKeys(contract.edgeProperties) || !isDeepStrictEqual(Object.keys(contract.edgeProperties), contract.edgeTypes ?? [])) {
     violations.push('cpg-schema edgeProperties keys must equal edgeTypes');
     return;
   }
   for (const [label, value] of Object.entries(contract.edgeProperties)) {
     if (!(value === null || (typeof value === 'string' && value !== ''))) violations.push(`cpg-schema edgeProperties ${label} must be non-empty string or null`);
+  }
+}
+
+function validEndpointPair(pair, nodeTypeSet) {
+  if (!fieldKeysEqual(pair, ['cardinalityIn', 'cardinalityOut', 'source', 'target'])) return { valid: false, unknown: null };
+  if (!CARDINALITIES.has(pair.cardinalityIn) || !CARDINALITIES.has(pair.cardinalityOut)) return { valid: false, unknown: null };
+  for (const label of [pair.source, pair.target]) {
+    if (typeof label !== 'string' || label === '') return { valid: false, unknown: null };
+    if (!nodeTypeSet.has(label)) return { valid: false, unknown: label };
+  }
+  return { valid: true, unknown: null };
+}
+
+function validateEdgeEndpointEntry(label, entry, nodeTypeSet, violations) {
+  if (!fieldKeysEqual(entry, ['pairs', 'sources', 'targets']) || !isSortedKeys(entry)) {
+    violations.push(`cpg-schema edgeEndpoints ${label} invalid`);
+    return;
+  }
+  const pairs = entry.pairs;
+  const validPairs = Array.isArray(pairs) && pairs.length > 0;
+  const seen = new Set();
+  for (const pair of Array.isArray(pairs) ? pairs : []) {
+    const checked = validEndpointPair(pair, nodeTypeSet);
+    if (checked.unknown !== null) {
+      violations.push(`cpg-schema edgeEndpoints references unknown node label ${checked.unknown}`);
+      return;
+    }
+    if (!checked.valid) {
+      violations.push(`cpg-schema edgeEndpoints ${label} invalid`);
+      return;
+    }
+    const key = `${pair.source}\u0000${pair.target}`;
+    if (seen.has(key)) {
+      violations.push(`cpg-schema edgeEndpoints ${label} invalid`);
+      return;
+    }
+    seen.add(key);
+  }
+  if (!validPairs) {
+    violations.push(`cpg-schema edgeEndpoints ${label} invalid`);
+    return;
+  }
+  const sortedPairs = [...pairs].sort((left, right) => (left.source < right.source ? -1 : left.source > right.source ? 1 : left.target < right.target ? -1 : left.target > right.target ? 1 : 0));
+  if (!isDeepStrictEqual(pairs, sortedPairs)) {
+    violations.push(`cpg-schema edgeEndpoints ${label} invalid`);
+    return;
+  }
+  const sources = [...new Set(pairs.map((pair) => pair.source))].sort();
+  const targets = [...new Set(pairs.map((pair) => pair.target))].sort();
+  if (!isSortedStrings(entry.sources) || !isSortedStrings(entry.targets) || !isDeepStrictEqual(entry.sources, sources) || !isDeepStrictEqual(entry.targets, targets)) {
+    violations.push(`cpg-schema edgeEndpoints ${label} invalid`);
+  }
+}
+
+function validateEdgeEndpoints(contract, violations) {
+  const endpointValue = contract.edgeEndpoints;
+  if (!isPlainObject(endpointValue) || !isSortedKeys(endpointValue) || !fieldKeysEqual(endpointValue, ['edges', 'source']) || endpointValue.source !== 'GraphSchema neighboraccessors') {
+    violations.push('cpg-schema edgeEndpoints metadata invalid');
+    return;
+  }
+  if (!isPlainObject(endpointValue.edges) || !isSortedKeys(endpointValue.edges)) {
+    violations.push('cpg-schema edgeEndpoints metadata invalid');
+    return;
+  }
+  if (!isDeepStrictEqual(Object.keys(endpointValue.edges), contract.edgeTypes ?? [])) {
+    violations.push('cpg-schema edgeEndpoints keys must equal edgeTypes');
+    return;
+  }
+  const nodeTypeSet = new Set(Array.isArray(contract.nodeTypes) ? contract.nodeTypes : []);
+  for (const [label, entry] of Object.entries(endpointValue.edges)) {
+    validateEdgeEndpointEntry(label, entry, nodeTypeSet, violations);
   }
 }
 
@@ -115,7 +173,7 @@ export function validateSchemaContract(root = ROOT) {
   const match = build.match(/val cpgVersion\s*=\s*"([^"]+)"/);
   if (match === null) violations.push('build.sbt missing cpgVersion');
   const contract = readJson(root, 'guardrails/contracts/cpg-schema.json');
-  if (contract.version !== 2) violations.push('cpg-schema version must be 2');
+  if (contract.version !== 3) violations.push('cpg-schema version must be 3');
   if (match !== null && contract.cpgVersion !== match[1]) violations.push(`cpg-schema cpgVersion ${contract.cpgVersion} differs from build.sbt ${match[1]}`);
   for (const key of ['nodeTypes', 'edgeTypes', 'properties', 'languages', 'operators']) {
     if (!isSortedStrings(contract[key])) violations.push(`cpg-schema ${key} must be a sorted non-empty unique string array`);
@@ -125,249 +183,11 @@ export function validateSchemaContract(root = ROOT) {
   validatePropertyTypes(contract, violations);
   validatePropertyDefaults(contract, violations);
   validateEdgeProperties(contract, violations);
+  validateEdgeEndpoints(contract, violations);
   const testPath = 'semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala';
   if (!fileExists(root, testPath)) violations.push(`missing ${testPath}`);
   else if (!readText(root, testPath).includes('CpgSchemaContractTests')) violations.push(`${testPath} missing test class marker`);
   return violations;
-}
-
-function containsForbiddenSnapshotValue(value) {
-  if (typeof value === 'string') return FORBIDDEN_SNAPSHOT_VALUE_PATTERNS.some((pattern) => pattern.test(value));
-  if (Array.isArray(value)) return value.some(containsForbiddenSnapshotValue);
-  return false;
-}
-
-function scalarMatchesType(value, formalType) {
-  if (typeof formalType !== 'string') return false;
-  if (typeof value === 'number' && !Number.isSafeInteger(value)) return false;
-  if (formalType.startsWith('Bool')) return typeof value === 'boolean';
-  if (['Int', 'Long', 'Short', 'Byte'].some((prefix) => formalType.startsWith(prefix))) return Number.isInteger(value);
-  if (formalType.startsWith('String')) return typeof value === 'string';
-  if (formalType.startsWith('Float') || formalType.startsWith('Double')) return typeof value === 'number';
-  if (formalType.startsWith('Ref')) return Number.isInteger(value);
-  return value === null;
-}
-
-function propertyValueValid(value, typeEntry) {
-  if (typeEntry === undefined) return false;
-  const quantity = typeEntry.formalQuantity;
-  if (quantity === 'QtyMulti') {
-    return Array.isArray(value) && value.every((item) => item !== null && scalarMatchesType(item, typeEntry.formalType));
-  }
-  if (value === null || Array.isArray(value)) return false;
-  return scalarMatchesType(value, typeEntry.formalType);
-}
-
-function validateNodeRecord(fixture, schema, record, violations) {
-  if (!fieldKeysEqual(record, NODE_RECORD_KEYS) || typeof record.key !== 'string' || typeof record.label !== 'string' || !isPlainObject(record.properties)) {
-    violations.push(`snapshot ${fixture.id} node record invalid`);
-    return { valid: false };
-  }
-  const nodeTypes = new Set(Array.isArray(schema.nodeTypes) ? schema.nodeTypes : []);
-  if (!nodeTypes.has(record.label)) {
-    violations.push(`snapshot ${fixture.id} nodes unknown label ${record.label}`);
-    return { valid: false };
-  }
-  const allowedProperties = new Set(Array.isArray(schema.nodeProperties?.[record.label]) ? schema.nodeProperties[record.label] : []);
-  const excluded = SNAPSHOT_EXCLUSIONS.get(record.label) ?? new Set();
-  const propertyNames = Object.keys(record.properties);
-  let propertiesValid = isSortedKeys(record.properties);
-  for (const name of propertyNames) {
-    if (excluded.has(name) || !allowedProperties.has(name)) propertiesValid = false;
-    const typeEntry = schema.propertyTypes?.[name];
-    if (!propertyValueValid(record.properties[name], typeEntry)) propertiesValid = false;
-    if (containsForbiddenSnapshotValue(record.properties[name])) propertiesValid = false;
-    if (schema.propertyDefaults && Object.hasOwn(schema.propertyDefaults, name) && isDeepStrictEqual(record.properties[name], schema.propertyDefaults[name])) propertiesValid = false;
-  }
-  if (!propertiesValid) {
-    violations.push(`snapshot ${fixture.id} node properties invalid`);
-    return { valid: false };
-  }
-  const payload = { label: record.label, properties: record.properties };
-  const payloadText = canonicalJson(payload);
-  const expectedKey = sha256Bytes(Buffer.from(payloadText, 'utf8'));
-  if (record.key !== expectedKey) violations.push(`snapshot ${fixture.id} node key mismatch`);
-  return { valid: true, label: record.label, payloadText };
-}
-
-function validateNodes(fixture, snapshot, schema, violations) {
-  if (!Array.isArray(snapshot.nodes) || snapshot.nodes.length === 0) {
-    violations.push(`snapshot ${fixture.id} nodes must be non-empty array`);
-    return { keys: new Set(), counts: {}, payloads: [] };
-  }
-  const keys = new Set();
-  const counts = {};
-  const payloads = [];
-  for (const record of snapshot.nodes) {
-    const checked = validateNodeRecord(fixture, schema, record, violations);
-    if (typeof record?.key === 'string') keys.add(record.key);
-    if (typeof record?.label === 'string') counts[record.label] = (counts[record.label] ?? 0) + 1;
-    if (checked.payloadText !== undefined) payloads.push(checked.payloadText);
-  }
-  if (payloads.some((payload, index) => index > 0 && payloads[index - 1] > payload)) {
-    violations.push(`snapshot ${fixture.id} nodes must be sorted canonical records`);
-  }
-  return { keys, counts: sortedCounts(counts), payloads };
-}
-
-function sortedCounts(counts) {
-  const entries = Object.entries(counts).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
-  return Object.fromEntries(entries);
-}
-
-function validateEdgeRecord(fixture, schema, record, nodeKeys, violations) {
-  if (!fieldKeysEqual(record, EDGE_RECORD_KEYS) || typeof record.src !== 'string' || typeof record.dst !== 'string' || typeof record.label !== 'string') {
-    violations.push(`snapshot ${fixture.id} edge record invalid`);
-    return null;
-  }
-  const edgeTypes = new Set(Array.isArray(schema.edgeTypes) ? schema.edgeTypes : []);
-  if (!edgeTypes.has(record.label)) violations.push(`snapshot ${fixture.id} edges unknown label ${record.label}`);
-  for (const endpoint of [record.src, record.dst]) {
-    if (!nodeKeys.has(endpoint)) violations.push(`snapshot ${fixture.id} edge endpoint missing ${endpoint}`);
-  }
-  const expectedProperty = schema.edgeProperties?.[record.label] ?? null;
-  const propertyValid =
-    expectedProperty === null
-      ? record.property === null
-      : (typeof record.property === 'string' || typeof record.property === 'boolean' || Number.isSafeInteger(record.property)) &&
-        !containsForbiddenSnapshotValue(record.property);
-  if (!propertyValid) {
-    violations.push(`snapshot ${fixture.id} edge property invalid`);
-    return null;
-  }
-  return canonicalJson(record);
-}
-
-function validateEdges(fixture, snapshot, schema, nodeKeys, violations) {
-  if (!Array.isArray(snapshot.edges) || snapshot.edges.length === 0) {
-    violations.push(`snapshot ${fixture.id} edges must be non-empty array`);
-    return { counts: {} };
-  }
-  const counts = {};
-  const records = [];
-  for (const record of snapshot.edges) {
-    const text = validateEdgeRecord(fixture, schema, record, nodeKeys, violations);
-    if (typeof record?.label === 'string') counts[record.label] = (counts[record.label] ?? 0) + 1;
-    if (text !== null) records.push(text);
-  }
-  if (records.some((record, index) => index > 0 && records[index - 1] > record)) {
-    violations.push(`snapshot ${fixture.id} edges must be sorted canonical records`);
-  }
-  return { counts: sortedCounts(counts) };
-}
-
-function validateCountMap(fixture, snapshot, key, expected, violations) {
-  const map = snapshot[key];
-  if (!isPlainObject(map)) {
-    violations.push(`snapshot ${fixture.id} ${key} must be an object`);
-    return;
-  }
-  const keys = Object.keys(map);
-  if (keys.length === 0 || !isSortedKeys(map) || !Object.values(map).every((value) => Number.isInteger(value) && value >= 0)) {
-    violations.push(`snapshot ${fixture.id} ${key} keys must be sorted non-empty`);
-  }
-  if (!isDeepStrictEqual(map, expected)) violations.push(`snapshot ${fixture.id} ${key} mismatch`);
-}
-
-function validateQueryResults(fixture, snapshot, violations) {
-  const query = snapshot.queryResults;
-  if (!isPlainObject(query)) {
-    violations.push(`snapshot ${fixture.id} missing queryResults`);
-    return;
-  }
-  if (!isSortedKeys(query) || JSON.stringify(Object.keys(query)) !== JSON.stringify(QUERY_KEYS)) {
-    violations.push(`snapshot ${fixture.id} queryResults keys must be sorted exact query names`);
-  }
-  for (const key of QUERY_KEYS) {
-    if (!isSortedStringsAllowEmpty(query[key])) violations.push(`snapshot ${fixture.id} queryResults.${key} must be sorted string array`);
-  }
-}
-
-function validateDataflowFlows(fixture, snapshot, violations) {
-  const flows = snapshot.dataflowFlows;
-  const validFlows =
-    Array.isArray(flows) &&
-    flows.every(
-      (flow, index) =>
-        Array.isArray(flow) &&
-        flow.length >= 2 &&
-        flow.every((item) => typeof item === 'string' && item !== '') &&
-        (index === 0 || flows[index - 1].join('\u0000') < flow.join('\u0000'))
-    );
-  if (!validFlows) violations.push(`snapshot ${fixture.id} dataflowFlows must be sorted unique non-empty string arrays of length at least 2`);
-  const flowList = Array.isArray(flows) ? flows : [];
-  if (fixture.dataflow === false && flowList.length > 0) violations.push(`snapshot ${fixture.id} has flows while dataflow false`);
-  if (fixture.dataflow === true && flowList.length === 0) violations.push(`snapshot ${fixture.id} has no flows while dataflow true`);
-}
-
-function validateSnapshot(fixture, snapshot, schema, violations) {
-  if (snapshot.version !== 2) violations.push(`snapshot ${fixture.id} version must be 2`);
-  if (snapshot.id !== fixture.id || snapshot.frontend !== fixture.frontend || snapshot.language !== fixture.language) violations.push(`snapshot ${fixture.id} identity mismatch`);
-  const nodes = validateNodes(fixture, snapshot, schema, violations);
-  validateCountMap(fixture, snapshot, 'nodeCounts', nodes.counts, violations);
-  const edges = validateEdges(fixture, snapshot, schema, nodes.keys, violations);
-  validateCountMap(fixture, snapshot, 'edgeCounts', edges.counts, violations);
-  validateQueryResults(fixture, snapshot, violations);
-  validateDataflowFlows(fixture, snapshot, violations);
-}
-
-export function validateBehaviorContract(root = ROOT) {
-  const violations = [];
-  const config = readJson(root, 'guardrails/contracts/behavior/config.json');
-  const inventory = readJson(root, 'guardrails/inventory.json');
-  const schema = fileExists(root, 'guardrails/contracts/cpg-schema.json') ? readJson(root, 'guardrails/contracts/cpg-schema.json') : {};
-  if (config.version !== 1) violations.push('behavior config version must be 1');
-  const fixtureIds = new Set();
-  const coveredFrontends = new Set();
-  const validFrontends = new Set();
-  const fixtures = config.fixtures ?? [];
-  for (const fixture of fixtures) {
-    const start = violations.length;
-    if (typeof fixture.id !== 'string' || fixture.id === '' || fixtureIds.has(fixture.id)) violations.push(`invalid or duplicate behavior fixture ${JSON.stringify(fixture.id)}`);
-    fixtureIds.add(fixture.id);
-    coveredFrontends.add(fixture.frontend);
-    for (const key of ['sourceFile', 'snapshot']) {
-      if (!fileExists(root, fixture[key])) violations.push(`behavior fixture ${fixture.id} missing ${key} ${fixture[key]}`);
-    }
-    if (typeof fixture.dataflow !== 'boolean') violations.push(`behavior fixture ${fixture.id} dataflow must be boolean`);
-    const snapshot = fileExists(root, fixture.snapshot) ? readJson(root, fixture.snapshot) : null;
-    if (snapshot !== null) validateSnapshot(fixture, snapshot, schema, violations);
-    const provider = fixture.providers?.scala;
-    if (provider === undefined) violations.push(`behavior fixture ${fixture.id} missing providers.scala`);
-    else {
-      if (!fileExists(root, provider.testPath)) violations.push(`behavior fixture ${fixture.id} missing testPath ${provider.testPath}`);
-      else {
-        const source = readText(root, provider.testPath);
-        if (!source.includes(provider.testClass)) violations.push(`behavior fixture ${fixture.id} testPath missing ${provider.testClass}`);
-        if (!source.includes(provider.testName)) violations.push(`behavior fixture ${fixture.id} testPath missing testName ${provider.testName}`);
-      }
-    }
-    if (violations.length === start && typeof fixture.frontend === 'string') validFrontends.add(fixture.frontend);
-  }
-  const gapFrontends = fixtures.filter((fixture) => fixture.dataflow === false).map((fixture) => fixture.frontend).sort();
-  if (!isSortedStringsAllowEmpty(config.dataflowGapFrontends) || !isDeepStrictEqual(config.dataflowGapFrontends, gapFrontends)) {
-    violations.push('behavior dataflowGapFrontends mismatch');
-  }
-  const eligible = [];
-  for (const frontend of inventory.frontends ?? []) {
-    if (!['source', 'bytecode', 'binary', 'framework'].includes(frontend.category)) violations.push(`frontend ${frontend.id} unknown category ${frontend.category}`);
-    if (frontend.category === 'source' || frontend.category === 'bytecode') {
-      eligible.push(frontend.id);
-      if (!coveredFrontends.has(frontend.id) && !(config.excluded ?? []).some((entry) => entry.frontend === frontend.id)) violations.push(`missing behavior fixture for frontend ${frontend.id}`);
-    }
-  }
-  const excluded = config.excluded ?? [];
-  for (const entry of excluded) {
-    if (typeof entry.frontend !== 'string' || entry.frontend !== 'ghidra2cpg') violations.push(`behavior excluded must not bypass frontend ${JSON.stringify(entry.frontend)}`);
-    if (typeof entry.reason !== 'string' || entry.reason.trim().length < 8) violations.push(`behavior excluded ${entry.frontend} reason missing`);
-  }
-  if (!excluded.some((entry) => entry.frontend === 'ghidra2cpg' && typeof entry.reason === 'string' && entry.reason.trim().length >= 8)) violations.push('behavior excluded must record ghidra2cpg with reason');
-  if (coveredFrontends.has('ghidra2cpg') || coveredFrontends.has('x2cpg')) violations.push('ghidra2cpg and x2cpg must not have behavior fixtures');
-  const covered = eligible.filter((id) => validFrontends.has(id));
-  return {
-    violations,
-    behaviorCoverage: { covered: covered.length, total: eligible.length, uncovered: eligible.filter((id) => !validFrontends.has(id)).sort() }
-  };
 }
 
 export function validateCliContract(root = ROOT) {

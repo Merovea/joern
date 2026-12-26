@@ -4,7 +4,7 @@ import io.shiftleft.codepropertygraph.generated.{EdgeTypes, GraphSchema, Languag
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
-import java.lang.reflect.Modifier
+import java.lang.reflect.{Method, Modifier, ParameterizedType, Type}
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path, Paths}
 import java.util.Locale
@@ -99,6 +99,154 @@ object CpgSchemaContractTests {
     ujson.Obj.from(entries)
   }
 
+  private def camelLabel(label: String): String =
+    label
+      .split("_")
+      .map(part => part.substring(0, 1).toUpperCase(Locale.ROOT) + part.substring(1).toLowerCase(Locale.ROOT))
+      .mkString
+
+  private def nodeClasses(): Map[String, Class[?]] = {
+    val prefix = "io.shiftleft.codepropertygraph.generated.nodes."
+    GraphSchema.nodeLabels.toList.flatMap { label =>
+      val simpleName = camelLabel(label)
+      try Some(label -> Class.forName(prefix + simpleName))
+      catch {
+        case _: ClassNotFoundException => None
+      }
+    }.toMap
+  }
+
+  private def returnTypeInfo(method: Method): (String, Type) =
+    method.getGenericReturnType match {
+      case parameterized: ParameterizedType =>
+        val raw      = parameterized.getRawType.asInstanceOf[Class[?]]
+        val argument = parameterized.getActualTypeArguments.head
+        if (raw.getName == "scala.collection.Iterator") "many" -> argument
+        else if (raw.getName == "scala.Option") "zeroOrOne" -> argument
+        else throw new IllegalStateException(s"unsupported edge return container ${raw.getName} on ${method.getName}")
+      case simpleClass: Class[?] => "one" -> simpleClass
+      case other                 =>
+        throw new IllegalStateException(s"unsupported return type ${other.getTypeName} on ${method.getName}")
+    }
+
+  private def simpleTypeName(value: Type): String = value match {
+    case clazz: Class[?] => clazz.getSimpleName
+    case other           => other.getTypeName.split('.').last
+  }
+
+  private def edgeEndpoints(): ujson.Obj = {
+    val prefix            = "io.shiftleft.codepropertygraph.generated.nodes."
+    val classes           = nodeClasses()
+    val simpleToLabel     = classes.map { case (label, clazz) => clazz.getSimpleName -> label }
+    val baseInterfaces    = Set("AstNode", "Expression", "CfgNode", "CallRepr", "Declaration")
+    val edgeLabels        = GraphSchema.edgeLabels.toList
+    val edgeByNormalized  = edgeLabels.map(label => label.replace("_", "").toLowerCase(Locale.ROOT) -> label).toMap
+    val concreteAccessors = GraphSchema.nodeLabels.toList.flatMap { label =>
+      val simpleName = camelLabel(label)
+      try
+        Some(
+          label -> Class
+            .forName("io.shiftleft.codepropertygraph.generated.neighboraccessors.AccessNeighborsFor" + simpleName)
+        )
+      catch {
+        case _: ClassNotFoundException => None
+      }
+    }
+    val outCardinality = scala.collection.mutable.LinkedHashMap.empty[(String, String, String), (String, Int)]
+    val inCardinality  = scala.collection.mutable.LinkedHashMap.empty[(String, String, String), (String, Int)]
+    val targetsByBase  = baseInterfaces.map { baseName =>
+      val baseClass = Class.forName(prefix + baseName)
+      val matching  = classes.filter { case (_, nodeClass) => baseClass.isAssignableFrom(nodeClass) }.keys.toList.sorted
+      require(matching.nonEmpty, s"no concrete node labels implement $baseName")
+      baseName -> matching
+    }.toMap
+    val targetLabels: String => List[(String, Int)] = simpleName => {
+      if (simpleToLabel.contains(simpleName)) List(simpleToLabel(simpleName) -> 2)
+      else
+        targetsByBase
+          .getOrElse(
+            simpleName,
+            throw new IllegalStateException(s"unknown edge endpoint type $simpleName from ${classes.size} node classes")
+          )
+          .map(_ -> 1)
+    }
+    def recordCardinality(
+      map: scala.collection.mutable.LinkedHashMap[(String, String, String), (String, Int)],
+      key: (String, String, String),
+      cardinality: String,
+      priority: Int
+    ): Unit =
+      map.get(key) match {
+        case Some((existing, existingPriority)) if existingPriority > priority                             => ()
+        case Some((existing, existingPriority)) if existingPriority == priority && existing != cardinality =>
+          throw new IllegalStateException(s"conflicting endpoint cardinality for $key: $existing vs $cardinality")
+        case Some(_) => map.update(key, cardinality -> priority)
+        case None    => map.update(key, cardinality -> priority)
+      }
+    for ((sourceLabel, accessorClass) <- concreteAccessors) {
+      val methods = accessorClass.getDeclaredMethods
+        .filter(method =>
+          !Modifier.isStatic(method.getModifiers) && !method.isSynthetic && method.getName.startsWith("_") &&
+            method.getName.contains("Via") && (method.getName.endsWith("In") || method.getName.endsWith("Out"))
+        )
+        .sortBy(_.getName)
+      for (method <- methods) {
+        val name            = method.getName
+        val viaIndex        = name.indexOf("Via")
+        val directionSuffix = if (name.endsWith("In")) "In" else "Out"
+        val edgeCamel       = name.substring(viaIndex + 3, name.length - directionSuffix.length)
+        val edgeLabel       = edgeByNormalized.getOrElse(
+          edgeCamel.toLowerCase(Locale.ROOT),
+          throw new IllegalStateException(s"unknown edge $edgeCamel in ${method.getName}")
+        )
+        val (cardinality, targetType) = returnTypeInfo(method)
+        val resolvedTargets           = targetLabels(simpleTypeName(targetType))
+        if (directionSuffix == "Out") {
+          for ((targetLabel, priority) <- resolvedTargets) {
+            recordCardinality(outCardinality, (edgeLabel, sourceLabel, targetLabel), cardinality, priority)
+          }
+        } else {
+          for ((resolvedSource, priority) <- resolvedTargets) {
+            recordCardinality(inCardinality, (edgeLabel, resolvedSource, sourceLabel), cardinality, priority)
+          }
+        }
+      }
+    }
+    val allPairs      = (outCardinality.keySet ++ inCardinality.keySet).toList
+    val sourcesByEdge = allPairs.groupBy(_._1).view.mapValues(pairs => pairs.map(_._2).distinct.sorted).toMap
+    val targetsByEdge = allPairs.groupBy(_._1).view.mapValues(pairs => pairs.map(_._3).distinct.sorted).toMap
+    val edgeEntries   = edgeLabels.sorted.map { edgeLabel =>
+      val reflected = allPairs.filter(_._1 == edgeLabel)
+      val closed    = for {
+        source <- sourcesByEdge.getOrElse(edgeLabel, Nil)
+        target <- targetsByEdge.getOrElse(edgeLabel, Nil)
+      } yield (edgeLabel, source, target)
+      val pairs = (reflected ++ closed).distinct
+        .sortBy { case (edge, source, target) => (source, target, edge) }
+        .map { case (edge, source, target) =>
+          ujson.Obj(
+            "cardinalityIn"  -> ujson.Str(inCardinality.getOrElse((edge, source, target), "many" -> 0)._1),
+            "cardinalityOut" -> ujson.Str(outCardinality.getOrElse((edge, source, target), "many" -> 0)._1),
+            "source"         -> ujson.Str(source),
+            "target"         -> ujson.Str(target)
+          )
+        }
+      require(pairs.nonEmpty, s"edge $edgeLabel has no reflected endpoint pairs")
+      val sources = pairs.map(_.obj("source").str).distinct.sorted
+      val targets = pairs.map(_.obj("target").str).distinct.sorted
+      edgeLabel -> ujson.Obj(
+        "pairs"   -> ujson.Arr.from(pairs),
+        "sources" -> ujson.Arr.from(sources.map(ujson.Str(_))),
+        "targets" -> ujson.Arr.from(targets.map(ujson.Str(_)))
+      )
+    }
+    require(
+      edgeEntries.map(_._1).toSet == GraphSchema.edgeLabels.toSet,
+      "edge endpoint metadata keys differ from GraphSchema.edgeLabels"
+    )
+    ujson.Obj("edges" -> ujson.Obj.from(edgeEntries), "source" -> ujson.Str("GraphSchema neighboraccessors"))
+  }
+
   def cpgVersion(root: Path): String = {
     val build   = Files.readString(root.resolve("build.sbt"), StandardCharsets.UTF_8)
     val pattern = """val cpgVersion\s*=\s*"([^"]+)" """.trim.r
@@ -111,7 +259,7 @@ object CpgSchemaContractTests {
     val nodeProps = nodeProperties()
     val types     = propertyTypes(nodeProps)
     ujson.Obj(
-      "version"          -> 2,
+      "version"          -> 3,
       "cpgVersion"       -> cpgVersion(root),
       "nodeTypes"        -> sorted(NodeTypes.ALL),
       "edgeTypes"        -> sorted(EdgeTypes.ALL),
@@ -121,7 +269,8 @@ object CpgSchemaContractTests {
       "nodeProperties"   -> nodeProps,
       "propertyTypes"    -> types,
       "propertyDefaults" -> propertyDefaults(types),
-      "edgeProperties"   -> edgeProperties()
+      "edgeProperties"   -> edgeProperties(),
+      "edgeEndpoints"    -> edgeEndpoints()
     )
   }
 
@@ -136,6 +285,37 @@ object CpgSchemaContractTests {
     )
     require(generatedEdgeLabels == EdgeTypes.ALL.asScala.toSet, "GraphSchema edge labels differ from EdgeTypes.ALL")
     require(GraphSchema.getNodePropertyNames("TAG_NODE_PAIR").isEmpty, "TAG_NODE_PAIR must remain propertyless")
+    val reflected = edgeEndpoints()
+    require(
+      reflected("source").str == "GraphSchema neighboraccessors",
+      "edge endpoint metadata source must identify neighbor accessors"
+    )
+    require(
+      reflected("edges").obj.keySet == generatedEdgeLabels,
+      "reflected edge endpoint metadata keys must equal GraphSchema edge labels"
+    )
+    for ((edgeLabel, metadata) <- reflected("edges").obj) {
+      val pairs = metadata("pairs").arr
+      require(pairs.nonEmpty, s"reflected edge $edgeLabel has no endpoint pairs")
+      for (pair <- pairs) {
+        require(
+          generatedNodeLabels.contains(pair("source").str),
+          s"reflected edge $edgeLabel source is not a node label"
+        )
+        require(
+          generatedNodeLabels.contains(pair("target").str),
+          s"reflected edge $edgeLabel target is not a node label"
+        )
+        require(
+          Set("one", "zeroOrOne", "many").contains(pair("cardinalityOut").str),
+          s"reflected edge $edgeLabel out cardinality invalid"
+        )
+        require(
+          Set("one", "zeroOrOne", "many").contains(pair("cardinalityIn").str),
+          s"reflected edge $edgeLabel in cardinality invalid"
+        )
+      }
+    }
   }
 }
 

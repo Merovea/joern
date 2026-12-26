@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "package main\nfunc broken( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.go"
+  },
+  "files": [
+    {
+      "content": "package main\nfunc generatedOnly() int { return 7 }\n",
+      "path": "ignored/Generated.go"
+    },
+    {
+      "content": "package main\nfunc helperIdentity(value int) int { return value }\n",
+      "path": "src/Helper.go"
+    },
+    {
+      "content": "package main\nfunc sanitize(value int) int { return value }\nfunc crossFileRun() int { return helperIdentity(1) }\nfunc sanitizedRun() int {\n  source := 1\n  value := source\n  clean := sanitize(value)\n  sinkSanitized(clean)\n  return clean\n}\n",
+      "path": "src/Main.go"
+    },
+    {
+      "content": "package main\nfunc run() int {\n  source := 1\n  value := source\n  sink(value)\n  return value\n}\nfunc main() { x := 1\n  _ = x }\n",
+      "path": "src/Minimal.go"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

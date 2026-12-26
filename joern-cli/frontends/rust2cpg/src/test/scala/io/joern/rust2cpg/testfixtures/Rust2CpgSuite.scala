@@ -1,5 +1,7 @@
 package io.joern.rust2cpg.testfixtures
 
+import io.joern.dataflowengineoss.DefaultSemantics
+import io.joern.dataflowengineoss.semanticsloader.Semantics
 import io.joern.rust2cpg.Config
 import io.joern.x2cpg.testfixtures.Code2CpgFixture
 import io.shiftleft.semanticcpg.utils.FileUtil.*
@@ -12,7 +14,9 @@ class Rust2CpgSuite(
   noResolveCfg: Boolean = false,
   disableFileContent: Boolean = true,
   expandProcMacros: Boolean = true,
-  ignoredFilesRegex: String = ""
+  ignoredFilesRegex: String = "",
+  withOssDataflow: Boolean = false,
+  semantics: Semantics = DefaultSemantics()
 ) extends Code2CpgFixture(() =>
       RustDefaultTestCpg()
         .withConfig(
@@ -23,6 +27,8 @@ class Rust2CpgSuite(
             .withExpandProcMacros(expandProcMacros)
             .withIgnoredFilesRegex(ignoredFilesRegex)
         )
+        .withOssDataflow(withOssDataflow)
+        .withSemantics(semantics)
         .withPostProcessingPasses(withPostProcessing)
     ) {
 

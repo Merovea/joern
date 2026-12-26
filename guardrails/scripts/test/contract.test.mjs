@@ -29,6 +29,10 @@ function writeValue(path, value) {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
 
+function hasViolation(result, expected) {
+  return result.violations.some((item) => item.includes(expected));
+}
+
 test('checkContract passes on repository contracts and snapshots', () => {
   const result = checkContract(ROOT);
   assert.deepEqual(result.violations, []);
@@ -38,10 +42,15 @@ test('checkContract passes on repository contracts and snapshots', () => {
   assert.equal(result.cliCoverage.total, 22);
   assert.deepEqual(result.cliCoverage.uncovered, ['joern-cpg2scpg']);
   const schema = readJson(ROOT, 'guardrails/contracts/cpg-schema.json');
-  assert.equal(schema.version, 2);
+  assert.equal(schema.version, 3);
   assert.deepEqual(schema.nodeProperties.TAG_NODE_PAIR, []);
+  assert.equal(schema.edgeEndpoints.source, 'GraphSchema neighboraccessors');
+  assert.equal(Object.keys(schema.edgeEndpoints.edges).length, 34);
   const config = readJson(ROOT, 'guardrails/contracts/behavior/config.json');
-  assert.equal(config.dataflowGapFrontends.length, 11);
+  assert.equal(config.version, 2);
+  assert.equal(config.dataflowGapFrontends.length, 0);
+  assert.equal(config.fixtures.every((fixture) => fixture.dataflow === true), true);
+  assert.deepEqual(config.divergences, []);
 });
 
 test('checkContract rejects an unsorted snapshot query result', () => {
@@ -51,7 +60,7 @@ test('checkContract rejects an unsorted snapshot query result', () => {
       snapshot.queryResults.methods = ['z', 'a'];
     });
     const result = checkContract(directory);
-    assert.equal(result.violations.some((item) => item.includes('snapshot c2cpg queryResults.methods must be sorted string array')), true);
+    assert.equal(hasViolation(result, 'snapshot c2cpg queryResults.methods must be sorted string array'), true);
   });
 });
 
@@ -65,7 +74,7 @@ test('checkContract rejects cpgVersion drift and malformed schema metadata', () 
       mutate(schema);
       writeValue(schemaPath, schema);
       const result = checkContract(directory);
-      assert.equal(result.violations.some((item) => item.includes(expected)), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
+      assert.equal(hasViolation(result, expected), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
     };
     assertViolation((schema) => {
       schema.cpgVersion = '0.0.0';
@@ -100,6 +109,18 @@ test('checkContract rejects cpgVersion drift and malformed schema metadata', () 
     assertViolation((schema) => {
       schema.edgeProperties.AST = '';
     }, 'cpg-schema edgeProperties AST must be non-empty string or null');
+    assertViolation((schema) => {
+      delete schema.edgeEndpoints;
+    }, 'cpg-schema edgeEndpoints metadata invalid');
+    assertViolation((schema) => {
+      delete schema.edgeEndpoints.edges.AST;
+    }, 'cpg-schema edgeEndpoints keys must equal edgeTypes');
+    assertViolation((schema) => {
+      schema.edgeEndpoints.edges.AST.pairs[0].source = 'ZZ_UNKNOWN';
+    }, 'cpg-schema edgeEndpoints references unknown node label ZZ_UNKNOWN');
+    assertViolation((schema) => {
+      schema.edgeEndpoints.edges.AST.pairs[0].cardinalityOut = 'sometimes';
+    }, 'cpg-schema edgeEndpoints AST invalid');
   });
 });
 
@@ -110,7 +131,7 @@ test('checkContract rejects unsorted or malformed dataflow flows', () => {
       snapshot.dataflowFlows = [['sink', 'source'], ['only-one']];
     });
     const result = checkContract(directory);
-    assert.equal(result.violations.some((item) => item.includes('dataflowFlows must be sorted unique non-empty string arrays')), true);
+    assert.equal(hasViolation(result, 'dataflowFlows must be sorted unique non-empty string arrays'), true);
   });
 });
 
@@ -121,7 +142,7 @@ test('checkContract rejects excluded frontends beyond ghidra2cpg', () => {
       config.excluded.push({ frontend: 'c2cpg', reason: 'Bypass the behavior snapshot for the C frontend.' });
     });
     const result = checkContract(directory);
-    assert.equal(result.violations.some((item) => item.includes('must not bypass frontend "c2cpg"')), true);
+    assert.equal(hasViolation(result, 'must not bypass frontend "c2cpg"'), true);
   });
 });
 
@@ -174,11 +195,11 @@ test('checkContract rejects malformed snapshot version, canonical node/edge reco
       mutate(snapshot);
       writeValue(snapshotPath, snapshot);
       const result = checkContract(directory);
-      assert.equal(result.violations.some((item) => item.includes(expected)), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
+      assert.equal(hasViolation(result, expected), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
     };
     assertViolation((snapshot) => {
       snapshot.version = 1;
-    }, 'snapshot c2cpg version must be 2');
+    }, 'snapshot c2cpg version must be 3');
     assertViolation((snapshot) => {
       snapshot.nodes[0].key = '0'.repeat(64);
     }, 'snapshot c2cpg node key mismatch');
@@ -220,6 +241,11 @@ test('checkContract rejects malformed snapshot version, canonical node/edge reco
       const keys = Object.keys(snapshot.edgeCounts);
       snapshot.edgeCounts[keys[0]] += 1;
     }, 'snapshot c2cpg edgeCounts mismatch');
+    assertViolation((snapshot) => {
+      const edge = snapshot.edges.find((record) => record.label === 'CFG') ?? snapshot.edges[0];
+      edge.label = 'INHERITS_FROM';
+      edge.property = null;
+    }, 'snapshot c2cpg edge endpoint not allowed INHERITS_FROM');
   });
 });
 
@@ -237,7 +263,7 @@ test('checkContract rejects malformed canonical JSON ordering and verifies the s
       return checkContract(directory);
     };
     const swappedNodes = JSON.parse(JSON.stringify(original));
-    let nodeSwapIndex = swappedNodes.nodes.findIndex((record, index) => {
+    const nodeSwapIndex = swappedNodes.nodes.findIndex((record, index) => {
       if (index + 1 >= swappedNodes.nodes.length) return false;
       const current = canonicalJson({ label: record.label, properties: record.properties });
       const next = swappedNodes.nodes[index + 1];
@@ -266,7 +292,8 @@ test('checkContract rejects dataflowGapFrontends mismatch and unknown expanded q
   withTemp((directory) => {
     copyRel(directory, fixtureFiles());
     mutateJson(join(directory, 'guardrails/contracts/behavior/config.json'), (config) => {
-      config.dataflowGapFrontends.pop();
+      config.dataflowGapFrontends.push('c2cpg');
+      config.dataflowGapFrontends.sort();
     });
     const gapResult = checkContract(directory);
     assert.equal(gapResult.violations.includes('behavior dataflowGapFrontends mismatch'), true);
@@ -275,5 +302,180 @@ test('checkContract rejects dataflowGapFrontends mismatch and unknown expanded q
     });
     const queryResult = checkContract(directory);
     assert.equal(queryResult.violations.includes('snapshot c2cpg queryResults keys must be sorted exact query names'), true);
+  });
+});
+
+test('checkContract rejects malformed project manifests, ignored-path observables and config v2 drift', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    const manifestPath = join(directory, 'guardrails/contracts/behavior/fixtures/c2cpg.json');
+    const originalManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const assertManifestViolation = (mutate, expected) => {
+      const manifest = JSON.parse(JSON.stringify(originalManifest));
+      mutate(manifest);
+      writeValue(manifestPath, manifest);
+      const result = checkContract(directory);
+      assert.equal(hasViolation(result, expected), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
+    };
+    assertManifestViolation((manifest) => {
+      manifest.files[0].path = '../escape.c';
+    }, 'behavior project c2cpg path invalid');
+    assertManifestViolation((manifest) => {
+      manifest.files = manifest.files.filter((file) => !file.path.startsWith('ignored/'));
+    }, 'behavior project c2cpg options invalid');
+    assertManifestViolation((manifest) => {
+      manifest.files.pop();
+    }, 'behavior project c2cpg files invalid');
+    assertManifestViolation((manifest) => {
+      manifest.files[0] = { path: manifest.files[0].path, content: manifest.files[0].content };
+    }, 'behavior project c2cpg files invalid');
+    assertManifestViolation((manifest) => {
+      manifest.options.ignoredPaths = ['other/'];
+    }, 'behavior project c2cpg options invalid');
+    assertManifestViolation((manifest) => {
+      manifest.errorInput.path = manifest.files[0].path;
+    }, 'behavior project c2cpg errorInput invalid');
+    assertManifestViolation((manifest) => {
+      manifest.semantics = [];
+    }, 'behavior project c2cpg semantics invalid');
+    assertManifestViolation((manifest) => {
+      manifest.semantics[0].regex = '(?i).*sanitize.*';
+    }, 'behavior project c2cpg semantics invalid');
+    assertManifestViolation((manifest) => {
+      manifest.version = 2;
+    }, 'behavior project c2cpg manifest invalid');
+    mutateJson(join(directory, 'guardrails/contracts/behavior/config.json'), (config) => {
+      config.version = 1;
+    });
+    let result = checkContract(directory);
+    assert.equal(result.violations.includes('behavior config version must be 2'), true);
+    mutateJson(join(directory, 'guardrails/contracts/behavior/config.json'), (config) => {
+      config.version = 2;
+      config.fixtures.find((fixture) => fixture.id === 'c2cpg').sourceFile = 'guardrails/contracts/behavior/fixtures/c2cpg.c';
+    });
+    result = checkContract(directory);
+    assert.equal(hasViolation(result, 'behavior fixture c2cpg sourceFile must match guardrails/contracts/behavior/fixtures/c2cpg.json'), true);
+    mutateJson(join(directory, 'guardrails/contracts/behavior/config.json'), (config) => {
+      config.fixtures.find((fixture) => fixture.id === 'c2cpg').sourceFile = 'guardrails/contracts/behavior/fixtures/c2cpg.json';
+    });
+    writeValue(manifestPath, originalManifest);
+    mutateJson(join(directory, 'guardrails/contracts/behavior/snapshots/c2cpg.json'), (snapshot) => {
+      snapshot.queryResults.files = ['ignored/Generated.c'];
+    });
+    result = checkContract(directory);
+    assert.equal(hasViolation(result, 'snapshot c2cpg ignored project file present ignored/Generated.c'), true);
+  });
+});
+
+test('checkContract rejects edge endpoint metadata drift, missing endpoint metadata, snapshot v3 top-level/observable/error-input/semantics violations and malformed divergence entries', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    const schemaPath = join(directory, 'guardrails/contracts/cpg-schema.json');
+    const originalSchema = JSON.parse(readFileSync(schemaPath, 'utf8'));
+    const assertSchemaViolation = (mutate, expected) => {
+      const schema = JSON.parse(JSON.stringify(originalSchema));
+      mutate(schema);
+      writeValue(schemaPath, schema);
+      const result = checkContract(directory);
+      assert.equal(hasViolation(result, expected), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
+    };
+    assertSchemaViolation((schema) => {
+      schema.edgeEndpoints.source = 'manual';
+    }, 'cpg-schema edgeEndpoints metadata invalid');
+    assertSchemaViolation((schema) => {
+      schema.edgeEndpoints.edges.AST.pairs[0].cardinalityIn = 'many';
+      schema.edgeEndpoints.edges.AST.pairs[0].cardinalityOut = 'many';
+      schema.edgeEndpoints.edges.AST.sources = ['ZZ_UNKNOWN'];
+    }, 'cpg-schema edgeEndpoints AST invalid');
+    writeValue(schemaPath, originalSchema);
+    const snapshotPath = join(directory, 'guardrails/contracts/behavior/snapshots/c2cpg.json');
+    const originalSnapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
+    const assertSnapshotViolation = (mutate, expected) => {
+      const snapshot = JSON.parse(JSON.stringify(originalSnapshot));
+      mutate(snapshot);
+      writeValue(snapshotPath, snapshot);
+      const result = checkContract(directory);
+      assert.equal(hasViolation(result, expected), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
+    };
+    assertSnapshotViolation((snapshot) => {
+      snapshot.extra = true;
+    }, 'snapshot c2cpg top-level keys invalid');
+    assertSnapshotViolation((snapshot) => {
+      const entries = Object.entries(snapshot);
+      const reordered = Object.fromEntries([entries[1], entries[0], ...entries.slice(2)]);
+      for (const key of Object.keys(snapshot)) delete snapshot[key];
+      Object.assign(snapshot, reordered);
+    }, 'snapshot c2cpg top-level keys invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.cfg = [];
+    }, 'snapshot c2cpg observables cfg mismatch');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.sourceLocations = [];
+    }, 'snapshot c2cpg observables sourceLocations mismatch');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.semantics[0].regex = '.*sanitize.*';
+    }, 'snapshot c2cpg observables semantics invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.semantics[0].defaultFlows = [];
+    }, 'snapshot c2cpg observables semantics invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.semantics[0].defaultFlows = [...snapshot.observables.semantics[0].defaultFlows].reverse();
+    }, 'snapshot c2cpg observables semantics invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.resolvedCalls = [];
+    }, 'snapshot c2cpg observables resolvedCalls invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.observables.reachableBy = [];
+    }, 'snapshot c2cpg observables reachableBy invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.errorInputs[0].path = 'src/Other.c';
+    }, 'snapshot c2cpg errorInputs invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.errorInputs[0].outcome = 'rejected';
+    }, 'snapshot c2cpg errorInputs invalid');
+    assertSnapshotViolation((snapshot) => {
+      snapshot.queryResults.overlays = [];
+    }, 'snapshot c2cpg queryResults.overlays mismatch');
+    writeValue(snapshotPath, originalSnapshot);
+    const configPath = join(directory, 'guardrails/contracts/behavior/config.json');
+    const originalConfig = JSON.parse(readFileSync(configPath, 'utf8'));
+    const assertDivergenceViolation = (mutate, expected) => {
+      const config = JSON.parse(JSON.stringify(originalConfig));
+      mutate(config);
+      writeValue(configPath, config);
+      const result = checkContract(directory);
+      assert.equal(hasViolation(result, expected), true, `expected ${expected} in ${JSON.stringify(result.violations.slice(0, 8))}`);
+    };
+    const validEntry = {
+      expected: 'candidateCode',
+      fixture: 'c2cpg',
+      id: 'RD-001',
+      pointer: '/observables/resolvedCalls/0/code',
+      reason: 'Approved candidate resolved-call divergence for the oracle.'
+    };
+    assertDivergenceViolation((config) => {
+      config.divergences = [{ ...validEntry, pointer: '/nodes' }];
+    }, 'behavior divergence RD-001 pointer invalid');
+    assertDivergenceViolation((config) => {
+      config.divergences = [{ ...validEntry, fixture: 'missingFixture' }];
+    }, 'behavior divergence RD-001 fixture unknown');
+    assertDivergenceViolation((config) => {
+      config.divergences = [{ ...validEntry, expected: { nested: 'C:\\Users\\Someone\\secret' } }];
+    }, 'behavior divergence RD-001 expected invalid');
+    assertDivergenceViolation((config) => {
+      config.divergences = [{ ...validEntry, reason: 'short' }];
+    }, 'behavior divergence RD-001 reason missing');
+    assertDivergenceViolation((config) => {
+      config.divergences = [{ ...validEntry, kind: 'missing' }];
+    }, 'behavior divergence RD-001 invalid');
+    assertDivergenceViolation((config) => {
+      config.divergences = [validEntry, { ...validEntry, id: 'RD-002' }];
+    }, 'behavior divergences duplicate target c2cpg /observables/resolvedCalls/0/code');
+    assertDivergenceViolation((config) => {
+      config.divergences = [{ ...validEntry, id: 'RD-002' }, { ...validEntry, id: 'RD-001' }];
+    }, 'behavior divergences must be sorted unique array');
+    assertDivergenceViolation((config) => {
+      config.divergences = [validEntry, { ...validEntry, id: 'RD-001' }];
+    }, 'behavior divergence RD-001 duplicate');
   });
 });

@@ -1,13 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
   "fixtures": [
     {
       "id": "abap2cpg",
       "frontend": "abap2cpg",
       "language": "abap",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/abap2cpg.clas.abap",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/abap2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/abap2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -20,7 +20,7 @@
       "id": "c2cpg",
       "frontend": "c2cpg",
       "language": "c",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/c2cpg.c",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/c2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/c2cpg.json",
       "dataflow": true,
       "providers": {
@@ -35,9 +35,9 @@
       "id": "csharpsrc2cpg",
       "frontend": "csharpsrc2cpg",
       "language": "csharp",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/csharpsrc2cpg.cs",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/csharpsrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/csharpsrc2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -50,9 +50,9 @@
       "id": "gosrc2cpg",
       "frontend": "gosrc2cpg",
       "language": "go",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/gosrc2cpg.go",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/gosrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/gosrc2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -65,7 +65,7 @@
       "id": "javasrc2cpg",
       "frontend": "javasrc2cpg",
       "language": "java",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/javasrc2cpg.java",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/javasrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/javasrc2cpg.json",
       "dataflow": true,
       "providers": {
@@ -80,9 +80,9 @@
       "id": "jssrc2cpg",
       "frontend": "jssrc2cpg",
       "language": "javascript",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/jssrc2cpg.js",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/jssrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/jssrc2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -95,9 +95,9 @@
       "id": "kotlin2cpg",
       "frontend": "kotlin2cpg",
       "language": "kotlin",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/kotlin2cpg.kt",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/kotlin2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/kotlin2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -110,9 +110,9 @@
       "id": "php2cpg",
       "frontend": "php2cpg",
       "language": "php",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/php2cpg.php",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/php2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/php2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -125,9 +125,9 @@
       "id": "pysrc2cpg",
       "frontend": "pysrc2cpg",
       "language": "python",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/pysrc2cpg.py",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/pysrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/pysrc2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -140,9 +140,9 @@
       "id": "rubysrc2cpg",
       "frontend": "rubysrc2cpg",
       "language": "ruby",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/rubysrc2cpg.rb",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/rubysrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/rubysrc2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -155,9 +155,9 @@
       "id": "rust2cpg",
       "frontend": "rust2cpg",
       "language": "rust",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/rust2cpg.rs",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/rust2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/rust2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -170,9 +170,9 @@
       "id": "swiftsrc2cpg",
       "frontend": "swiftsrc2cpg",
       "language": "swift",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/swiftsrc2cpg.swift",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/swiftsrc2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/swiftsrc2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -185,9 +185,9 @@
       "id": "jimple2cpg",
       "frontend": "jimple2cpg",
       "language": "jimple",
-      "sourceFile": "guardrails/contracts/behavior/fixtures/jimple2cpg.java",
+      "sourceFile": "guardrails/contracts/behavior/fixtures/jimple2cpg.json",
       "snapshot": "guardrails/contracts/behavior/snapshots/jimple2cpg.json",
-      "dataflow": false,
+      "dataflow": true,
       "providers": {
         "scala": {
           "testClass": "GuardrailBehaviorContractTests",
@@ -203,17 +203,6 @@
       "reason": "Ghidra binary frontend needs native binaries and a shared Ghidra headless runtime that the core guardrail evidence job does not install."
     }
   ],
-  "dataflowGapFrontends": [
-    "abap2cpg",
-    "csharpsrc2cpg",
-    "gosrc2cpg",
-    "jimple2cpg",
-    "jssrc2cpg",
-    "kotlin2cpg",
-    "php2cpg",
-    "pysrc2cpg",
-    "rubysrc2cpg",
-    "rust2cpg",
-    "swiftsrc2cpg"
-  ]
+  "dataflowGapFrontends": [],
+  "divergences": []
 }

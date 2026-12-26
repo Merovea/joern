@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "class Broken { void Run( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.cs"
+  },
+  "files": [
+    {
+      "content": "class Generated { static int generatedOnly() { return 7; } }\n",
+      "path": "ignored/Generated.cs"
+    },
+    {
+      "content": "class Helper { public static int helperIdentity(int helperInput) { return helperInput; } }\n",
+      "path": "src/Helper.cs"
+    },
+    {
+      "content": "class GuardrailSanitized {\n  static int sanitize(int sanitizeInput) { return sanitizeInput; }\n  static int crossFileRun() { return Helper.helperIdentity(1); }\n  static int sanitizedRun() {\n    int source = 1;\n    int tainted = source;\n    int clean = sanitize(tainted);\n    Guardian.sinkSanitized(clean);\n    return clean;\n  }\n}\n",
+      "path": "src/Main.cs"
+    },
+    {
+      "content": "class Program {\n  static int run() {\n    int source = 1;\n    int direct = source;\n    Guardian.sink(direct);\n    return direct;\n  }\n  static void Main() { int mainValue = 1; }\n}\n",
+      "path": "src/Minimal.cs"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

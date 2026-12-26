@@ -52,6 +52,7 @@ scala_test(
         ":rust2cpg",
         "//bazel/reexports:io_shiftleft_codepropertygraph_with_deps",
         "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/testfixtures",
+        "//dataflowengineoss/src/test/scala/io/joern/dataflowengineoss/guardrails",
         "//semanticcpg",
         "//joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/guardrails",
         "@maven//:com_lihaoyi_geny_3",

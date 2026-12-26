@@ -19,7 +19,7 @@
       ],
       "floors": {
         "minFixtures": 13,
-        "minDataflowFixtures": 2
+        "minDataflowFixtures": 13
       }
     },
     {

@@ -1,0 +1,5 @@
+**Scope:** All Blocker and Major findings from revision 1 (in `00_consolidated_review_report.md`) are now reviewed against plan revision 2. All such findings from the previous Goldfish stage reports are resolved with either direct specification and updated plan detail, or with added feasibility/validation in the described workflow. There are no open Blockers or Majors left unresolved in the plan. No new Blocker or Major issues are found on review of the revised plan and supporting files; only one Nit remains as accepted (`S05`), with no new contradictions or regressions introduced.
+
+| ID     | Severity | Finding | Citation | Suggested fix |
+|--------|----------|---------|----------|---------------|
+| RR-01  | Nit      | The only open Nit explicitly accepted in the disposition is S05 (fixture scan-surface reduction); it is transparently documented in both plan and review and not a regression. | `00_consolidated_review_report.md` line 42; plan Non-functional requirements "SlopBuster normal gate" | No fix needed; retain explicit scan-surface documentation as best practice. |

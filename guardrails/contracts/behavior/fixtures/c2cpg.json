@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "int broken( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.c"
+  },
+  "files": [
+    {
+      "content": "int generatedOnly(void) { return 7; }\n",
+      "path": "ignored/Generated.c"
+    },
+    {
+      "content": "int helperIdentity(int value) { return value; }\n",
+      "path": "src/Helper.c"
+    },
+    {
+      "content": "int helperIdentity(int value);\n\nint sanitize(int value) { return value; }\nvoid sinkSanitized(int value) {}\nint crossFileRun(void) { return helperIdentity(1); }\nint sanitizedRun(void) {\n  int source = 1;\n  int value = source;\n  int clean = sanitize(value);\n  sinkSanitized(clean);\n  return clean;\n}\n",
+      "path": "src/Main.c"
+    },
+    {
+      "content": "int sink(int value);\n\nint main(void) {\n  int source = 1;\n  int value = source;\n  sink(value);\n  return value;\n}\n",
+      "path": "src/Minimal.c"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}
