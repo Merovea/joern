@@ -19,11 +19,13 @@ TLC jars fetched with SHA-256 verification.
 - `npm run guardrails:coverage -- --measure`
 - `npm run guardrails:coverage`
 - `npm run merge:check -- <pr>`
-- `node guardrails/scripts/check-cli-serialization.mjs`
-- `node guardrails/scripts/check-cli-serialization.mjs --candidate <bundle-dir>`
 - `node guardrails/scripts/check-port-oracle.mjs`
 - `node guardrails/scripts/check-port-parity.mjs --export <dir>`
 - `node guardrails/scripts/check-port-parity.mjs --candidate <dir> --candidate-repo <repo>`
+- `node guardrails/scripts/check-differential-lanes.mjs`
+- `node guardrails/scripts/check-differential-lanes.mjs --artifacts <dir> --repo <repo>`
+- `node guardrails/scripts/check-differential-lanes.mjs --oracle <dir> --oracle-repo <repo> --candidate <dir> --candidate-repo <repo>`
+- `node guardrails/scripts/check-debt.mjs`
 
 Required checks are `slop gate`, `guardrails fast`, `guardrails evidence`, `guardrails mutation`, the six required deep checks
 `guardrails model nightly`, `guardrails mutation full`, `guardrails fuzz nightly (ubuntu-latest)`,
@@ -43,20 +45,12 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
   `nodeProperties`, `propertyTypes`, `propertyDefaults` and `edgeProperties`, checked by
   `CpgSchemaContractTests`; behavior fixtures and version 2 snapshots with full canonical node/edge records and
   query projections live under `guardrails/contracts/behavior/`.
-- `guardrails/contracts/behavior/cli.json` (version 2) owns 21 baseline launcher probes, 25 sorted command probes and
-  3 staged workflows with `$TMP`/`$CPG`/`$FIXTURE` placeholders, relative fixture assertions, exit/stdout/stderr and
-  JSON output checks; `guardrails/scripts/check_cli_contract.py` runs the matrix against a staged distribution.
-- `guardrails/contracts/serialization/formats.json` and `roundtrips.json` own 9 serialization format descriptors
-  (8 interchange plus provider-local CPG binary), 7 interchange roundtrips, the canonical `c2cpg` graph digest and
-  independent wire observations; `guardrails/contracts/console/contracts.json` owns 8 console/API contracts;
-  `guardrails/scripts/check-cli-serialization.mjs` validates both locally and in provider-neutral candidate bundles.
-- `guardrails/contracts/port/config.json` declares the eleven local port contract layers, their provider-neutral
-  shared artifacts, conformance receipts and the Rust provider check declaration; `guardrails/scripts/check-port-oracle.mjs`
-  validates that declaration and delegates every layer to its authoritative validator, and
-  `guardrails/scripts/check-port-parity.mjs` exports the deterministic 43-artifact oracle bundle and compares a
-  candidate bundle with a provenance manifest binding candidate bundle runner/contract hashes and counts. The
-  `portOracle` coverage category measures local Scala contract layer validity only; it is not Rust candidate readiness
-  and does not execute a candidate implementation.
+- `guardrails/contracts/port/config.json` declares the nine local port contract layers, their provider-neutral
+  shared artifacts and the Rust provider check declaration; `guardrails/scripts/check-port-oracle.mjs` validates
+  that declaration and delegates every layer to its authoritative validator, and
+  `guardrails/scripts/check-port-parity.mjs` exports the deterministic 37-artifact oracle bundle and compares a
+  candidate bundle with a provenance manifest. The `portOracle` coverage category measures local Scala contract
+  layer validity only; it is not Rust candidate readiness and does not execute a candidate implementation.
 - `guardrails/statecharts/workspace-project.json` owns the workspace project lifecycle and generates the TLA+ model.
 - `guardrails/fuzz/config.json` and `corpus.json` own seeded hostile source and Jimple bytecode inputs.
 - `guardrails/chaos/scenarios.json` owns workspace, loader, CPG, and loopback network fault handlers.
@@ -66,18 +60,16 @@ WorkspaceManager calls are atomic within one console session, so concurrent clie
   closures, and test/coverage/fuzz/DST/model/guardrail-coverage floors.
 - `guardrails/scripts/check-coverage-score.mjs` writes `guardrails/reports/coverage-score/summary.json`. Its headline
   is the weakest evidence-surface percentage with an informational average and explicit uncovered debt; `coverage`
-  alone still refers to JaCoCo line and branch coverage. Current categories are 13: `projects`, `testFiles`,
-  `guardrailTests`, `behaviorFrontends`, `portOracle`, `serializationFormats`, `consoleContracts`, `fuzzFrontends`,
-  `cliProbes`, `querydbScanners`, `closures`, `ontology` and `requiredDeepChecks`; `portOracle`, `serializationFormats`
-  and `consoleContracts` must report all eleven declared local contract layers, eight interchange formats and eight
-  console contracts valid. Deep-lane summaries are written under
+  alone still refers to JaCoCo line and branch coverage. Current categories include `portOracle`, which must report
+  all nine declared local contract layers valid. Deep-lane summaries are written under
   `guardrails/reports/model/summary.json`, `guardrails/reports/fuzz/summary.json`, and
   `guardrails/reports/dst/summary.json`; mutation writes `guardrails/reports/mutation.json`.
 - `.github/CODEOWNERS` documents owned guardrail, workflow, package, and plan paths for trusted review. Branch
   protection verification checks required contexts; enforced code-owner approval is an accepted residual risk in this
   single-maintainer fork.
-- `guardrails/evidence.json` owns the core JVM evidence suites run by `guardrails evidence`, including the serialization oracle (`JoernExportTests`) and console/API contract suites; the evidence gate requires fresh non-empty passing JUnit XML.
+- `guardrails/evidence.json` owns the core JVM evidence suites run by `guardrails evidence`.
 - `guardrails/policy.json` owns the tracked-path boundary and generated-artifact allowlist.
+- `guardrails/contracts/differential/config.json` owns the five differential lanes, property ids, mode and budget declarations; `guardrails/scripts/differential-support.mjs` exports the absolute budget minimums, reference property suite and model expectation constants. `guardrails/scripts/check-differential-lanes.mjs` runs the Node reference property suite and exhaustive TLA+ action/invariant model checker in fast checks, evaluates provenance-bound provider artifact directories (five lane JSON files plus `manifest.json`) against that contract, and compares oracle/candidate sets with mutation kill-superset parity. `guardrails/scripts/check-debt.mjs` scans authoritative public debt entries in `inventory.json`/`thresholds.json`, requires owner/resolution metadata and `thresholds.debt.maxOpenDebt` equality with live open debt, and ratchets the counter against the base ref. Budget ceilings derive from existing workflow/runtime limits (fuzz and DST runner timeouts, deep mutation workflow timeout, TLC timeout, fast-adapter timeout and SBT memory settings); absolute minimums prevent flaky over-tight ceilings, artifact bytes are measured directly, and raised ceilings are rejected against base. Provider artifact emission, provider check wiring, parity-bundle expansion and live same-input output comparison remain integration points for the provider harness and live differential harness workstreams; the evaluator validates declarations bound by provenance and reference evidence, not execution proof.
 
 External query packs stay outside this repository and outside CI; the `.gitignore` and SlopBuster ignore
 synchronization for `guardrails/private/`, `guardrails/private-rules/` and `guardrails/query-packs/` is an
@@ -88,13 +80,7 @@ validation lane is implemented in this repository.
 
 ## Rust port roadmap
 
-The static port oracle contract and parity bundle cover shared schema, CLI behavior, serialization, console/API, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository
-and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay
-parity for all frontends, language-neutral querydb/traversal fixtures, remaining CLI behavior and serialization
-roundtrip corpus expansion, interactive REPL TTY protocol, plugin import across all frontends, full frontend-server
-auth/network end-to-end, differential fuzz/DST/property/mutation lanes, performance budgets, and residual debt removal.
-See `docs/plans/joern-rust-cli-serialization-api.md` and `docs/plans/joern-rust-port-contracts.md` for the exact
-not-yet-covered list.
+The static port oracle contract and parity bundle cover shared schema, CLI, behavior, fuzz, port manifest/config (`port/config.json`), provider-bar, ontology, workspace statechart (`statecharts/workspace-project.json`) and TLA+/cfg artifacts only. The differential lane contract adds provider-neutral lane artifact schemas, reference property/model evidence, provenance-bound evaluation, budget ceilings and debt burn-down counters while keeping the 37-artifact parity bundle unchanged. Remaining Rust-readiness work stays outside this PR: a real Rust provider repository and checks, live differential execution, multi-file/real oracle corpus, dataflow and resolved-call/semantics/overlay parity for all frontends, language-neutral querydb/traversal fixtures, CLI behavior and serialization round-trips, console/REPL/script/plugin/workspace/frontend-server/config/API contracts, provider-side artifact emission and check wiring, parity-bundle export of the differential contract, and residual debt removal. See `docs/plans/joern-rust-port-contracts.md` and `docs/plans/joern-rust-differential-lanes.md` for the exact not-yet-covered and integration-point lists.
 
 ## Coverage scope
 

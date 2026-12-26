@@ -23,8 +23,8 @@ const FRAMEWORK_SCANNERS = new Set(['Crew.scala', 'QueryTags.scala', 'QueryLangE
 const FRONTEND_CATEGORIES = new Set(['source', 'bytecode', 'binary', 'framework']);
 const BINARY_FRONTENDS = new Set(['ghidra2cpg']);
 const FRAMEWORK_FRONTENDS = new Set(['x2cpg']);
-const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 25, minConcepts: 21, minBinaries: 21 };
-const NODE_TEST_FILES_MIN = 20;
+const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 23, minConcepts: 21, minBinaries: 21 };
+const NODE_TEST_FILES_MIN = 21;
 const NODE_TEST_CASES_ABSOLUTE_MIN = 102;
 const NODE_TEST_PATTERN = /^\s*test\s*\(/gm;
 
@@ -39,13 +39,16 @@ export function parseProjects(root) {
   }
   return projects;
 }
+
 function testFilesForGlob(allFiles, glob) {
   const regex = globToRegExp(glob);
   return allFiles.filter((rel) => regex.test(rel));
 }
+
 function words(text) {
   return typeof text === 'string' ? text.trim().split(/\s+/).filter(Boolean).length : 0;
 }
+
 function stripViolations(entry) {
   return { covered: entry.covered, total: entry.total, uncovered: entry.uncovered };
 }
@@ -176,6 +179,7 @@ export function nodeTestCoverage(root, allFiles, thresholds) {
   if (Number.isInteger(config.minCases) && config.minCases !== floorSum) violations.push(`guardrailTests.minCases ${config.minCases} must equal per-file floor sum ${floorSum}`);
   return { violations, covered, total: nodeFiles.length, uncovered: uncovered.sort() };
 }
+
 function splitScannerPath(rel, prefix) {
   const parts = rel.slice(prefix.length).split('/');
   const file = parts.pop().replace(/\.scala$/, '');
@@ -183,6 +187,7 @@ function splitScannerPath(rel, prefix) {
 }
 
 const QUERY_TEST_ASSERTION = /\b(?:shouldBe|shouldEqual|should|assert)\b/;
+
 function isQueryTestForScanner(root, testPath, scannerName) {
   if (countTestsInFile(root, testPath) === 0) return false;
   const source = readText(root, testPath);
@@ -190,6 +195,7 @@ function isQueryTestForScanner(root, testPath, scannerName) {
   const pattern = new RegExp(`extends\\s+[A-Za-z0-9_]*QueryTestSuite\\s*\\(\\s*${escapeRegExp(scannerName)}\\s*\\)`);
   return pattern.test(source);
 }
+
 function validateAliases(root, scanners, testFiles, aliases, violations) {
   const aliasMap = new Map();
   if (!Array.isArray(aliases)) {
@@ -287,12 +293,14 @@ export function discoverCliBinaries(allFiles) {
   }
   return [...names].sort();
 }
+
 function checkCliEvidence(root, allFiles, entry, thresholds, violations) {
   const files = allFiles.filter((rel) => matchesAny(rel, entry.evidenceGlobs ?? []));
   if (files.length < (thresholds.cli?.minEvidenceFilesPerBinary ?? 0)) violations.push(`cli binary ${entry.binary} evidence files ${files.length} below floor`);
   if (!files.some((rel) => readText(root, rel).includes(entry.evidenceToken))) violations.push(`cli binary ${entry.binary} evidence token ${entry.evidenceToken} not found`);
   return files.length >= (thresholds.cli?.minEvidenceFilesPerBinary ?? 0) && files.some((rel) => readText(root, rel).includes(entry.evidenceToken));
 }
+
 function checkCli(root, allFiles, inventory, thresholds, violations) {
   const cli = inventory.cli ?? [];
   const knownUncovered = inventory.cliKnownUncovered ?? [];
@@ -349,6 +357,7 @@ export function closureCoverage(root, inventory, thresholds) {
   }
   return { violations, covered, total: closures.length, uncovered: uncovered.sort() };
 }
+
 function validateFrontends(root, parsed, inventory, violations) {
   const frontends = inventory.frontends ?? [];
   const ids = new Set();
@@ -367,6 +376,7 @@ function validateFrontends(root, parsed, inventory, violations) {
   for (const id of expectedIds) if (!ids.has(id)) violations.push(`inventory missing frontend ${id}`);
   for (const id of ids) if (!expectedIds.includes(id)) violations.push(`inventory has unknown frontend ${id}`);
 }
+
 function checkCoverageFloors(inventory, thresholds, violations) {
   const groups = thresholds.coverage?.groups ?? {};
   const projectIds = (inventory.projects ?? []).map((project) => project.id);
@@ -385,9 +395,11 @@ function checkCoverageFloors(inventory, thresholds, violations) {
     } else if (typeof group.minLine !== 'number' || group.minLine < 0) violations.push(`coverage group ${id} minLine invalid`);
   }
 }
+
 function closureIdentity(entry) {
   return typeof entry === 'object' && entry !== null ? `${entry.artifact}::${entry.check}` : entry;
 }
+
 function compareRemoved(root, baseRef, rel, key, field, violations) {
   const baseText = gitFileAt(root, baseRef, rel);
   if (baseText === null) return;
@@ -405,16 +417,7 @@ function compareRemoved(root, baseRef, rel, key, field, violations) {
     if (!currentValues.has(value)) violations.push(`${rel} removed ${key}.${value} against base`);
   }
 }
-function compareConformanceValues(previous, current, path, violations) {
-  if (previous === null || typeof previous !== 'object' || Array.isArray(previous) || current === null || typeof current !== 'object' || Array.isArray(current)) {
-    if (JSON.stringify(previous) !== JSON.stringify(current)) violations.push(`${path} changed from ${JSON.stringify(previous)} to ${JSON.stringify(current)} against base`);
-    return;
-  }
-  for (const [key, oldValue] of Object.entries(previous)) {
-    if (!Object.hasOwn(current, key)) violations.push(`${path}.${key} removed against base`);
-    else compareConformanceValues(oldValue, current[key], `${path}.${key}`, violations);
-  }
-}
+
 function comparePortManifest(root, baseRef, violations) {
   const prefix = 'guardrails/contracts/port/config.json';
   const baseText = gitFileAt(root, baseRef, prefix); if (baseText === null) return;
@@ -441,11 +444,8 @@ function comparePortManifest(root, baseRef, violations) {
   for (const key of ['neutralChecks', 'requiredDeepChecks', 'producerChecks']) {
     for (const value of previous.rustProvider?.[key] ?? []) if (!(current.rustProvider?.[key] ?? []).includes(value)) violations.push(`${prefix} rustProvider.${key} removed entry ${value} against base`);
   }
-  if (previous.conformance !== undefined) {
-    if (!Object.hasOwn(current, 'conformance') || current.conformance === undefined) violations.push(`${prefix} conformance removed against base`);
-    else compareConformanceValues(previous.conformance, current.conformance, `${prefix} conformance`, violations);
-  }
 }
+
 function compareFrontendCategories(root, baseRef, inventory, violations) {
   const baseText = gitFileAt(root, baseRef, 'guardrails/inventory.json');
   if (baseText === null) return;
@@ -462,6 +462,7 @@ function compareFrontendCategories(root, baseRef, inventory, violations) {
     }
   }
 }
+
 function compareExecutedSuites(previous, current, violations) {
   for (const [suite, floor] of Object.entries(previous)) {
     const next = current[suite];

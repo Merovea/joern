@@ -119,7 +119,30 @@ object GuardrailFuzzSupport {
     allSeeds.flatMap(seed => generateMutations(pool, seed, count))
   }
 
+  private def verifyGoldenVectors(): Unit = {
+    val vectors = ujson.read(
+      Files.readString(root().resolve("guardrails/contracts/differential/fuzz-vectors.json"), StandardCharsets.UTF_8)
+    )
+    vectors("source").arr.foreach { vector =>
+      val pool      = stringList(vector("pool"))
+      val seed      = vector("seed").num.toInt
+      val count     = vector("count").num.toInt
+      val generated = generateMutations(pool, seed, count)
+      val expected  = stringList(vector("expected"))
+      require(generated == expected, s"source fuzz golden vector mismatch for seed $seed")
+    }
+    vectors("bytecode").arr.foreach { vector =>
+      val pool      = stringList(vector("poolBase64")).map(entry => Base64.getDecoder.decode(entry))
+      val seed      = vector("seed").num.toInt
+      val count     = vector("count").num.toInt
+      val generated = generateByteMutations(pool, seed, count).map(bytes => Base64.getEncoder.encodeToString(bytes))
+      val expected  = stringList(vector("expectedBase64"))
+      require(generated == expected, s"bytecode fuzz golden vector mismatch for seed $seed")
+    }
+  }
+
   def runSourceTarget(frontend: String, handleInput: String => Try[Cpg]): Unit = {
+    verifyGoldenVectors()
     val targetValue   = target(frontend)
     val validInputs   = validEntries(frontend)
     val hostileInputs = hostileEntries(frontend) ++ generatedSourceInputs(targetValue)
@@ -177,6 +200,7 @@ object GuardrailFuzzSupport {
     baselineResources: List[Array[Byte]],
     handleBytes: Array[Byte] => Try[Cpg]
   ): Unit = {
+    verifyGoldenVectors()
     val targetValue = target(frontend)
     val validBytes  = validEntries(frontend).map(decode(_))
     val allValid    = validBytes ++ baselineResources

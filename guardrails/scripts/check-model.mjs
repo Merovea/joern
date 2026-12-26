@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { cliMain, fetchPinned, normalizeLf, readJson, readText, ROOT, runProcess, violationsToError, writeJson } from './lib.mjs';
 import { generateModel, modelOperatorNames } from './model-template.mjs';
+import { exhaustiveModelCheck } from './differential-model.mjs';
 
 const MIN_MODEL = {
   minStates: 3,
@@ -74,7 +75,14 @@ export function checkModelStatic(root = ROOT) {
     }
     if (normalizeLf(actual) !== normalizeLf(expected)) violations.push(`${rel} differs from model-template generated text`);
   }
-  return { violations, operatorNames: generated.operatorNames, expectedOperators: modelOperatorNames(machine), machine, generated, counts };
+  let exhaustive = null;
+  try {
+    exhaustive = exhaustiveModelCheck(root);
+    violations.push(...exhaustive.violations);
+  } catch {
+    violations.push('differential model machine invalid');
+  }
+  return { violations, operatorNames: generated.operatorNames, expectedOperators: modelOperatorNames(machine), machine, generated, counts, exhaustive };
 }
 
 export function parseTlcStates(stdout) {
@@ -191,10 +199,17 @@ export async function checkModelTlc(root = ROOT, options = {}) {
     else if (result.status !== 0) violations.push(`TLC exited ${result.status}`);
     else if (!result.stdout.includes('No error has been found')) violations.push('TLC did not report a clean model check');
   }
-  const tlcClean = violations.length === 0;
   const coverage = evaluateTlcCoverage(result.stdout, staticResult.expectedOperators);
+  const tlcChecksClean = violations.length === 0;
   if (coverage.coverage < floor) violations.push(`model operator coverage ${coverage.coverage.toFixed(1)} below floor ${floor}`);
   const states = parseTlcStates(result.stdout);
+  const exhaustive = staticResult.exhaustive;
+  if (tlcChecksClean && coverage.coverage >= floor && exhaustive !== null && (states.generated !== 0 || states.distinct !== 0)) {
+    if (states.generated !== exhaustive.statesGenerated || states.distinct !== exhaustive.distinctStates) {
+      violations.push(`TLC states ${states.generated}/${states.distinct} differ from exhaustive model ${exhaustive.statesGenerated}/${exhaustive.distinctStates}`);
+    }
+  }
+  const tlcClean = violations.length === 0;
   const summary = makeSummary({
     tlcClean,
     coverage: coverage.coverage,

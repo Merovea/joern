@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "source": [
+    {
+      "pool": [
+        "ab"
+      ],
+      "seed": 1,
+      "count": 2,
+      "expected": [
+        "a\u0000",
+        "a{"
+      ]
+    },
+    {
+      "pool": [
+        "ab"
+      ],
+      "seed": 2,
+      "count": 1,
+      "expected": [
+        "a{"
+      ]
+    },
+    {
+      "pool": [
+        "aé",
+        "xyz"
+      ],
+      "seed": 1,
+      "count": 4,
+      "expected": [
+        "a\u0000",
+        "xy{",
+        "\u0000",
+        "{"
+      ]
+    },
+    {
+      "pool": [
+        "",
+        "longer"
+      ],
+      "seed": 7,
+      "count": 3,
+      "expected": [
+        "\u0000",
+        "{",
+        "\u0000"
+      ]
+    }
+  ],
+  "bytecode": [
+    {
+      "poolBase64": [
+        "AQID",
+        "BAUGBw=="
+      ],
+      "seed": 1,
+      "count": 2,
+      "expectedBase64": [
+        "AQIDAA==",
+        "BHo="
+      ]
+    },
+    {
+      "poolBase64": [
+        "AQID",
+        "BAUGBw=="
+      ],
+      "seed": 2,
+      "count": 2,
+      "expectedBase64": [
+        "BAUGB3o=",
+        "AQIDAA=="
+      ]
+    },
+    {
+      "poolBase64": [
+        "AQID",
+        "BAUGBw=="
+      ],
+      "seed": 7,
+      "count": 3,
+      "expectedBase64": [
+        "AQA=",
+        "BAV6",
+        "AQIDAA=="
+      ]
+    }
+  ]
+}

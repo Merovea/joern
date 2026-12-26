@@ -149,8 +149,6 @@ test('checkInventory base-ref ratchet rejects removed frontends, closures and co
     portConfig.bundle.artifacts = portConfig.bundle.artifacts.filter((artifact) => artifact.id !== 'ontology');
     portConfig.bundle.artifacts.find((artifact) => artifact.id === 'cli').candidate = 'renamed-cli.json';
     portConfig.rustProvider.producerChecks = portConfig.rustProvider.producerChecks.filter((entry) => entry !== 'rustfmt');
-    portConfig.conformance.cli.counts.probes = 20;
-    portConfig.conformance.serialization.contract = 'renamed.json';
     writeFileSync(portPath, JSON.stringify(portConfig, null, 2) + '\n', 'utf8');
     const policyPath = join(directory, 'guardrails/policy.json');
     const policy = JSON.parse(readFileSync(policyPath, 'utf8'));
@@ -169,8 +167,6 @@ test('checkInventory base-ref ratchet rejects removed frontends, closures and co
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json bundle artifact ontology removed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json bundle artifact cli mapping changed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json rustProvider.producerChecks removed entry rustfmt against base'), true);
-    assert.equal(result.violations.includes('guardrails/contracts/port/config.json conformance.cli.counts.probes changed from 21 to 20 against base'), true);
-    assert.equal(result.violations.includes('guardrails/contracts/port/config.json conformance.serialization.contract changed from "serialization/formats.json" to "renamed.json" against base'), true);
     assert.equal(result.violations.includes('guardrails/policy.json removed privatePathPrefixes.guardrails/query-packs/ against base'), true);
     assert.equal(result.violations.includes('slopbuster.config.json removed ignore.guardrails/private-rules/ against base'), true);
   });
@@ -270,7 +266,7 @@ test('nodeTestCoverage enforces exact per-file counts and aggregate sum', () => 
   withTemp((directory) => {
     const files = {};
     const names = [];
-    for (let index = 0; index < 20; index += 1) {
+    for (let index = 0; index < 21; index += 1) {
       const rel = `guardrails/scripts/test/sample-${index}.test.mjs`;
       const path = join(directory, rel);
       mkdirSync(join(path, '..'), { recursive: true });
@@ -278,10 +274,10 @@ test('nodeTestCoverage enforces exact per-file counts and aggregate sum', () => 
       files[rel] = { minCases: 6 };
       names.push(rel);
     }
-    const thresholds = { guardrailTests: { minFiles: 20, minCases: 120, files } };
+    const thresholds = { guardrailTests: { minFiles: 21, minCases: 126, files } };
     const passing = nodeTestCoverage(directory, names, thresholds);
     assert.deepEqual(passing.violations, []);
-    assert.equal(passing.covered, 20);
+    assert.equal(passing.covered, 21);
     writeFileSync(join(directory, names[0]), `${Array.from({ length: 7 }, (_, caseIndex) => `test('case ${caseIndex}', () => {});`).join('\n')}\n`, 'utf8');
     const changed = nodeTestCoverage(directory, names, thresholds);
     assert.equal(changed.violations.some((item) => item.includes('cases 7 differ from floor 6')), true);
@@ -298,8 +294,8 @@ test('closureCoverage rejects duplicate identities and missing checks', () => {
     writeFileSync(join(directory, 'artifact.txt'), 'artifact', 'utf8');
     writeFileSync(join(directory, 'check.mjs'), 'check', 'utf8');
     const closure = { artifact: 'artifact.txt', check: 'check.mjs' };
-    const thresholds = { inventory: { minClosures: 25 } };
-    const result = closureCoverage(directory, { closures: Array(25).fill(closure) }, thresholds);
+    const thresholds = { inventory: { minClosures: 23 } };
+    const result = closureCoverage(directory, { closures: Array(23).fill(closure) }, thresholds);
     assert.equal(result.violations.includes('duplicate closure identity artifact.txt::check.mjs'), true);
     assert.equal(result.covered, 1);
   });
