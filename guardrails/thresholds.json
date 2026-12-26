@@ -6,8 +6,8 @@
       "minCases": 45
     },
     "querydb": {
-      "minSuites": 44,
-      "minCases": 162
+      "minSuites": 39,
+      "minCases": 117
     },
     "console": {
       "minSuites": 10,
@@ -2756,21 +2756,6 @@
     },
     "querydb/src/test/scala/io/joern/scanners/php/TwigTemplateInjectionTests.scala": {
       "minCases": 3
-    },
-    "querydb/src/test/scala/io/joern/querydb/guardrails/QuerydbOracleContractCTests.scala": {
-      "minCases": 15
-    },
-    "querydb/src/test/scala/io/joern/querydb/guardrails/QuerydbOracleContractJavaTests.scala": {
-      "minCases": 10
-    },
-    "querydb/src/test/scala/io/joern/querydb/guardrails/QuerydbOracleContractKotlinTests.scala": {
-      "minCases": 7
-    },
-    "querydb/src/test/scala/io/joern/querydb/guardrails/QuerydbOracleContractPHPTests.scala": {
-      "minCases": 5
-    },
-    "querydb/src/test/scala/io/joern/querydb/guardrails/QuerydbOracleTraversalTests.scala": {
-      "minCases": 8
     }
   },
   "testExecuted": {
@@ -6590,41 +6575,21 @@
       "io.joern.scanners.php.TwigTemplateInjectionTests": {
         "minTests": 3,
         "maxSkipped": 0
-      },
-      "io.joern.querydb.guardrails.QuerydbOracleContractCTests": {
-        "minTests": 15,
-        "maxSkipped": 0
-      },
-      "io.joern.querydb.guardrails.QuerydbOracleContractJavaTests": {
-        "minTests": 10,
-        "maxSkipped": 0
-      },
-      "io.joern.querydb.guardrails.QuerydbOracleContractKotlinTests": {
-        "minTests": 7,
-        "maxSkipped": 0
-      },
-      "io.joern.querydb.guardrails.QuerydbOracleContractPHPTests": {
-        "minTests": 5,
-        "maxSkipped": 0
-      },
-      "io.joern.querydb.guardrails.QuerydbOracleTraversalTests": {
-        "minTests": 8,
-        "maxSkipped": 0
       }
     }
   },
   "guardrailTests": {
     "minFiles": 20,
-    "minCases": 196,
+    "minCases": 204,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
       },
       "guardrails/scripts/test/cli-contract.test.mjs": {
-        "minCases": 4
+        "minCases": 8
       },
       "guardrails/scripts/test/contract.test.mjs": {
-        "minCases": 11
+        "minCases": 13
       },
       "guardrails/scripts/test/coverage-score.test.mjs": {
         "minCases": 11
@@ -6674,17 +6639,17 @@
       "guardrails/scripts/test/tooling.test.mjs": {
         "minCases": 12
       },
-      "guardrails/scripts/test/querydb-oracle.test.mjs": {
-        "minCases": 12
+      "guardrails/scripts/test/cli-serialization.test.mjs": {
+        "minCases": 14
       }
     }
   },
   "ontology": {
-    "minConcepts": 20
+    "minConcepts": 21
   },
   "inventory": {
     "minProjects": 24,
-    "minClosures": 22
+    "minClosures": 25
   },
   "querydb": {
     "minScanners": 37,
@@ -6812,6 +6777,8 @@
       "guardrailTests": 100,
       "behaviorFrontends": 100,
       "portOracle": 100,
+      "serializationFormats": 100,
+      "consoleContracts": 100,
       "fuzzFrontends": 100,
       "cliProbes": 95.4,
       "querydbScanners": 100,

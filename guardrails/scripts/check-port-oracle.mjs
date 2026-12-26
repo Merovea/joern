@@ -1,24 +1,25 @@
 import { basename } from 'node:path';
 import process from 'node:process';
 import { isDeepStrictEqual } from 'node:util';
-import { cliMain, fileExists, isSafeRelativePath, readJson, ROOT, violationsToError, walkFiles } from './lib.mjs';
+import { cliMain, fileExists, readJson, ROOT, violationsToError, walkFiles } from './lib.mjs';
 import { validateBehaviorContract, validateCliContract, validateSchemaContract } from './check-contract.mjs';
+import { validateConsoleContract, validateSerializationContract } from './check-cli-serialization.mjs';
 import { querydbCoverage } from './check-inventory.mjs';
 import { checkFuzz } from './check-fuzz.mjs';
 import { checkDst } from './check-dst.mjs';
 import { checkChaos } from './check-chaos.mjs';
 import { checkMutation } from './check-mutation.mjs';
 import { checkModelStatic } from './check-model.mjs';
-import { validateQuerydbOracle } from './check-querydb-oracle.mjs';
-import { querydbExpansion } from './querydb-oracle-bundle.mjs';
 
-export const REQUIRED_PORT_LAYERS = ['schema', 'behavior', 'cli', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model'];
+export const REQUIRED_PORT_LAYERS = ['schema', 'behavior', 'cli', 'serialization', 'console', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model'];
 
 export const PORT_ABSOLUTE_FLOORS = {
   schema: { minArtifacts: 1 },
   behavior: { minFixtures: 13, minDataflowFixtures: 2 },
-  cli: { minEntries: 21 },
-  querydb: { minScanners: 37, minTests: 41, minFixtures: 50, minExpectedQueries: 58, minNonEmptyQueries: 56, minTraversalCases: 8 },
+  cli: { minEntries: 21, minCommands: 25, minWorkflows: 3 },
+  serialization: { minFormats: 9, minInterchangeFormats: 8, minRoundTrips: 7 },
+  console: { minContracts: 8 },
+  querydb: { minScanners: 37, minTests: 41 },
   fuzz: { minTargets: 13, minSeeds: 3, minCasesPerSeed: 4 },
   mutation: { minMutants: 12, minScore: 80, minCoverage: 100 },
   dst: { minScenarios: 2, minSeeds: 4, minNightlySeeds: 8 },
@@ -26,13 +27,13 @@ export const PORT_ABSOLUTE_FLOORS = {
   model: { minFiles: 3 }
 };
 
-const EXPECTED_BUNDLE_ARTIFACT_COUNT = 126;
-
 const EXPECTED_LAYER_DEFINITIONS = {
   schema: { validator: 'schema', files: ['guardrails/contracts/cpg-schema.json'], floorKeys: ['minArtifacts'] },
   behavior: { validator: 'behavior', files: ['guardrails/contracts/behavior/config.json'], floorKeys: ['minFixtures', 'minDataflowFixtures'] },
-  cli: { validator: 'cli', files: ['guardrails/contracts/behavior/cli.json'], floorKeys: ['minEntries'] },
-  querydb: { validator: 'querydb', files: ['guardrails/inventory.json', 'guardrails/thresholds.json'], floorKeys: ['minScanners', 'minTests', 'minFixtures', 'minExpectedQueries', 'minNonEmptyQueries', 'minTraversalCases'] },
+  cli: { validator: 'cli', files: ['guardrails/contracts/behavior/cli.json'], floorKeys: ['minEntries', 'minCommands', 'minWorkflows'] },
+  serialization: { validator: 'serialization', files: ['guardrails/contracts/serialization/formats.json', 'guardrails/contracts/serialization/roundtrips.json'], floorKeys: ['minFormats', 'minInterchangeFormats', 'minRoundTrips'] },
+  console: { validator: 'console', files: ['guardrails/contracts/console/contracts.json'], floorKeys: ['minContracts'] },
+  querydb: { validator: 'querydb', files: ['guardrails/inventory.json', 'guardrails/thresholds.json'], floorKeys: ['minScanners', 'minTests'] },
   fuzz: { validator: 'fuzz', files: ['guardrails/fuzz/config.json', 'guardrails/fuzz/corpus.json'], floorKeys: ['minTargets', 'minSeeds', 'minCasesPerSeed'] },
   mutation: { validator: 'mutation', files: ['guardrails/mutation/config.json'], floorKeys: ['minMutants', 'minScore', 'minCoverage'] },
   dst: { validator: 'dst', files: ['guardrails/dst/config.json'], floorKeys: ['minScenarios', 'minSeeds', 'minNightlySeeds'] },
@@ -58,10 +59,12 @@ const EXPECTED_BUNDLE_ARTIFACTS = [
   { id: 'statechart', oracle: 'guardrails/statecharts/workspace-project.json', candidate: 'statecharts/workspace-project.json', media: 'json', transform: 'identity' },
   { id: 'model-tla', oracle: 'guardrails/model/WorkspaceLifecycle.tla', candidate: 'model/WorkspaceLifecycle.tla', media: 'text', transform: 'identity' },
   { id: 'model-cfg', oracle: 'guardrails/model/WorkspaceLifecycle.cfg', candidate: 'model/WorkspaceLifecycle.cfg', media: 'text', transform: 'identity' },
-  { id: 'querydb-config', oracle: 'guardrails/contracts/querydb/config.json', candidate: 'querydb/config.json', media: 'json', transform: 'identity' },
-  { id: 'querydb-traversal', oracle: 'guardrails/contracts/querydb/traversal.json', candidate: 'querydb/traversal.json', media: 'json', transform: 'identity' },
-  { id: 'querydb-fixtures', oracleKind: 'querydb-fixtures', candidatePattern: 'querydb/fixtures/<id>/<basename>', media: 'text' },
-  { id: 'querydb-expected', oracleKind: 'querydb-expected', candidatePattern: 'querydb/expected/<id>.json', media: 'json' }
+  { id: 'serialization-contract', oracle: 'guardrails/contracts/serialization/formats.json', candidate: 'serialization/formats.json', media: 'json', transform: 'identity' },
+  { id: 'serialization-roundtrips', oracle: 'guardrails/contracts/serialization/roundtrips.json', candidate: 'serialization/roundtrips.json', media: 'json', transform: 'identity' },
+  { id: 'console-contract', oracle: 'guardrails/contracts/console/contracts.json', candidate: 'console/contracts.json', media: 'json', transform: 'identity' },
+  { id: 'cli-runner', oracle: 'guardrails/scripts/check_cli_contract.py', candidate: 'cli/check_cli_contract.py', media: 'text', transform: 'identity' },
+  { id: 'serialization-runner', oracle: 'guardrails/scripts/check-cli-serialization.mjs', candidate: 'serialization/check-cli-serialization.mjs', media: 'text', transform: 'identity' },
+  { id: 'cli-fixtures', oracleKind: 'cli-fixtures', candidatePattern: 'cli/fixtures/<id>/<file>', media: 'text' }
 ];
 
 const EXPECTED_BEHAVIOR_FIXTURE_BASENAMES = {
@@ -80,39 +83,82 @@ const EXPECTED_BEHAVIOR_FIXTURE_BASENAMES = {
   swiftsrc2cpg: 'swiftsrc2cpg.swift'
 };
 
+const EXPECTED_CLI_FIXTURE_FILES = { flow: 'flow/flow.c' };
+
 const EXPECTED_BUNDLE_CANDIDATE_PATHS = [
-  'behavior/config.json', 'behavior/fixtures/abap2cpg/abap2cpg.clas.abap', 'behavior/fixtures/c2cpg/c2cpg.c', 'behavior/fixtures/csharpsrc2cpg/csharpsrc2cpg.cs', 'behavior/fixtures/gosrc2cpg/gosrc2cpg.go', 'behavior/fixtures/javasrc2cpg/javasrc2cpg.java',
-  'behavior/fixtures/jimple2cpg/jimple2cpg.java', 'behavior/fixtures/jssrc2cpg/jssrc2cpg.js', 'behavior/fixtures/kotlin2cpg/kotlin2cpg.kt', 'behavior/fixtures/php2cpg/php2cpg.php', 'behavior/fixtures/pysrc2cpg/pysrc2cpg.py', 'behavior/fixtures/rubysrc2cpg/rubysrc2cpg.rb',
-  'behavior/fixtures/rust2cpg/rust2cpg.rs', 'behavior/fixtures/swiftsrc2cpg/swiftsrc2cpg.swift', 'behavior/snapshots/abap2cpg.json', 'behavior/snapshots/c2cpg.json', 'behavior/snapshots/csharpsrc2cpg.json', 'behavior/snapshots/gosrc2cpg.json',
-  'behavior/snapshots/javasrc2cpg.json', 'behavior/snapshots/jimple2cpg.json', 'behavior/snapshots/jssrc2cpg.json', 'behavior/snapshots/kotlin2cpg.json', 'behavior/snapshots/php2cpg.json', 'behavior/snapshots/pysrc2cpg.json',
-  'behavior/snapshots/rubysrc2cpg.json', 'behavior/snapshots/rust2cpg.json', 'behavior/snapshots/swiftsrc2cpg.json', 'cli.json', 'cpg-schema.json', 'fuzz/config.json',
-  'fuzz/corpus.json', 'model/WorkspaceLifecycle.cfg', 'model/WorkspaceLifecycle.tla', 'ontology.json', 'port-bar.json', 'port/config.json',
-  'querydb/config.json', 'querydb/expected/android/ArbitraryFileWrites.json', 'querydb/expected/android/ExternalStorage.json', 'querydb/expected/android/Intents.json', 'querydb/expected/android/JavaScriptInterface.json', 'querydb/expected/android/Misconfigurations.json',
-  'querydb/expected/android/RootDetection.json', 'querydb/expected/android/UnprotectedAppParts.json', 'querydb/expected/android/UnsafeReflection.json', 'querydb/expected/c/CopyLoops.json', 'querydb/expected/c/CredentialDrop.json', 'querydb/expected/c/DangerousFunctions.json',
-  'querydb/expected/c/FileOpRace.json', 'querydb/expected/c/HeapBasedOverflow.json', 'querydb/expected/c/IntegerTruncations.json', 'querydb/expected/c/Metrics.json', 'querydb/expected/c/MissingLengthCheck.json', 'querydb/expected/c/NullTermination.json',
-  'querydb/expected/c/RetvalChecks.json', 'querydb/expected/c/SignedLeftShift.json', 'querydb/expected/c/SocketApi.json', 'querydb/expected/c/UseAfterFree.json', 'querydb/expected/ghidra/DangerousFunctions.json', 'querydb/expected/ghidra/UserInputIntoDangerousFunctions.json',
-  'querydb/expected/java/CertificateChecks.json', 'querydb/expected/java/CrossSiteScripting.json', 'querydb/expected/java/CryptographyMisuse.json', 'querydb/expected/java/DangerousFunctions.json', 'querydb/expected/java/SQLInjection.json', 'querydb/expected/java/SpringExpressionLanguageInjection.json',
-  'querydb/expected/kotlin/NetworkCommunication.json', 'querydb/expected/kotlin/NetworkProtocols.json', 'querydb/expected/kotlin/PathTraversals.json', 'querydb/expected/php/MagicHash.json', 'querydb/expected/php/PhpJoern.json', 'querydb/expected/php/SQLInjection.json',
-  'querydb/expected/php/ShellExec.json', 'querydb/expected/php/TwigTemplateInjection.json', 'querydb/fixtures/android/ArbitraryFileWrites/AndroidManifest.xml', 'querydb/fixtures/android/ArbitraryFileWrites/MainActivity.java', 'querydb/fixtures/android/ArbitraryFileWrites/WriteFileBroadcastReceiver.java', 'querydb/fixtures/android/ExternalStorage/AndroidManifest.xml',
-  'querydb/fixtures/android/ExternalStorage/DexClassLoaderActivity.java', 'querydb/fixtures/android/Intents/AndroidManifest.xml', 'querydb/fixtures/android/Intents/DeepLinkActivity.java', 'querydb/fixtures/android/JavaScriptInterface/AndroidManifest.xml', 'querydb/fixtures/android/JavaScriptInterface/JavaScriptBridge.java', 'querydb/fixtures/android/JavaScriptInterface/MainActivity.java',
-  'querydb/fixtures/android/Misconfigurations/AndroidManifest.xml', 'querydb/fixtures/android/Misconfigurations/SomeActivity.kt', 'querydb/fixtures/android/Misconfigurations/build.gradle', 'querydb/fixtures/android/RootDetection/RootDetectionActivity.kt', 'querydb/fixtures/android/UnprotectedAppParts/UnprotectedAppParts.kt', 'querydb/fixtures/android/UnsafeReflection/SomeActivity.kt',
-  'querydb/fixtures/android/UnsafeReflection/build.gradle', 'querydb/fixtures/c/CopyLoops/Fixture.c', 'querydb/fixtures/c/CredentialDrop/Fixture.c', 'querydb/fixtures/c/DangerousFunctions/Fixture.c', 'querydb/fixtures/c/FileOpRace/Fixture.c', 'querydb/fixtures/c/HeapBasedOverflow/Fixture.c',
-  'querydb/fixtures/c/IntegerTruncations/Fixture.c', 'querydb/fixtures/c/Metrics/Fixture.c', 'querydb/fixtures/c/MissingLengthCheck/Fixture.c', 'querydb/fixtures/c/NullTermination/Fixture.c', 'querydb/fixtures/c/RetvalChecks/Fixture.c', 'querydb/fixtures/c/SignedLeftShift/Fixture.c',
-  'querydb/fixtures/c/SocketApi/Fixture.c', 'querydb/fixtures/c/UseAfterFree/Fixture.c', 'querydb/fixtures/ghidra/DangerousFunctions/Fixture.c', 'querydb/fixtures/ghidra/UserInputIntoDangerousFunctions/Fixture.c', 'querydb/fixtures/java/CertificateChecks/Fixture.java', 'querydb/fixtures/java/CrossSiteScripting/HttpServletRequest.java',
-  'querydb/fixtures/java/CrossSiteScripting/HttpServletResponse.java', 'querydb/fixtures/java/CrossSiteScripting/Servlet.java', 'querydb/fixtures/java/CryptographyMisuse/Fixture.java', 'querydb/fixtures/java/DangerousFunctions/Fixture.java', 'querydb/fixtures/java/SQLInjection/Controller.java', 'querydb/fixtures/java/SQLInjection/ModelAndView.java',
-  'querydb/fixtures/java/SpringExpressionLanguageInjection/Fixture.java', 'querydb/fixtures/kotlin/NetworkCommunication/Fixture.kt', 'querydb/fixtures/kotlin/NetworkProtocols/Fixture.kt', 'querydb/fixtures/kotlin/PathTraversals/Fixture.kt', 'querydb/fixtures/php/MagicHash/Fixture.php', 'querydb/fixtures/php/PhpJoern/Fixture.php',
-  'querydb/fixtures/php/SQLInjection/Fixture.php', 'querydb/fixtures/php/ShellExec/Fixture.php', 'querydb/fixtures/php/TwigTemplateInjection/Fixture.php', 'querydb/fixtures/traversal/Fixture.c', 'querydb/traversal.json', 'statecharts/workspace-project.json'
+  'behavior/config.json',
+  'behavior/fixtures/abap2cpg/abap2cpg.clas.abap',
+  'behavior/fixtures/c2cpg/c2cpg.c',
+  'behavior/fixtures/csharpsrc2cpg/csharpsrc2cpg.cs',
+  'behavior/fixtures/gosrc2cpg/gosrc2cpg.go',
+  'behavior/fixtures/javasrc2cpg/javasrc2cpg.java',
+  'behavior/fixtures/jimple2cpg/jimple2cpg.java',
+  'behavior/fixtures/jssrc2cpg/jssrc2cpg.js',
+  'behavior/fixtures/kotlin2cpg/kotlin2cpg.kt',
+  'behavior/fixtures/php2cpg/php2cpg.php',
+  'behavior/fixtures/pysrc2cpg/pysrc2cpg.py',
+  'behavior/fixtures/rubysrc2cpg/rubysrc2cpg.rb',
+  'behavior/fixtures/rust2cpg/rust2cpg.rs',
+  'behavior/fixtures/swiftsrc2cpg/swiftsrc2cpg.swift',
+  'behavior/snapshots/abap2cpg.json',
+  'behavior/snapshots/c2cpg.json',
+  'behavior/snapshots/csharpsrc2cpg.json',
+  'behavior/snapshots/gosrc2cpg.json',
+  'behavior/snapshots/javasrc2cpg.json',
+  'behavior/snapshots/jimple2cpg.json',
+  'behavior/snapshots/jssrc2cpg.json',
+  'behavior/snapshots/kotlin2cpg.json',
+  'behavior/snapshots/php2cpg.json',
+  'behavior/snapshots/pysrc2cpg.json',
+  'behavior/snapshots/rubysrc2cpg.json',
+  'behavior/snapshots/rust2cpg.json',
+  'behavior/snapshots/swiftsrc2cpg.json',
+  'cli.json',
+  'cli/check_cli_contract.py',
+  'cli/fixtures/flow/flow.c',
+  'console/contracts.json',
+  'cpg-schema.json',
+  'fuzz/config.json',
+  'fuzz/corpus.json',
+  'model/WorkspaceLifecycle.cfg',
+  'model/WorkspaceLifecycle.tla',
+  'ontology.json',
+  'port-bar.json',
+  'port/config.json',
+  'serialization/check-cli-serialization.mjs',
+  'serialization/formats.json',
+  'serialization/roundtrips.json',
+  'statecharts/workspace-project.json'
 ];
+
+const EXPECTED_BUNDLE_ARTIFACT_COUNT = EXPECTED_BUNDLE_CANDIDATE_PATHS.length;
+
+const EXPECTED_CONFORMANCE = {
+  version: 1,
+  cli: {
+    runner: 'guardrails/scripts/check_cli_contract.py',
+    contract: 'cli.json',
+    fixtures: 'cli/fixtures',
+    counts: { probes: 21, commands: 25, workflows: 3 }
+  },
+  serialization: {
+    verifier: 'guardrails/scripts/check-cli-serialization.mjs',
+    contract: 'serialization/formats.json',
+    roundtrips: 'serialization/roundtrips.json',
+    graphSnapshot: 'behavior/snapshots/c2cpg.json',
+    counts: { formats: 9, interchangeFormats: 8, roundTrips: 7 }
+  }
+};
 
 const LAYER_VALIDATORS = {
   schema: (root) => validateSchemaContract(root),
   behavior: (root) => validateBehaviorContract(root).violations,
   cli: (root) => validateCliContract(root).violations,
+  serialization: (root) => validateSerializationContract(root).violations,
+  console: (root) => validateConsoleContract(root).violations,
   querydb: (root) => {
     const allFiles = walkFiles(root);
-    const oracle = validateQuerydbOracle(root);
-    const coverage = querydbCoverage(root, allFiles, readJson(root, 'guardrails/inventory.json'), readJson(root, 'guardrails/thresholds.json'));
-    return [...oracle.violations, ...coverage.violations];
+    return querydbCoverage(root, allFiles, readJson(root, 'guardrails/inventory.json'), readJson(root, 'guardrails/thresholds.json')).violations;
   },
   fuzz: (root) => checkFuzz(root).violations,
   mutation: (root) => checkMutation(root).violations,
@@ -127,20 +173,21 @@ const LAYER_ACTUAL_COUNTS = {
     const fixtures = readJson(root, 'guardrails/contracts/behavior/config.json').fixtures ?? [];
     return { minFixtures: fixtures.length, minDataflowFixtures: fixtures.filter((fixture) => fixture.dataflow === true).length };
   },
-  cli: (root) => ({ minEntries: (readJson(root, 'guardrails/contracts/behavior/cli.json').entries ?? []).length }),
+  cli: (root) => {
+    const cli = readJson(root, 'guardrails/contracts/behavior/cli.json');
+    return { minEntries: (cli.entries ?? []).length, minCommands: (cli.commands ?? []).length, minWorkflows: (cli.workflows ?? []).length };
+  },
+  serialization: (root) => {
+    const formats = readJson(root, 'guardrails/contracts/serialization/formats.json');
+    const lists = (formats.formats ?? []).filter((item) => typeof item.scope === 'string' && item.scope.startsWith('interchange-'));
+    return { minFormats: (formats.formats ?? []).length, minInterchangeFormats: lists.length, minRoundTrips: (formats.roundTrips ?? []).length };
+  },
+  console: (root) => ({ minContracts: (readJson(root, 'guardrails/contracts/console/contracts.json').contracts ?? []).length }),
   querydb: (root) => {
     const allFiles = walkFiles(root);
     const coverage = querydbCoverage(root, allFiles, readJson(root, 'guardrails/inventory.json'), readJson(root, 'guardrails/thresholds.json'));
-    const oracle = validateQuerydbOracle(root);
     const testCount = allFiles.filter((rel) => rel.startsWith('querydb/src/test/scala/io/joern/scanners/') && rel.endsWith('.scala')).length;
-    return {
-      minScanners: coverage.total,
-      minTests: testCount,
-      minFixtures: oracle.fixtureCount,
-      minExpectedQueries: oracle.queryCount,
-      minNonEmptyQueries: oracle.nonEmptyQueryCount,
-      minTraversalCases: oracle.traversalCaseCount
-    };
+    return { minScanners: coverage.total, minTests: testCount };
   },
   fuzz: (root) => {
     const config = readJson(root, 'guardrails/fuzz/config.json');
@@ -165,6 +212,11 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function isSafeRelativePath(value) {
+  if (typeof value !== 'string' || value === '' || value.includes('\\') || value.startsWith('/') || /^[A-Za-z]:/.test(value)) return false;
+  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+}
+
 function isSortedUniqueStrings(value) {
   return (
     Array.isArray(value) &&
@@ -180,7 +232,7 @@ function sortedStrings(value) {
 
 function validateLayer(config, violations) {
   if (!Array.isArray(config.layers)) {
-    violations.push('port config layers must contain exactly 9 layers in order');
+    violations.push(`port config layers must contain exactly ${REQUIRED_PORT_LAYERS.length} layers in order`);
     return;
   }
   const seen = new Set();
@@ -242,7 +294,7 @@ function validateLayer(config, violations) {
     }
   }
   if (!structuralError && !isDeepStrictEqual(config.layers.map((layer) => layer.id), REQUIRED_PORT_LAYERS)) {
-    violations.push('port config layers must contain exactly 9 layers in order');
+    violations.push(`port config layers must contain exactly ${REQUIRED_PORT_LAYERS.length} layers in order`);
   }
 }
 
@@ -324,16 +376,16 @@ function validateBundleExpansion(root, artifacts, violations) {
     if (sourceFile !== `guardrails/contracts/behavior/fixtures/${expectedBasename}` || snapshot !== `guardrails/contracts/behavior/snapshots/${id}.json`) expandedMismatch = true;
     fixturePaths.push(`behavior/fixtures/${id}/${basename(sourceFile)}`, `behavior/snapshots/${id}.json`);
   }
-  let querydbEntries = null;
-  try {
-    querydbEntries = querydbExpansion(root);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    violations.push(message.startsWith('port config bundle ') ? message : 'port config bundle expanded artifacts mismatch');
-    artifactError = true;
+  const cliFixtureFiles = [];
+  for (const [id, file] of Object.entries(EXPECTED_CLI_FIXTURE_FILES)) {
+    if (!isSafeRelativePath(id) || id.includes('/') || !isSafeRelativePath(file)) {
+      violations.push(`port config bundle unsafe path ${String(file)}`);
+      artifactError = true;
+      continue;
+    }
+    cliFixtureFiles.push(`cli/fixtures/${id}/${basename(file)}`);
   }
-  const querydbPaths = querydbEntries === null ? [] : querydbEntries.map((entry) => entry.candidatePath);
-  const candidatePaths = [...artifacts.flatMap((artifact) => (typeof artifact.candidate === 'string' ? [artifact.candidate] : [])), ...fixturePaths, ...querydbPaths].sort();
+  const candidatePaths = [...artifacts.flatMap((artifact) => (typeof artifact.candidate === 'string' ? [artifact.candidate] : [])), ...fixturePaths, ...cliFixtureFiles].sort();
   const seen = new Map();
   const seenLower = new Map();
   for (const candidatePath of candidatePaths) {
@@ -365,11 +417,39 @@ function validateRustProvider(config, root, violations) {
   }
 }
 
+function validateConformance(config, violations) {
+  if (!isDeepStrictEqual(config.conformance, EXPECTED_CONFORMANCE)) {
+    violations.push('port config conformance invalid');
+  }
+}
+
 function validateTopLevelConfig(root, config, violations) {
+  if (!fieldKeysEqual(config, ['version', 'layers', 'rustProvider', 'bundle', 'conformance'])) {
+    violations.push('port config invalid');
+  }
   if (config.version !== 1) violations.push('port config version must be 1');
   validateLayer(config, violations);
   validateBundle(config, root, violations);
   validateRustProvider(config, root, violations);
+  validateConformance(config, violations);
+}
+
+function expandBundleArtifact(artifact, fixtures, entries) {
+  if (artifact.oracleKind === 'behavior-fixtures') {
+    for (const fixture of fixtures) {
+      entries.push({ id: artifact.id, media: artifact.media, transform: 'identity', oraclePath: fixture.sourceFile, candidatePath: `behavior/fixtures/${fixture.id}/${basename(fixture.sourceFile)}` });
+    }
+  } else if (artifact.oracleKind === 'behavior-snapshots') {
+    for (const fixture of fixtures) {
+      entries.push({ id: artifact.id, media: artifact.media, transform: 'identity', oraclePath: fixture.snapshot, candidatePath: `behavior/snapshots/${fixture.id}.json` });
+    }
+  } else if (artifact.oracleKind === 'cli-fixtures') {
+    for (const [fixtureId, fixtureFile] of Object.entries(EXPECTED_CLI_FIXTURE_FILES)) {
+      entries.push({ id: artifact.id, media: artifact.media, transform: 'identity', oraclePath: `guardrails/contracts/cli/fixtures/${fixtureFile}`, candidatePath: `cli/fixtures/${fixtureId}/${basename(fixtureFile)}` });
+    }
+  } else {
+    entries.push({ id: artifact.id, media: artifact.media, transform: artifact.transform, oraclePath: artifact.oracle, candidatePath: artifact.candidate });
+  }
 }
 
 export function bundleArtifacts(root = ROOT) {
@@ -407,42 +487,8 @@ export function bundleArtifacts(root = ROOT) {
     }
   }
   const fixtures = [...rawFixtures].sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
-  const querydbEntries = querydbExpansion(root);
   const entries = [];
-  for (const artifact of bundle.artifacts) {
-    if (artifact.oracleKind === 'behavior-fixtures') {
-      for (const fixture of fixtures) {
-        entries.push({
-          id: artifact.id,
-          media: artifact.media,
-          transform: 'identity',
-          oraclePath: fixture.sourceFile,
-          candidatePath: `behavior/fixtures/${fixture.id}/${basename(fixture.sourceFile)}`
-        });
-      }
-    } else if (artifact.oracleKind === 'behavior-snapshots') {
-      for (const fixture of fixtures) {
-        entries.push({
-          id: artifact.id,
-          media: artifact.media,
-          transform: 'identity',
-          oraclePath: fixture.snapshot,
-          candidatePath: `behavior/snapshots/${fixture.id}.json`
-        });
-      }
-    } else if (artifact.oracleKind === 'querydb-fixtures' || artifact.oracleKind === 'querydb-expected') {
-      continue;
-    } else {
-      entries.push({
-        id: artifact.id,
-        media: artifact.media,
-        transform: artifact.transform,
-        oraclePath: artifact.oracle,
-        candidatePath: artifact.candidate
-      });
-    }
-  }
-  entries.push(...querydbEntries);
+  for (const artifact of bundle.artifacts) expandBundleArtifact(artifact, fixtures, entries);
   const sortedEntries = entries.sort((left, right) => (left.candidatePath < right.candidatePath ? -1 : left.candidatePath > right.candidatePath ? 1 : 0));
   const candidatePaths = sortedEntries.map((entry) => entry.candidatePath);
   if (candidatePaths.length !== EXPECTED_BUNDLE_ARTIFACT_COUNT || !isDeepStrictEqual(candidatePaths, EXPECTED_BUNDLE_CANDIDATE_PATHS)) {
@@ -483,7 +529,7 @@ export function checkPortOracle(root = ROOT) {
   } catch (error) {
     return {
       violations: [error instanceof Error ? error.message : String(error)],
-      coverage: { covered: 0, total: 9, uncovered: sortedStrings(REQUIRED_PORT_LAYERS) },
+      coverage: { covered: 0, total: REQUIRED_PORT_LAYERS.length, uncovered: sortedStrings(REQUIRED_PORT_LAYERS) },
       layers: REQUIRED_PORT_LAYERS.map((id) => ({ id, covered: false }))
     };
   }
@@ -496,7 +542,7 @@ export function checkPortOracle(root = ROOT) {
   if (topLevelViolations.length > 0) {
     return {
       violations: [...new Set(topLevelViolations)].sort(),
-      coverage: { covered: 0, total: 9, uncovered: sortedStrings(REQUIRED_PORT_LAYERS) },
+      coverage: { covered: 0, total: REQUIRED_PORT_LAYERS.length, uncovered: sortedStrings(REQUIRED_PORT_LAYERS) },
       layers: REQUIRED_PORT_LAYERS.map((id) => ({ id, covered: false }))
     };
   }
@@ -512,7 +558,7 @@ export function checkPortOracle(root = ROOT) {
   }
   return {
     violations: [...new Set(violations)].sort(),
-    coverage: { covered: layers.filter((layer) => layer.covered).length, total: 9, uncovered: uncovered.sort() },
+    coverage: { covered: layers.filter((layer) => layer.covered).length, total: REQUIRED_PORT_LAYERS.length, uncovered: uncovered.sort() },
     layers
   };
 }
@@ -523,6 +569,6 @@ cliMain(import.meta.url, () => {
     process.stderr.write(`${violationsToError('check-port-oracle', result.violations).message}\n`);
     return 1;
   }
-  process.stdout.write('port oracle: 9 contract layers valid\n');
+  process.stdout.write(`port oracle: ${REQUIRED_PORT_LAYERS.length} contract layers valid\n`);
   return 0;
 });

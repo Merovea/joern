@@ -1,6 +1,10 @@
 import process from 'node:process';
 import { isDeepStrictEqual } from 'node:util';
 import { canonicalJson, cliMain, fileExists, readJson, readText, ROOT, sha256Bytes, violationsToError } from './lib.mjs';
+import { validateConsoleContract, validateSerializationContract } from './check-cli-serialization.mjs';
+import { validateCliContract } from './check-cli-contract.mjs';
+
+export { validateCliContract };
 
 const QUERY_KEYS = ['calls', 'files', 'identifiers', 'literals', 'locals', 'methods', 'parameters', 'typeDecls'];
 const NODE_RECORD_KEYS = ['key', 'label', 'properties'];
@@ -370,45 +374,18 @@ export function validateBehaviorContract(root = ROOT) {
   };
 }
 
-export function validateCliContract(root = ROOT) {
-  const violations = [];
-  const inventory = readJson(root, 'guardrails/inventory.json');
-  const cli = readJson(root, 'guardrails/contracts/behavior/cli.json');
-  if (cli.version !== 1) violations.push('cli.json version must be 1');
-  const binaries = (cli.entries ?? []).map((entry) => entry.binary);
-  if (!Array.isArray(binaries) || binaries.length === 0 || !binaries.every((item, index) => index === 0 || binaries[index - 1] < item)) violations.push('cli.json entries must be sorted by binary');
-  const inventoryBinaries = (inventory.cli ?? []).map((entry) => entry.binary);
-  const knownBinaries = (inventory.cliKnownUncovered ?? []).map((entry) => entry.binary);
-  const probeSet = new Set(binaries);
-  const inventorySet = new Set(inventoryBinaries);
-  if (probeSet.size !== binaries.length) violations.push('cli.json has duplicate probe binaries');
-  for (const binary of inventoryBinaries) if (!probeSet.has(binary)) violations.push(`cli.json missing probe for inventory binary ${binary}`);
-  for (const binary of binaries) if (!inventorySet.has(binary)) violations.push(`cli.json probe binary missing from inventory cli: ${binary}`);
-  for (const binary of knownBinaries) if (probeSet.has(binary)) violations.push(`cliKnownUncovered binary must not have cli.json probe: ${binary}`);
-  const validProbes = new Set();
-  for (const entry of cli.entries ?? []) {
-    if (!Array.isArray(entry.args) || typeof entry.exitCode !== 'number' || typeof entry.firstToken !== 'string' || entry.firstToken === '') {
-      violations.push(`cli.json probe invalid for ${entry.binary}`);
-    } else if (inventorySet.has(entry.binary)) validProbes.add(entry.binary);
-  }
-  if (!fileExists(root, 'guardrails/scripts/check_cli_contract.py')) violations.push('missing guardrails/scripts/check_cli_contract.py');
-  const distro = fileExists(root, 'testDistro.py') ? readText(root, 'testDistro.py') : '';
-  if (!distro.includes('check_cli_contract.py')) violations.push('testDistro.py does not run check_cli_contract.py');
-  const uncovered = [...new Set([...knownBinaries, ...inventoryBinaries.filter((binary) => !validProbes.has(binary))])].sort();
-  return {
-    violations,
-    cliCoverage: { covered: validProbes.size, total: inventoryBinaries.length + knownBinaries.length, uncovered }
-  };
-}
-
 export function checkContract(root = ROOT) {
   const schemaViolations = validateSchemaContract(root);
   const behavior = validateBehaviorContract(root);
   const cli = validateCliContract(root);
+  const serialization = validateSerializationContract(root);
+  const consoleContracts = validateConsoleContract(root);
   return {
-    violations: [...schemaViolations, ...behavior.violations, ...cli.violations],
+    violations: [...schemaViolations, ...behavior.violations, ...cli.violations, ...serialization.violations, ...consoleContracts.violations],
     behaviorCoverage: behavior.behaviorCoverage,
-    cliCoverage: cli.cliCoverage
+    cliCoverage: cli.cliCoverage,
+    serializationCoverage: serialization.serializationCoverage,
+    consoleCoverage: consoleContracts.consoleCoverage
   };
 }
 
@@ -418,6 +395,6 @@ cliMain(import.meta.url, () => {
     process.stderr.write(`${violationsToError('check-contract', result.violations).message}\n`);
     return 1;
   }
-  process.stdout.write('contract: schema, behavior fixtures/snapshots and CLI probes valid\n');
+  process.stdout.write('contract: schema, behavior fixtures/snapshots, CLI probes, serialization and console contracts valid\n');
   return 0;
 });

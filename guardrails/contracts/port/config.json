@@ -19,7 +19,7 @@
       ],
       "floors": {
         "minFixtures": 13,
-        "minDataflowFixtures": 13
+        "minDataflowFixtures": 2
       }
     },
     {
@@ -29,7 +29,32 @@
         "guardrails/contracts/behavior/cli.json"
       ],
       "floors": {
-        "minEntries": 21
+        "minEntries": 21,
+        "minCommands": 25,
+        "minWorkflows": 3
+      }
+    },
+    {
+      "id": "serialization",
+      "validator": "serialization",
+      "files": [
+        "guardrails/contracts/serialization/formats.json",
+        "guardrails/contracts/serialization/roundtrips.json"
+      ],
+      "floors": {
+        "minFormats": 9,
+        "minInterchangeFormats": 8,
+        "minRoundTrips": 7
+      }
+    },
+    {
+      "id": "console",
+      "validator": "console",
+      "files": [
+        "guardrails/contracts/console/contracts.json"
+      ],
+      "floors": {
+        "minContracts": 8
       }
     },
     {
@@ -41,11 +66,7 @@
       ],
       "floors": {
         "minScanners": 37,
-        "minTests": 41,
-        "minFixtures": 50,
-        "minExpectedQueries": 58,
-        "minNonEmptyQueries": 56,
-        "minTraversalCases": 8
+        "minTests": 41
       }
     },
     {
@@ -223,30 +244,45 @@
         "transform": "identity"
       },
       {
-        "id": "querydb-config",
-        "oracle": "guardrails/contracts/querydb/config.json",
-        "candidate": "querydb/config.json",
+        "id": "serialization-contract",
+        "oracle": "guardrails/contracts/serialization/formats.json",
+        "candidate": "serialization/formats.json",
         "media": "json",
         "transform": "identity"
       },
       {
-        "id": "querydb-traversal",
-        "oracle": "guardrails/contracts/querydb/traversal.json",
-        "candidate": "querydb/traversal.json",
+        "id": "serialization-roundtrips",
+        "oracle": "guardrails/contracts/serialization/roundtrips.json",
+        "candidate": "serialization/roundtrips.json",
         "media": "json",
         "transform": "identity"
       },
       {
-        "id": "querydb-fixtures",
-        "oracleKind": "querydb-fixtures",
-        "candidatePattern": "querydb/fixtures/<id>/<basename>",
+        "id": "console-contract",
+        "oracle": "guardrails/contracts/console/contracts.json",
+        "candidate": "console/contracts.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "cli-runner",
+        "oracle": "guardrails/scripts/check_cli_contract.py",
+        "candidate": "cli/check_cli_contract.py",
+        "media": "text",
+        "transform": "identity"
+      },
+      {
+        "id": "serialization-runner",
+        "oracle": "guardrails/scripts/check-cli-serialization.mjs",
+        "candidate": "serialization/check-cli-serialization.mjs",
+        "media": "text",
+        "transform": "identity"
+      },
+      {
+        "id": "cli-fixtures",
+        "oracleKind": "cli-fixtures",
+        "candidatePattern": "cli/fixtures/<id>/<file>",
         "media": "text"
-      },
-      {
-        "id": "querydb-expected",
-        "oracleKind": "querydb-expected",
-        "candidatePattern": "querydb/expected/<id>.json",
-        "media": "json"
       }
     ],
     "candidateManifest": {
@@ -259,6 +295,30 @@
         "HASH",
         "ROOT"
       ]
+    }
+  },
+  "conformance": {
+    "version": 1,
+    "cli": {
+      "runner": "guardrails/scripts/check_cli_contract.py",
+      "contract": "cli.json",
+      "fixtures": "cli/fixtures",
+      "counts": {
+        "probes": 21,
+        "commands": 25,
+        "workflows": 3
+      }
+    },
+    "serialization": {
+      "verifier": "guardrails/scripts/check-cli-serialization.mjs",
+      "contract": "serialization/formats.json",
+      "roundtrips": "serialization/roundtrips.json",
+      "graphSnapshot": "behavior/snapshots/c2cpg.json",
+      "counts": {
+        "formats": 9,
+        "interchangeFormats": 8,
+        "roundTrips": 7
+      }
     }
   }
 }

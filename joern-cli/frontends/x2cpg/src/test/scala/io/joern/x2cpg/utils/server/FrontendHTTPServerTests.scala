@@ -274,6 +274,44 @@ class FrontendHTTPServerTests extends AnyWordSpec with Matchers {
         resp.statusCode() shouldBe 400
       }
     }
+
+    "contract frontend server protocol" in {
+      val captured = new AtomicReference[Array[String]](Array.empty)
+      withServer(args => captured.set(args)) { (_, port) =>
+        def verifyMapping(body: String): Unit = {
+          captured.set(Array.empty)
+          val response = post(port, body)
+          response.statusCode() shouldBe 200
+          response.body() shouldBe "/tmp/out"
+          response.headers().firstValue("Content-Type").orElse("") shouldBe "text/plain; charset=UTF-8"
+          response.headers().firstValue("Connection").orElse("") shouldBe "close"
+          val arguments = captured.get().toList
+          arguments should contain("/tmp/in")
+          arguments should contain("--flag")
+          arguments.sliding(2).exists {
+            case List(flag, value) => flag == "--output" && value == "/tmp/out"
+            case _                 => false
+          } shouldBe true
+          arguments.sliding(2).exists {
+            case List(flag, value) => flag == "--extra" && value == "value"
+            case _                 => false
+          } shouldBe true
+        }
+        verifyMapping("""{"input":"/tmp/in","output":"/tmp/out","flag":null,"extra":"value"}""")
+        verifyMapping("""{"extra":"value","flag":null,"output":"/tmp/out","input":"/tmp/in"}""")
+        val invalidResponse = post(port, "{")
+        invalidResponse.statusCode() shouldBe 400
+        val getResponse = post(port, "", method = "GET")
+        getResponse.statusCode() shouldBe 405
+        getResponse.body() shouldBe "Method Not Allowed"
+        getResponse.headers().firstValue("Content-Type").orElse("") shouldBe "text/plain; charset=UTF-8"
+        getResponse.headers().firstValue("Connection").orElse("") shouldBe "close"
+      }
+      withServer(_ => throw new RuntimeException("contract boom")) { (_, port) =>
+        val exceptionResponse = post(port, """{"input":"/tmp/in","output":"/tmp/out"}""")
+        exceptionResponse.statusCode() shouldBe 400
+      }
+    }
   }
 
   "FrontendHTTPClient" should {

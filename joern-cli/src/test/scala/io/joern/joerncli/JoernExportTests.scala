@@ -3,6 +3,8 @@ package io.joern.joerncli
 import flatgraph.formats.dot.DotExporter
 import flatgraph.formats.neo4jcsv.Neo4jCsvExporter
 import io.joern.joerncli.JoernExport.Representation
+import io.joern.joerncli.guardrails.SerializationContractSupport
+import io.joern.x2cpg.guardrails.GuardrailRepoRoot
 import io.shiftleft.codepropertygraph.generated.Cpg
 import org.scalatest.OptionValues
 import org.scalatest.matchers.should.Matchers
@@ -54,6 +56,24 @@ class JoernExportTests extends AnyWordSpec with Matchers with OptionValues with 
 
       JoernExport.validate(config).isLeft shouldBe true
       os.exists(outDir) shouldBe false
+    }
+  }
+
+  "serialization contract" should {
+    "serialization roundtrip digest" in {
+      val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/behavior/fixtures/c2cpg.c")
+      withTestCpg(Paths.get(fixturePath.toString)) { case (cpg: Cpg, _) =>
+        SerializationContractSupport.verifyRoundTripsContract(cpg)
+      }
+    }
+  }
+
+  "dot export representations" should {
+    "dot representations" in {
+      val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/behavior/fixtures/c2cpg.c")
+      withTestCpg(Paths.get(fixturePath.toString)) { case (cpg: Cpg, _) =>
+        SerializationContractSupport.verifyDotRepresentations(cpg)
+      }
     }
   }
 

@@ -136,9 +136,12 @@ object JoernVectors {
   case class Config(cpgFileName: String = "cpg.bin", outFile: Option[String] = None, dimToFeature: Boolean = false)
 
   def main(args: Array[String]): Unit = {
-    parseConfig(args).foreach { config =>
-      validate(config).left.foreach(CpgBasedTool.exitWithError)
-      run(config)
+    parseConfig(args) match {
+      case Some(config) =>
+        validate(config).left.foreach(CpgBasedTool.exitWithError)
+        run(config)
+      case None =>
+        System.exit(1)
     }
   }
 

@@ -87,8 +87,8 @@ const PLANS = [
     ]
   },
   {
-    plan: 'docs/plans/joern-rust-querydb-oracle.md',
-    dir: 'docs/plans/joern-rust-querydb-oracle-reviews',
+    plan: 'docs/plans/joern-rust-cli-serialization-api.md',
+    dir: 'docs/plans/joern-rust-cli-serialization-api-reviews',
     reports: [
       '01_zoom_out_report.md',
       '01_inventive_catalyst_report.md',
