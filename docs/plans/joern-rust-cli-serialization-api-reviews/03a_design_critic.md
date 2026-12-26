@@ -1,4 +1,4 @@
-﻿Scope: Read-only design critique of `docs/plans/joern-rust-cli-serialization-api.md` (revision 2) against baseline port-contract files; assessing the CLI v2 runner, serialization/wire oracle, console contract observability, conformance receipts and port/coverage/governance consistency.
+Scope: Read-only design critique of `docs/plans/joern-rust-cli-serialization-api.md` (revision 2) against baseline port-contract files; assessing the CLI v2 runner, serialization/wire oracle, console contract observability, conformance receipts and port/coverage/governance consistency.
 
 | ID | Severity | Finding | Citation | Suggested fix |
 | --- | --- | --- | --- | --- |
@@ -12,4 +12,3 @@
 | DC-08 | Nit | `validateCliContract` currently asserts `cli.version === 1`; the plan folds the v2 command/workflow validation into the same function while port-oracle reuses it for the `cli` layer, without stating how the version assertion changes without breaking consumers that still expect v1 semantics. | check-contract.mjs:377,404-413; plan lines 121,236 | Specify the exact v1ΓåÆv2 version-handling edit (and the `unsupported contract version` message) and confirm port-oracle/coverage callers pass the v2 contract. |
 | DC-09 | Nit | The `roundtrips.json` graph digest is `sha256(canonicalJson({nodes,edges}))` where each node body already contains `key = sha256(payload)`; Node "recomputes independently" only re-derives the same self-referential hash, so a snapshot corrupted consistently (payload+key both altered) still passes. | plan lines 50,141-142 | Add a cross-check that recomputes each node `key` from `{label,properties}` and the label/endpoint counts independently, so digest and per-record integrity are not the same computation. |
 | DC-10 | Nit | The pinned unsupported-combination message in the command matrix ends at `repr=ddg is not supported for format=graphson`, whereas the code appends `(supported: all, cpg)`; if the runner ever switches from substring to exact matching the expectation drifts. | JoernExport.scala:85-88; plan line 86 | Pin the full emitted string (or explicitly document substring-only matching) to keep the assertion stable. |
-

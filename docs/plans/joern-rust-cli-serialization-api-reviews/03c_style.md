@@ -1,4 +1,4 @@
-﻿Scope: Style review of `docs/plans/joern-rust-cli-serialization-api.md` against `docs/plans/joern-rust-port-contracts.md`, `docs/guardrails/*`, `AGENTS.md`, and baseline guardrail scripts/contracts.
+Scope: Style review of `docs/plans/joern-rust-cli-serialization-api.md` against `docs/plans/joern-rust-port-contracts.md`, `docs/guardrails/*`, `AGENTS.md`, and baseline guardrail scripts/contracts.
 
 | ID | Severity | Finding | Citation | Suggested fix |
 |---|---|---|---|---|
@@ -17,4 +17,3 @@
 | SY-13 | Nit | The plugin test omits the temporary zip filename that determines the installed name: `add` derives `pluginName` from the zip basename, so `joernext-demo-foo.jar` requires a zip named `demo.zip`, but the plan only says to create a zip containing `foo.jar`. | plan:52-53,120; baseline `console/src/main/scala/io/joern/console/PluginManager.scala:52-62` | Name the temp archive `demo.zip` or explicitly state that the plugin name is derived from the zip basename. |
 | SY-14 | Nit | Tentative language leaves decisions open: query JSON ownership is "either in this test or via existing/contract test", Scala tests "should use ... or count exact", and "we may leave project floor unchanged"; the PR title has two alternatives with "module prefix chosen at PR time". | plan:53,59,127,202,223; baseline `AGENTS.md:28-29` | Replace each with one imperative decision: assign query JSON test ownership, choose test style/count, state that the project floor stays unchanged, and select one `[module]` title. |
 | SY-15 | Nit | The term "CPG" in "dot ... CPG exports" is ambiguous against the pinned representation ids `cpg` and `cpg14`: `cpg14` is the method-level DumpCpg14 representation producing `-cpg.dot` files, while `cpg` and `all` use flatgraph dot export. "classic Joern repository" is also undefined. | plan:11,22,48-50; baseline `joern-cli/src/main/scala/io/joern/joerncli/JoernExport.scala:37,131-154`; `dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/layers/dataflows/DumpCpg14.scala:32` | Use exact representation ids and state the method-level versus flatgraph mapping; replace "classic Joern repository" with "the Scala Joern repository". |
-

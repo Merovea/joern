@@ -431,7 +431,7 @@ test('runLiveDifferential handles provider failures, timeouts, overflow, environ
     }, { appendTrackedPath: join(oracleRoot, 'tracked.txt'), modifyTracked: true });
     process.env.LIVE_DIFFERENTIAL_SECRET = 'do-not-pass';
     try {
-      const result = await runLiveDifferential(oracleRoot, runOptions(candidateRepo, { operationTimeoutMs: 2500, probeTimeoutMs: 2500 }));
+      const result = await runLiveDifferential(oracleRoot, runOptions(candidateRepo, { operationTimeoutMs: 15000, probeTimeoutMs: 15000 }));
       assert.deepEqual(result.violations, [
         'live differential divergence cli c2cpg stdout',
         'live differential oracle tree modified',

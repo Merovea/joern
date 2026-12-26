@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { canonicalJson, fileExists, readJson, readText, ROOT, sha256Bytes } from './lib.mjs';
+import { canonicalJson, fileExists, isSafeRelativePath, readJson, readText, ROOT, sha256Bytes } from './lib.mjs';
 
 export const QUERY_KEYS = [
   'calls',
@@ -84,11 +84,6 @@ function isSortedUniqueStrings(value) {
     value.every((item) => typeof item === 'string' && item !== '') &&
     value.every((item, index) => index === 0 || value[index - 1] < item)
   );
-}
-
-function isSafeRelativePath(value) {
-  if (typeof value !== 'string' || value === '' || value.includes('\\') || value.startsWith('/') || /^[A-Za-z]:/.test(value)) return false;
-  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
 }
 
 export function containsForbiddenSnapshotValue(value) {
