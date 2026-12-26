@@ -6,6 +6,8 @@ import io.shiftleft.semanticcpg.utils.FileUtil
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
+import java.net.URLEncoder
+import java.nio.charset.Charset
 import java.nio.file.{Files, Path, Paths}
 
 class WorkspaceManagerTests extends AnyWordSpec with Matchers {
@@ -22,6 +24,29 @@ class WorkspaceManagerTests extends AnyWordSpec with Matchers {
         pathToProject shouldBe Some(workspaceFile.resolve("aprojectname"))
         FileUtil.delete(inputFile)
         manager.numberOfProjects shouldBe 1
+      }
+    }
+
+    "contract workspace files" in {
+      FileUtil.usingTemporaryDirectory(tmpDirPrefix) { workspaceFile =>
+        val inputFile = FileUtil.newTemporaryFile("contract-workspace")
+        try {
+          val manager     = new WorkspaceManager(workspaceFile.toString)
+          val projectName = "contract project"
+          val projectPath = manager.createProject(inputFile.toString, projectName).get
+          projectPath.getFileName.toString shouldBe URLEncoder.encode(projectName, Charset.defaultCharset())
+          Files.isDirectory(projectPath.resolve("overlays")) shouldBe true
+          val projectJson = ujson.read(Files.readString(projectPath.resolve("project.json"))).obj
+          projectJson.keySet shouldBe Set("inputPath", "name")
+          projectJson("inputPath").str shouldBe inputFile.toAbsolutePath.toString
+          projectJson("name").str shouldBe projectName
+          val persistentCpg = projectPath.resolve(Project.persistentCpgFileName)
+          Files.isRegularFile(persistentCpg) shouldBe true
+          Files.size(persistentCpg) shouldBe 0L
+          Project.workCpgFileName shouldBe "cpg.bin.tmp"
+          Project.persistentCpgFileName shouldBe "cpg.bin"
+          io.joern.console.Console.nameOfLegacyCpgInProject shouldBe "cpg.bin.zip"
+        } finally FileUtil.delete(inputFile)
       }
     }
 

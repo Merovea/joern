@@ -10,7 +10,7 @@ count drops below the floor in `guardrails/thresholds.json`.
 | `coverage` | line and branch percentage | Overall and per-project coverage stays at or above recorded floors. |
 | `schema-contract` | CPG node, edge, property, language, and operator names | Committed schema vocabulary, property metadata, defaults, and edge properties equal the generated schema. |
 | `behavior-snapshot` | normalized CPG node/edge records, query results, and dataflow flow pairs | Every source frontend and Jimple version 2 snapshot matches committed output. |
-| `cli-contract` | staged launcher probes | Exit code and first output token match committed probes. |
+| `cli-contract` | staged CLI probes, commands and workflows | Every staged launcher returns recorded exit codes and stdout/stderr/first-token assertions; command, workflow, placeholder and output assertions match the version 2 matrix. |
 | `statechart` | workspace project lifecycle paths | Every transition path and rejected operation matches WorkspaceManager. |
 | `fuzz` | seeded valid, hostile, and generated inputs | Valid inputs yield queryable CPGs, hostile input escapes no fatal error, and floors hold. |
 | `mutation` | killed over killed plus survived mutants | Score stays at or above floor 80 and invalid runs fail the lane. |
@@ -24,7 +24,9 @@ count drops below the floor in `guardrails/thresholds.json`.
 | `planning` | EGM headings, reports, and dispositions | Required sections and reports exist and open findings satisfy disposition rules. |
 | `assurance-lanes` | six deep-risk lane names | Every lane answers with existing evidence or a written waiver. |
 | `guardrail-coverage-score` | evidence surface percentages and debt count | All evidence surface category floors are met and uncovered debt never grows. |
-| `port-oracle` | nine local contract layers and provider-neutral bundle artifacts | Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness. |
+| `port-oracle` | eleven local contract layers and provider-neutral bundle artifacts | Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts with conformance receipts; this is not Rust candidate readiness. |
+| `serialization-contract` | nine serialization formats, seven interchange roundtrips and wire observations | Format descriptors, scopes, wire invariants, roundtrip mappings, graph snapshot digest, counts and observations match committed contracts without Scala provider metadata. |
+| `console-contract` | eight console and API behavior contracts | API, config, frontend server, plugin, REPL, script, server config and workspace expectations match committed contracts and local Scala markers. |
 
 External query packs are outside this repository and never tracked; the ontology names the boundary without naming
 any private rule content. The canonical private-content rule keeps raw rule content, names, source, fixtures, paths,

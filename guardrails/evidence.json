@@ -50,6 +50,86 @@
       "providers": {
         "scala": { "testOnly": "*DataflowEngineSimulationTests" }
       }
+    },
+    {
+      "id": "serialization-oracle",
+      "module": "joerncli",
+      "testOnly": "*JoernExportTests",
+      "class": "io.joern.joerncli.JoernExportTests",
+      "testPath": "joern-cli/src/test/scala/io/joern/joerncli/JoernExportTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*JoernExportTests" }
+      }
+    },
+    {
+      "id": "console-help-contract",
+      "module": "console",
+      "testOnly": "*HelpTests",
+      "class": "io.joern.console.HelpTests",
+      "testPath": "console/src/test/scala/io/joern/console/HelpTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*HelpTests" }
+      }
+    },
+    {
+      "id": "console-server-config-contract",
+      "module": "console",
+      "testOnly": "*ServerConfigTests",
+      "class": "io.joern.console.ServerConfigTests",
+      "testPath": "console/src/test/scala/io/joern/console/ServerConfigTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*ServerConfigTests" }
+      }
+    },
+    {
+      "id": "console-plugin-contract",
+      "module": "console",
+      "testOnly": "*PluginManagerTests",
+      "class": "io.joern.console.PluginManagerTests",
+      "testPath": "console/src/test/scala/io/joern/console/PluginManagerTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*PluginManagerTests" }
+      }
+    },
+    {
+      "id": "console-config-contract",
+      "module": "console",
+      "testOnly": "*ConsoleConfigTest",
+      "class": "io.joern.console.ConsoleConfigTest",
+      "testPath": "console/src/test/scala/io/joern/console/ConsoleConfigTest.scala",
+      "providers": {
+        "scala": { "testOnly": "*ConsoleConfigTest" }
+      }
+    },
+    {
+      "id": "console-workspace-contract",
+      "module": "console",
+      "testOnly": "*WorkspaceManagerTests",
+      "class": "io.joern.console.workspacehandling.WorkspaceManagerTests",
+      "testPath": "console/src/test/scala/io/joern/console/workspacehandling/WorkspaceManagerTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*WorkspaceManagerTests" }
+      }
+    },
+    {
+      "id": "frontend-server-contract",
+      "module": "x2cpg",
+      "testOnly": "*FrontendHTTPServerTests",
+      "class": "io.joern.x2cpg.utils.server.FrontendHTTPServerTests",
+      "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/server/FrontendHTTPServerTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*FrontendHTTPServerTests" }
+      }
+    },
+    {
+      "id": "query-json-contract",
+      "module": "macros",
+      "testOnly": "*QueryJsonSerializationTests",
+      "class": "io.joern.console.QueryJsonSerializationTests",
+      "testPath": "macros/src/test/scala/io/joern/console/QueryJsonSerializationTests.scala",
+      "providers": {
+        "scala": { "testOnly": "*QueryJsonSerializationTests" }
+      }
     }
   ]
 }

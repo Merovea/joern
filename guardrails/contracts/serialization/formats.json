@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "fixture": {
+    "id": "serialization-oracle",
+    "sourceBehaviorFixture": "c2cpg"
+  },
+  "formats": [
+    {
+      "id": "cpg-binary",
+      "kind": "storage",
+      "media": "binary",
+      "extension": "bin",
+      "representations": [
+        "storage"
+      ],
+      "roundTrip": true,
+      "scope": "provider-local",
+      "wire": {
+        "mode": "flatgraph-storage"
+      }
+    },
+    {
+      "id": "dot",
+      "kind": "export",
+      "media": "text/dot",
+      "extension": "dot",
+      "representations": [
+        "all",
+        "ast",
+        "cfg",
+        "cdg",
+        "cpg",
+        "cpg14",
+        "ddg",
+        "pdg"
+      ],
+      "roundTrip": false,
+      "scope": "interchange-oneway",
+      "wire": {
+        "flatgraphFile": "export.dot",
+        "header": "digraph",
+        "methodFiles": [
+          "ast",
+          "cfg",
+          "cdg",
+          "cpg",
+          "ddg",
+          "pdg"
+        ]
+      }
+    },
+    {
+      "id": "graphml",
+      "kind": "export",
+      "media": "application/xml",
+      "extension": "xml",
+      "representations": [
+        "all",
+        "cpg"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "file": "export.xml",
+        "root": "<graphml"
+      }
+    },
+    {
+      "id": "graphson",
+      "kind": "export",
+      "media": "application/json",
+      "extension": "json",
+      "representations": [
+        "all",
+        "cpg"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "edgeType": "g:Edge",
+        "file": "export.json",
+        "vertexType": "g:Vertex"
+      }
+    },
+    {
+      "id": "neo4jcsv",
+      "kind": "export",
+      "media": "text/csv",
+      "extension": "csv",
+      "representations": [
+        "all",
+        "cpg"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "dataSuffix": "_data.csv",
+        "edgePrefix": "edges_",
+        "headerSuffix": "_header.csv",
+        "minCsvFiles": 2,
+        "nodePrefix": "nodes_"
+      }
+    },
+    {
+      "id": "sarif",
+      "kind": "json",
+      "media": "application/sarif+json",
+      "extension": "sarif",
+      "representations": [
+        "finding"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "resultCount": 1,
+        "ruleCount": 1,
+        "runCount": 1,
+        "schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+        "version": "2.1.0"
+      }
+    },
+    {
+      "id": "slice-dataflow-json",
+      "kind": "json",
+      "media": "application/json",
+      "extension": "json",
+      "representations": [
+        "data-flow"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "keys": [
+          "$type",
+          "edges",
+          "nodes"
+        ]
+      }
+    },
+    {
+      "id": "slice-usage-json",
+      "kind": "json",
+      "media": "application/json",
+      "extension": "json",
+      "representations": [
+        "usages"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "keys": [
+          "$type",
+          "objectSlices",
+          "userDefinedTypes"
+        ]
+      }
+    },
+    {
+      "id": "vectors-json",
+      "kind": "json",
+      "media": "application/json",
+      "extension": "json",
+      "representations": [
+        "out",
+        "stdout"
+      ],
+      "roundTrip": true,
+      "scope": "interchange-roundtrip",
+      "wire": {
+        "arrayKeys": [
+          "edges",
+          "objects",
+          "vectors"
+        ],
+        "featureKey": "dimToFeature",
+        "keys": [
+          "edges",
+          "objects",
+          "vectors"
+        ]
+      }
+    }
+  ],
+  "roundTrips": [
+    {
+      "id": "graphml",
+      "format": "graphml",
+      "mode": "export-import"
+    },
+    {
+      "id": "graphson",
+      "format": "graphson",
+      "mode": "export-import"
+    },
+    {
+      "id": "neo4jcsv",
+      "format": "neo4jcsv",
+      "mode": "export-import"
+    },
+    {
+      "id": "sarif",
+      "format": "sarif",
+      "mode": "write-parse"
+    },
+    {
+      "id": "slice-dataflow-json",
+      "format": "slice-dataflow-json",
+      "mode": "decode"
+    },
+    {
+      "id": "slice-usage-json",
+      "format": "slice-usage-json",
+      "mode": "decode"
+    },
+    {
+      "id": "vectors-json",
+      "format": "vectors-json",
+      "mode": "write-parse"
+    }
+  ]
+}

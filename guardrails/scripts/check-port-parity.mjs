@@ -5,12 +5,16 @@ import { isDeepStrictEqual } from 'node:util';
 import { cliMain, fileExists, normalizeLf, readText, ROOT, runProcess, sha256Bytes, violationsToError } from './lib.mjs';
 import { bundleArtifacts, checkPortOracle } from './check-port-oracle.mjs';
 
-const TOTAL_ARTIFACTS = 37;
+const TOTAL_ARTIFACTS = 43;
 const MANIFEST_PATH = 'manifest.json';
 const USAGE = 'usage: check-port-parity.mjs --candidate <dir> --candidate-repo <repo> | --export <dir>';
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
-const MANIFEST_FIELDS = ['artifacts', 'cleanTree', 'generatorCommand', 'implementationCommit', 'oracleCommit', 'producer', 'provider', 'version'];
+const MANIFEST_FIELDS = ['artifacts', 'cleanTree', 'generatorCommand', 'implementationCommit', 'oracleCommit', 'producer', 'provider', 'version', 'conformance'];
+const BASE_MANIFEST_FIELDS = ['artifacts', 'cleanTree', 'generatorCommand', 'implementationCommit', 'oracleCommit', 'producer', 'provider', 'version'];
+const CONFORMANCE_KEYS = ['cli', 'serialization'];
+const CLI_CONFORMANCE_KEYS = ['runnerSha256', 'contractSha256', 'probes', 'commands', 'workflows'];
+const SERIALIZATION_CONFORMANCE_KEYS = ['runnerSha256', 'contractSha256', 'formats', 'interchangeFormats', 'roundTrips'];
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -244,11 +248,39 @@ function walkBundleTree(root) {
   return { files: files.sort(), symlinks: symlinks.sort() };
 }
 
+function validateConformanceShape(conformance, violations) {
+  const valid =
+    fieldKeysEqual(conformance, CONFORMANCE_KEYS) &&
+    fieldKeysEqual(conformance.cli, CLI_CONFORMANCE_KEYS) &&
+    fieldKeysEqual(conformance.serialization, SERIALIZATION_CONFORMANCE_KEYS) &&
+    HASH_PATTERN.test(conformance.cli.runnerSha256) &&
+    HASH_PATTERN.test(conformance.cli.contractSha256) &&
+    HASH_PATTERN.test(conformance.serialization.runnerSha256) &&
+    HASH_PATTERN.test(conformance.serialization.contractSha256) &&
+    ['probes', 'commands', 'workflows', 'formats', 'interchangeFormats', 'roundTrips'].every((key) => {
+      const value = conformance.cli[key] ?? conformance.serialization[key];
+      return Number.isInteger(value) && value >= 0;
+    });
+  if (!valid) violations.push('port parity conformance invalid');
+  return valid;
+}
+
 function validateManifestShape(manifest, entries, violations) {
-  if (!fieldKeysEqual(manifest, MANIFEST_FIELDS)) {
+  if (!isPlainObject(manifest)) {
     violations.push('port parity invalid manifest');
     return false;
   }
+  const baseKeysValid = BASE_MANIFEST_FIELDS.every((key) => Object.hasOwn(manifest, key)) &&
+    Object.keys(manifest).every((key) => MANIFEST_FIELDS.includes(key));
+  if (!baseKeysValid) {
+    violations.push('port parity invalid manifest');
+    return false;
+  }
+  if (!Object.hasOwn(manifest, 'conformance')) {
+    violations.push('port parity conformance invalid');
+    return false;
+  }
+  if (!validateConformanceShape(manifest.conformance, violations)) return false;
   if (!isPlainObject(manifest.producer)) {
     violations.push('port parity invalid manifest');
     return false;
@@ -280,6 +312,37 @@ function validateManifestShape(manifest, entries, violations) {
     expectedKeys.every((key, index) => actualKeys[index] === key && typeof manifest.artifacts[key] === 'string' && HASH_PATTERN.test(manifest.artifacts[key]));
   if (!hashesValid) {
     violations.push('port parity manifest artifacts invalid');
+    return false;
+  }
+  return true;
+}
+
+function renderedHash(root, entry) {
+  const rendered = renderOracleArtifact(root, entry);
+  return sha256Bytes(Buffer.from(rendered.content, 'utf8'));
+}
+
+function checkConformance(root, entries, manifest, violations) {
+  const config = JSON.parse(readText(root, 'guardrails/contracts/port/config.json'));
+  const byPath = new Map(entries.map((entry) => [entry.candidatePath, entry]));
+  const expected = {
+    cli: {
+      runnerSha256: renderedHash(root, byPath.get('cli/check_cli_contract.py')),
+      contractSha256: renderedHash(root, byPath.get('cli.json')),
+      probes: config.conformance.cli.counts.probes,
+      commands: config.conformance.cli.counts.commands,
+      workflows: config.conformance.cli.counts.workflows
+    },
+    serialization: {
+      runnerSha256: renderedHash(root, byPath.get('serialization/check-cli-serialization.mjs')),
+      contractSha256: renderedHash(root, byPath.get('serialization/formats.json')),
+      formats: config.conformance.serialization.counts.formats,
+      interchangeFormats: config.conformance.serialization.counts.interchangeFormats,
+      roundTrips: config.conformance.serialization.counts.roundTrips
+    }
+  };
+  if (!isDeepStrictEqual(manifest.conformance, expected)) {
+    violations.push('port parity conformance mismatch');
     return false;
   }
   return true;
@@ -410,6 +473,7 @@ export function comparePortBundles(root, candidateRoot, options = {}) {
   if (!manifestValid) {
     return { violations: [...new Set(violations)].sort(), matched: 0, total: TOTAL_ARTIFACTS };
   }
+  checkConformance(root, entries, manifest, violations);
   checkProvenance(root, options.candidateRepo, manifest, violations);
   let matched = 0;
   for (const entry of entries) {

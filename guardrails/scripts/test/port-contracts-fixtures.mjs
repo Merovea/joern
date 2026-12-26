@@ -14,10 +14,55 @@ export const EXPECTED_BUNDLE_PATHS = [
   'behavior/snapshots/jssrc2cpg.json', 'behavior/snapshots/kotlin2cpg.json', 'behavior/snapshots/php2cpg.json',
   'behavior/snapshots/pysrc2cpg.json', 'behavior/snapshots/rubysrc2cpg.json', 'behavior/snapshots/rust2cpg.json',
   'behavior/snapshots/swiftsrc2cpg.json',
-  'cli.json', 'cpg-schema.json', 'fuzz/config.json', 'fuzz/corpus.json',
+  'cli.json', 'cli/check_cli_contract.py', 'cli/fixtures/flow/flow.c', 'console/contracts.json', 'cpg-schema.json',
+  'fuzz/config.json', 'fuzz/corpus.json',
   'model/WorkspaceLifecycle.cfg', 'model/WorkspaceLifecycle.tla', 'ontology.json',
-  'port-bar.json', 'port/config.json', 'statecharts/workspace-project.json'
+  'port-bar.json', 'port/config.json',
+  'serialization/check-cli-serialization.mjs', 'serialization/formats.json', 'serialization/roundtrips.json',
+  'statecharts/workspace-project.json'
 ].sort();
+
+export const ORACLE_MARKER_FILES = [
+  'joern-cli/src/main/scala/io/joern/joerncli/CpgBasedTool.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/JoernExport.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/JoernFlow.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/JoernSlice.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/JoernVectors.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/JoernParse.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/JoernScan.scala',
+  'joern-cli/src/main/scala/io/joern/joerncli/console/ReplBridge.scala',
+  'console/src/main/scala/io/joern/console/BridgeBase.scala',
+  'console/src/main/scala/io/joern/console/Console.scala',
+  'console/src/main/scala/io/joern/console/ConsoleConfig.scala',
+  'console/src/main/scala/io/joern/console/PluginManager.scala',
+  'console/src/main/scala/io/joern/console/Help.scala',
+  'console/src/main/scala/io/joern/console/workspacehandling/Project.scala',
+  'console/src/main/scala/io/joern/console/workspacehandling/WorkspaceManager.scala',
+  'joern-cli/frontends/x2cpg/src/main/scala/io/joern/x2cpg/utils/JoernVersion.scala',
+  'joern-cli/frontends/x2cpg/src/main/scala/io/joern/x2cpg/utils/server/FrontendHTTPServer.scala',
+  'joern-cli/frontends/x2cpg/src/main/scala/io/joern/x2cpg/utils/server/FrontendHTTPClient.scala',
+  'joern-cli/frontends/x2cpg/src/main/scala/io/joern/x2cpg/utils/CpgFormat.scala',
+  'semanticcpg/src/main/scala/io/shiftleft/semanticcpg/language/SarifExtension.scala',
+  'semanticcpg/src/main/scala/io/shiftleft/semanticcpg/sarif/SarifSchema.scala',
+  'dataflowengineoss/src/main/scala/io/joern/dataflowengineoss/slicing/package.scala',
+  'macros/src/main/scala/io/joern/console/QueryJsonSerialization.scala',
+  'joern-cli/src/test/scala/io/joern/joerncli/JoernExportTests.scala',
+  'joern-cli/src/test/scala/io/joern/joerncli/JoernParseTests.scala',
+  'joern-cli/src/test/scala/io/joern/joerncli/JoernFlowTests.scala',
+  'joern-cli/src/test/scala/io/joern/joerncli/JoernVectorsTests.scala',
+  'console/src/test/scala/io/joern/console/HelpTests.scala',
+  'console/src/test/scala/io/joern/console/PluginManagerTests.scala',
+  'console/src/test/scala/io/joern/console/ServerConfigTests.scala',
+  'console/src/test/scala/io/joern/console/workspacehandling/WorkspaceManagerTests.scala',
+  'console/src/test/scala/io/joern/console/ConsoleConfigTest.scala',
+  'joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/server/FrontendHTTPServerTests.scala',
+  'macros/src/test/scala/io/joern/console/QueryJsonSerializationTests.scala',
+  'semanticcpg/src/test/scala/io/shiftleft/semanticcpg/language/SarifTests.scala',
+  'guardrails/scripts/check_cli_contract.py',
+  'guardrails/scripts/check-cli-serialization.mjs',
+  'guardrails/scripts/test/cli-contract.test.mjs',
+  'guardrails/scripts/test/cli-serialization.test.mjs'
+];
 
 export function portFixtureFiles() {
   const behavior = readJson(ROOT, 'guardrails/contracts/behavior/config.json');
@@ -65,7 +110,8 @@ export function portFixtureFiles() {
     ...behavior.fixtures.map((fixture) => fixture.providers.scala.testPath),
     ...fuzzPaths,
     ...mutation.mutants.map((mutant) => mutant.file),
-    ...new Set(mutationTestPaths)
+    ...new Set(mutationTestPaths),
+    ...ORACLE_MARKER_FILES
   ];
 }
 
@@ -137,6 +183,12 @@ export function writeCandidateFixture(root, candidateDir) {
   writeCandidateFile(candidateDir, 'statecharts/workspace-project.json', readJson(root, 'guardrails/statecharts/workspace-project.json'));
   writeCandidateFile(candidateDir, 'model/WorkspaceLifecycle.tla', normalizedCandidateText(readText(root, 'guardrails/model/WorkspaceLifecycle.tla')));
   writeCandidateFile(candidateDir, 'model/WorkspaceLifecycle.cfg', normalizedCandidateText(readText(root, 'guardrails/model/WorkspaceLifecycle.cfg')));
+  writeCandidateFile(candidateDir, 'serialization/formats.json', readJson(root, 'guardrails/contracts/serialization/formats.json'));
+  writeCandidateFile(candidateDir, 'serialization/roundtrips.json', readJson(root, 'guardrails/contracts/serialization/roundtrips.json'));
+  writeCandidateFile(candidateDir, 'console/contracts.json', readJson(root, 'guardrails/contracts/console/contracts.json'));
+  writeCandidateFile(candidateDir, 'cli/check_cli_contract.py', normalizedCandidateText(readText(root, 'guardrails/scripts/check_cli_contract.py')));
+  writeCandidateFile(candidateDir, 'serialization/check-cli-serialization.mjs', normalizedCandidateText(readText(root, 'guardrails/scripts/check-cli-serialization.mjs')));
+  writeCandidateFile(candidateDir, 'cli/fixtures/flow/flow.c', normalizedCandidateText(readText(root, 'guardrails/contracts/cli/fixtures/flow/flow.c')));
 }
 
 export function initCandidateRepo(repoDir) {
@@ -157,6 +209,8 @@ export function buildCandidateManifest(root, candidateDir, repoDir) {
   const implementationCommit = runProcess('git', ['rev-parse', 'HEAD'], { cwd: repoDir }).stdout.trim();
   const oracleCommit = runProcess('git', ['rev-parse', 'HEAD'], { cwd: root }).stdout.trim();
   const producerSha = sha256Bytes(readFileSync(join(repoDir, 'bin', 'rust-producer')));
+  const config = readJson(root, 'guardrails/contracts/port/config.json');
+  const candidateSha = (rel) => sha256Bytes(readFileSync(join(candidateDir, ...rel.split('/'))));
   return {
     version: 1,
     provider: 'rust',
@@ -165,7 +219,23 @@ export function buildCandidateManifest(root, candidateDir, repoDir) {
     producer: { path: 'bin/rust-producer', sha256: producerSha },
     generatorCommand: ['bin/rust-producer', 'export'],
     oracleCommit,
-    artifacts
+    artifacts,
+    conformance: {
+      cli: {
+        runnerSha256: candidateSha('cli/check_cli_contract.py'),
+        contractSha256: candidateSha('cli.json'),
+        probes: config.conformance.cli.counts.probes,
+        commands: config.conformance.cli.counts.commands,
+        workflows: config.conformance.cli.counts.workflows
+      },
+      serialization: {
+        runnerSha256: candidateSha('serialization/check-cli-serialization.mjs'),
+        contractSha256: candidateSha('serialization/formats.json'),
+        formats: config.conformance.serialization.counts.formats,
+        interchangeFormats: config.conformance.serialization.counts.interchangeFormats,
+        roundTrips: config.conformance.serialization.counts.roundTrips
+      }
+    }
   };
 }
 

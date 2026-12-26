@@ -85,6 +85,22 @@ const PLANS = [
       '08_confirmation_review.md',
       '00_consolidated_review_report.md'
     ]
+  },
+  {
+    plan: 'docs/plans/joern-rust-cli-serialization-api.md',
+    dir: 'docs/plans/joern-rust-cli-serialization-api-reviews',
+    reports: [
+      '01_zoom_out_report.md',
+      '01_inventive_catalyst_report.md',
+      '02_comprehension_report.md',
+      '03a_design_critic.md',
+      '03b_structural.md',
+      '03c_style.md',
+      '05a_implementation_readiness.md',
+      '06_revision_review.md',
+      '07_pr_readiness_review.md',
+      '00_consolidated_review_report.md'
+    ]
   }
 ];
 

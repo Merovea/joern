@@ -761,6 +761,26 @@
     {
       "artifact": "guardrails/contracts/port/config.json",
       "check": "guardrails/scripts/check-port-oracle.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-rust-cli-serialization-api.md",
+      "check": "guardrails/scripts/check-planning.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/behavior/cli.json",
+      "check": "guardrails/scripts/check-contract.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/serialization/formats.json",
+      "check": "guardrails/scripts/check-cli-serialization.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/serialization/roundtrips.json",
+      "check": "guardrails/scripts/check-cli-serialization.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/console/contracts.json",
+      "check": "guardrails/scripts/check-cli-serialization.mjs"
     }
   ]
 }
