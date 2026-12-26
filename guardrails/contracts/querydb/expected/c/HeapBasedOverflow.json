@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scanner": "c/HeapBasedOverflow",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/HeapBasedOverflow/Fixture.c",
+      "sha256": "14d3457ced312eaf36e8bc5b13c0cea0510f5e6dab35241ce22732a5bc894831"
+    }
+  ],
+  "queries": [
+    {
+      "name": "malloc-memcpy-int-overflow",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "memcpy(dst, src, len + 7)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 3,
+            "METHOD_FULL_NAME": "memcpy",
+            "NAME": "memcpy",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -147,6 +147,9 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, querydb, fuzz, mut
     runTamper('guardrails/inventory.json', 'json', (value) => {
       value.querydb.aliases.push({ scanner: 'bad/scanner', tests: ['querydb/src/test/scala/io/joern/scanners/c/DemoTests.scala'] });
     }, 'querydb', 'querydb alias scanner invalid or duplicate: bad/scanner');
+    runTamper('guardrails/contracts/querydb/expected/c/CopyLoops.json', 'json', (value) => {
+      value.version = 2;
+    }, 'querydb', 'querydb oracle scanner c/CopyLoops expected invalid');
     runTamper('guardrails/fuzz/config.json', 'json', (value) => {
       value.targets[0].minCpgInputs = 0;
     }, 'fuzz', 'minCpgInputs invalid or below threshold floor');
@@ -167,7 +170,7 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, querydb, fuzz, mut
       schema.nodeProperties.CALL = [];
       writeJson(schemaPath, schema);
       const structural = checkPortOracle(directory);
-      assert.deepEqual(structural.coverage.uncovered, ['behavior', 'schema']);
+      assert.deepEqual(structural.coverage.uncovered, ['behavior', 'querydb', 'schema']);
       assert.equal(structural.violations.some((item) => item.includes('cpg-schema propertyTypes keys must equal nodeProperties property union')), true);
       assert.equal(structural.violations.some((item) => item.includes('node properties invalid')), true);
     } finally {
@@ -181,7 +184,7 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, querydb, fuzz, mut
         schema: { minArtifacts: 1 },
         behavior: { minFixtures: 13, minDataflowFixtures: 2 },
         cli: { minEntries: 21 },
-        querydb: { minScanners: 37, minTests: 41 },
+        querydb: { minScanners: 37, minTests: 41, minFixtures: 50, minExpectedQueries: 58, minNonEmptyQueries: 56, minTraversalCases: 8 },
         fuzz: { minTargets: 13, minSeeds: 3, minCasesPerSeed: 4 },
         mutation: { minMutants: 12, minScore: 80, minCoverage: 100 },
         dst: { minScenarios: 2, minSeeds: 4, minNightlySeeds: 8 },
@@ -278,13 +281,16 @@ test('checkPortOracle maps any manifest violation to zero covered layers and sor
   });
 });
 
-test('exportOracleBundle writes exactly thirty-seven deterministic artifacts and validates empty destination', () => {
+test('exportOracleBundle writes exactly one hundred twenty-six deterministic artifacts and validates empty destination', () => {
   withTemp((first) => {
     withTemp((second) => {
       withTemp((nonEmpty) => {
         const firstResult = exportOracleBundle(ROOT, first);
         assert.deepEqual(firstResult.violations, []);
         assert.deepEqual(firstResult.artifacts, EXPECTED_BUNDLE_PATHS);
+        for (const rel of ['querydb/config.json', 'querydb/traversal.json', 'querydb/fixtures/c/CopyLoops/Fixture.c', 'querydb/expected/c/CopyLoops.json']) {
+          assert.equal(EXPECTED_BUNDLE_PATHS.includes(rel), true, `missing expected bundle path ${rel}`);
+        }
         const secondResult = exportOracleBundle(ROOT, second);
         assert.deepEqual(secondResult.violations, []);
         assert.deepEqual(secondResult.artifacts, EXPECTED_BUNDLE_PATHS);
@@ -308,8 +314,8 @@ test('comparePortBundles accepts a valid candidate bundle with clean repository 
   withCandidate(({ candidate, repo }) => {
     const result = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
     assert.deepEqual(result.violations, []);
-    assert.equal(result.matched, 37);
-    assert.equal(result.total, 37);
+    assert.equal(result.matched, 126);
+    assert.equal(result.total, 126);
   });
 });
 
@@ -324,7 +330,7 @@ test('comparePortBundles rejects an exported oracle directory without a candidat
     const result = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
     assert.equal(result.violations.includes('port parity missing manifest.json'), true);
     assert.equal(result.matched, 0);
-    assert.equal(result.total, 37);
+    assert.equal(result.total, 126);
   });
 });
 
@@ -333,13 +339,13 @@ test('comparePortBundles rejects missing, unexpected, symlinked and case-collidi
     rmSync(join(candidate, 'behavior', 'fixtures', 'c2cpg', 'c2cpg.c'));
     const missing = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
     assert.equal(missing.violations.includes('port parity missing behavior/fixtures/c2cpg/c2cpg.c'), true);
-    assert.equal(missing.matched, 36);
+    assert.equal(missing.matched, 125);
   });
   withCandidate(({ candidate, repo }) => {
     writeCandidateFile(candidate, 'target/extra.json', '{}');
     const unexpected = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
     assert.equal(unexpected.violations.includes('port parity unexpected target/extra.json'), true);
-    assert.equal(unexpected.matched, 37);
+    assert.equal(unexpected.matched, 126);
   });
   withCandidate(({ candidate, repo }) => {
     let created = false;
@@ -352,7 +358,7 @@ test('comparePortBundles rejects missing, unexpected, symlinked and case-collidi
     if (created) {
       const linked = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
       assert.equal(linked.violations.includes('port parity unexpected symlink extra-link'), true);
-      assert.equal(linked.matched, 37);
+      assert.equal(linked.matched, 126);
     }
   });
   withCandidate(({ candidate, repo }) => {
@@ -360,7 +366,7 @@ test('comparePortBundles rejects missing, unexpected, symlinked and case-collidi
     if (readdirSync(join(candidate, 'behavior')).includes('CONFIG.json')) {
       const collided = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
       assert.equal(collided.violations.includes('port parity unexpected case-colliding behavior/CONFIG.json'), true);
-      assert.equal(collided.matched, 37);
+      assert.equal(collided.matched, 126);
     }
   });
 });
@@ -459,8 +465,24 @@ test('comparePortBundles rejects schema, behavior config, fixture, snapshot, CLI
     for (const rel of ['cpg-schema.json', 'behavior/config.json', 'behavior/fixtures/c2cpg/c2cpg.c', 'behavior/snapshots/c2cpg.json', 'cli.json', 'fuzz/corpus.json']) {
       assert.equal(result.violations.includes(`port parity mismatch ${rel}`), true, `expected mismatch ${rel}`);
     }
-    assert.equal(result.matched, 31);
-    assert.equal(result.total, 37);
+    assert.equal(result.matched, 120);
+    assert.equal(result.total, 126);
+  });
+  withCandidate(({ candidate, repo }) => {
+    const traversal = readCandidateJson(candidate, 'querydb/traversal.json');
+    traversal.cases[0].expected = ['changed'];
+    writeCandidateFile(candidate, 'querydb/traversal.json', traversal);
+    writeCandidateFile(candidate, 'querydb/fixtures/c/CopyLoops/Fixture.c', `${readFileSync(join(candidate, 'querydb/fixtures/c/CopyLoops/Fixture.c'), 'utf8')}\nint extra = 1;\n`);
+    const expected = readCandidateJson(candidate, 'querydb/expected/c/CopyLoops.json');
+    expected.version = 2;
+    writeCandidateFile(candidate, 'querydb/expected/c/CopyLoops.json', expected);
+    writeCandidateManifest(candidate, buildCandidateManifest(ROOT, candidate, repo));
+    const result = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
+    for (const rel of ['querydb/traversal.json', 'querydb/fixtures/c/CopyLoops/Fixture.c', 'querydb/expected/c/CopyLoops.json']) {
+      assert.equal(result.violations.includes(`port parity mismatch ${rel}`), true, `expected mismatch ${rel}`);
+    }
+    assert.equal(result.matched, 123);
+    assert.equal(result.total, 126);
   });
 });
 
@@ -478,7 +500,7 @@ test('comparePortBundles rejects invalid JSON, duplicate JSON keys, unsafe paths
     writeCandidateManifest(candidate, manifest);
     let result = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
     assert.equal(result.violations.includes('port parity invalid JSON fuzz/corpus.json'), true);
-    assert.equal(result.matched, 36);
+    assert.equal(result.matched, 125);
     baseline();
     manifest = buildCandidateManifest(ROOT, candidate, repo);
     manifest.producer.path = '../outside';
@@ -492,7 +514,7 @@ test('comparePortBundles rejects invalid JSON, duplicate JSON keys, unsafe paths
     writeCandidateManifest(candidate, manifest);
     result = comparePortBundles(ROOT, candidate, { candidateRepo: repo });
     assert.equal(result.violations.includes('port parity manifest hash mismatch cpg-schema.json'), true);
-    assert.equal(result.matched, 36);
+    assert.equal(result.matched, 125);
     baseline();
     manifest = buildCandidateManifest(ROOT, candidate, repo);
     delete manifest.artifacts['cpg-schema.json'];

@@ -53,7 +53,16 @@
     "guardrails/contracts/port/config.json",
     "guardrails/scripts/check-port-oracle.mjs",
     "guardrails/scripts/check-port-parity.mjs",
-    "guardrails/scripts/test/port-contracts.test.mjs"
+    "guardrails/scripts/check-querydb-oracle.mjs",
+    "guardrails/scripts/querydb-oracle-contracts.mjs",
+    "guardrails/scripts/querydb-oracle-validation.mjs",
+    "guardrails/scripts/querydb-oracle-bundle.mjs",
+    "guardrails/scripts/test/port-contracts.test.mjs",
+    "guardrails/scripts/test/querydb-oracle.test.mjs",
+    "docs/plans/joern-rust-querydb-oracle.md",
+    "docs/plans/joern-rust-querydb-oracle-reviews/00_consolidated_review_report.md",
+    "guardrails/contracts/querydb/config.json",
+    "guardrails/contracts/querydb/traversal.json"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

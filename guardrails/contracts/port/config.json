@@ -41,7 +41,11 @@
       ],
       "floors": {
         "minScanners": 37,
-        "minTests": 41
+        "minTests": 41,
+        "minFixtures": 50,
+        "minExpectedQueries": 58,
+        "minNonEmptyQueries": 56,
+        "minTraversalCases": 8
       }
     },
     {
@@ -217,6 +221,32 @@
         "candidate": "model/WorkspaceLifecycle.cfg",
         "media": "text",
         "transform": "identity"
+      },
+      {
+        "id": "querydb-config",
+        "oracle": "guardrails/contracts/querydb/config.json",
+        "candidate": "querydb/config.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "querydb-traversal",
+        "oracle": "guardrails/contracts/querydb/traversal.json",
+        "candidate": "querydb/traversal.json",
+        "media": "json",
+        "transform": "identity"
+      },
+      {
+        "id": "querydb-fixtures",
+        "oracleKind": "querydb-fixtures",
+        "candidatePattern": "querydb/fixtures/<id>/<basename>",
+        "media": "text"
+      },
+      {
+        "id": "querydb-expected",
+        "oracleKind": "querydb-expected",
+        "candidatePattern": "querydb/expected/<id>.json",
+        "media": "json"
       }
     ],
     "candidateManifest": {

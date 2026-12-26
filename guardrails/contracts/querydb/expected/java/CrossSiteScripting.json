@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "scanner": "java/CrossSiteScripting",
+  "language": "java",
+  "fixtures": [
+    {
+      "path": "fixtures/java/CrossSiteScripting/HttpServletRequest.java",
+      "sha256": "65c01c3f3673477de7a54b6d13f2eebe155a4a79e3577850bf810236d6c11e8a"
+    },
+    {
+      "path": "fixtures/java/CrossSiteScripting/HttpServletResponse.java",
+      "sha256": "fb41458e3496daa91ecd57b787bf35c522a4d981d4e3922ff5add623781479ac"
+    },
+    {
+      "path": "fixtures/java/CrossSiteScripting/Servlet.java",
+      "sha256": "2816a3fbe3f94f8107fc552d419eaf8d18bb793c42aa2b2325862532d8274fc1"
+    }
+  ],
+  "queries": [
+    {
+      "name": "xss-servlet",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "writer.println(name)",
+            "COLUMN_NUMBER": 5,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 5,
+            "METHOD_FULL_NAME": "java.io.PrintWriter.println:void(java.lang.String)",
+            "NAME": "println",
+            "ORDER": 5,
+            "SIGNATURE": "void(java.lang.String)",
+            "TYPE_FULL_NAME": "void"
+          }
+        }
+      ]
+    }
+  ]
+}

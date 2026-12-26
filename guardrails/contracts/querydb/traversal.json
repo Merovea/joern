@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "fixture": {
+    "path": "fixtures/traversal/Fixture.c",
+    "sha256": "db505221ec78122bf078ecaea6227945b1b43ed967e85b90b5662abd891302f2"
+  },
+  "cases": [
+    {
+      "id": "call-argument-codes",
+      "operation": "call_argument_codes",
+      "arguments": {
+        "callName": "printf",
+        "argumentIndex": 2
+      },
+      "ordered": false,
+      "expected": [
+        "1",
+        "buffer"
+      ]
+    },
+    {
+      "id": "call-argument-non-literal",
+      "operation": "call_argument_non_literal_calls",
+      "arguments": {
+        "methodRegex": "(?i)printf",
+        "argumentIndex": 1
+      },
+      "ordered": false,
+      "expected": [
+        "printf(format, 1)"
+      ]
+    },
+    {
+      "id": "cfg-next-codes",
+      "operation": "cfg_next_codes",
+      "arguments": {
+        "methodName": "cfg_function"
+      },
+      "ordered": false,
+      "expected": [
+        "value"
+      ]
+    },
+    {
+      "id": "method-internal-parameter-threshold",
+      "operation": "method_internal_parameter_threshold",
+      "arguments": {
+        "minParameters": 4
+      },
+      "ordered": false,
+      "expected": [
+        "five_params"
+      ]
+    },
+    {
+      "id": "method-regex-call-codes",
+      "operation": "method_regex_call_codes",
+      "arguments": {
+        "pattern": "(?i)gets"
+      },
+      "ordered": false,
+      "expected": [
+        "gets(buffer)"
+      ]
+    },
+    {
+      "id": "method-regex-enclosing-method-names",
+      "operation": "method_regex_enclosing_method_names",
+      "arguments": {
+        "pattern": "(?i)printf"
+      },
+      "ordered": false,
+      "expected": [
+        "controlled_printf",
+        "dataflow_function",
+        "formatted_printf"
+      ]
+    },
+    {
+      "id": "method-return-eval-type",
+      "operation": "method_return_eval_type",
+      "arguments": {
+        "typeName": "void"
+      },
+      "ordered": false,
+      "expected": [
+        "dataflow_function",
+        "void_function"
+      ]
+    },
+    {
+      "id": "reachable-by-call-codes",
+      "operation": "reachable_by_call_codes",
+      "arguments": {
+        "sourceCallName": "gets",
+        "sinkCallName": "printf",
+        "sourceArgumentIndex": 1,
+        "sinkArgumentIndex": 2
+      },
+      "ordered": false,
+      "expected": [
+        "buffer"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "scanner": "java/CertificateChecks",
+  "language": "java",
+  "fixtures": [
+    {
+      "path": "fixtures/java/CertificateChecks/Fixture.java",
+      "sha256": "51f415615fa984f0e18860e9fdd221cd8dfe314ea6e4b73d2a33dcde3dd54957"
+    }
+  ],
+  "queries": [
+    {
+      "name": "ineffective-certificate-check",
+      "evidence": [
+        {
+          "label": "RETURN",
+          "properties": {
+            "CODE": "return;",
+            "COLUMN_NUMBER": 5,
+            "LINE_NUMBER": 3,
+            "ORDER": 1
+          }
+        }
+      ]
+    }
+  ]
+}

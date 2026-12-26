@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "scanner": "c/IntegerTruncations",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/IntegerTruncations/Fixture.c",
+      "sha256": "643b88bea36768f9e6971d1c65baeb018e3a448f818e16dff14c1077f772b824"
+    }
+  ],
+  "queries": [
+    {
+      "name": "strlen-truncation",
+      "evidence": [
+        {
+          "label": "IDENTIFIER",
+          "properties": {
+            "ARGUMENT_INDEX": 1,
+            "CODE": "len",
+            "COLUMN_NUMBER": 3,
+            "LINE_NUMBER": 3,
+            "NAME": "len",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "int"
+          }
+        }
+      ]
+    }
+  ]
+}

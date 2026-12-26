@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import process from 'node:process';
 import { isDeepStrictEqual } from 'node:util';
-import { cliMain, fileExists, readJson, ROOT, violationsToError, walkFiles } from './lib.mjs';
+import { cliMain, fileExists, isSafeRelativePath, readJson, ROOT, violationsToError, walkFiles } from './lib.mjs';
 import { validateBehaviorContract, validateCliContract, validateSchemaContract } from './check-contract.mjs';
 import { querydbCoverage } from './check-inventory.mjs';
 import { checkFuzz } from './check-fuzz.mjs';
@@ -9,6 +9,8 @@ import { checkDst } from './check-dst.mjs';
 import { checkChaos } from './check-chaos.mjs';
 import { checkMutation } from './check-mutation.mjs';
 import { checkModelStatic } from './check-model.mjs';
+import { validateQuerydbOracle } from './check-querydb-oracle.mjs';
+import { querydbExpansion } from './querydb-oracle-bundle.mjs';
 
 export const REQUIRED_PORT_LAYERS = ['schema', 'behavior', 'cli', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model'];
 
@@ -16,7 +18,7 @@ export const PORT_ABSOLUTE_FLOORS = {
   schema: { minArtifacts: 1 },
   behavior: { minFixtures: 13, minDataflowFixtures: 2 },
   cli: { minEntries: 21 },
-  querydb: { minScanners: 37, minTests: 41 },
+  querydb: { minScanners: 37, minTests: 41, minFixtures: 50, minExpectedQueries: 58, minNonEmptyQueries: 56, minTraversalCases: 8 },
   fuzz: { minTargets: 13, minSeeds: 3, minCasesPerSeed: 4 },
   mutation: { minMutants: 12, minScore: 80, minCoverage: 100 },
   dst: { minScenarios: 2, minSeeds: 4, minNightlySeeds: 8 },
@@ -24,13 +26,13 @@ export const PORT_ABSOLUTE_FLOORS = {
   model: { minFiles: 3 }
 };
 
-const EXPECTED_BUNDLE_ARTIFACT_COUNT = 37;
+const EXPECTED_BUNDLE_ARTIFACT_COUNT = 126;
 
 const EXPECTED_LAYER_DEFINITIONS = {
   schema: { validator: 'schema', files: ['guardrails/contracts/cpg-schema.json'], floorKeys: ['minArtifacts'] },
   behavior: { validator: 'behavior', files: ['guardrails/contracts/behavior/config.json'], floorKeys: ['minFixtures', 'minDataflowFixtures'] },
   cli: { validator: 'cli', files: ['guardrails/contracts/behavior/cli.json'], floorKeys: ['minEntries'] },
-  querydb: { validator: 'querydb', files: ['guardrails/inventory.json', 'guardrails/thresholds.json'], floorKeys: ['minScanners', 'minTests'] },
+  querydb: { validator: 'querydb', files: ['guardrails/inventory.json', 'guardrails/thresholds.json'], floorKeys: ['minScanners', 'minTests', 'minFixtures', 'minExpectedQueries', 'minNonEmptyQueries', 'minTraversalCases'] },
   fuzz: { validator: 'fuzz', files: ['guardrails/fuzz/config.json', 'guardrails/fuzz/corpus.json'], floorKeys: ['minTargets', 'minSeeds', 'minCasesPerSeed'] },
   mutation: { validator: 'mutation', files: ['guardrails/mutation/config.json'], floorKeys: ['minMutants', 'minScore', 'minCoverage'] },
   dst: { validator: 'dst', files: ['guardrails/dst/config.json'], floorKeys: ['minScenarios', 'minSeeds', 'minNightlySeeds'] },
@@ -55,7 +57,11 @@ const EXPECTED_BUNDLE_ARTIFACTS = [
   { id: 'ontology', oracle: 'guardrails/ontology.json', candidate: 'ontology.json', media: 'json', transform: 'identity' },
   { id: 'statechart', oracle: 'guardrails/statecharts/workspace-project.json', candidate: 'statecharts/workspace-project.json', media: 'json', transform: 'identity' },
   { id: 'model-tla', oracle: 'guardrails/model/WorkspaceLifecycle.tla', candidate: 'model/WorkspaceLifecycle.tla', media: 'text', transform: 'identity' },
-  { id: 'model-cfg', oracle: 'guardrails/model/WorkspaceLifecycle.cfg', candidate: 'model/WorkspaceLifecycle.cfg', media: 'text', transform: 'identity' }
+  { id: 'model-cfg', oracle: 'guardrails/model/WorkspaceLifecycle.cfg', candidate: 'model/WorkspaceLifecycle.cfg', media: 'text', transform: 'identity' },
+  { id: 'querydb-config', oracle: 'guardrails/contracts/querydb/config.json', candidate: 'querydb/config.json', media: 'json', transform: 'identity' },
+  { id: 'querydb-traversal', oracle: 'guardrails/contracts/querydb/traversal.json', candidate: 'querydb/traversal.json', media: 'json', transform: 'identity' },
+  { id: 'querydb-fixtures', oracleKind: 'querydb-fixtures', candidatePattern: 'querydb/fixtures/<id>/<basename>', media: 'text' },
+  { id: 'querydb-expected', oracleKind: 'querydb-expected', candidatePattern: 'querydb/expected/<id>.json', media: 'json' }
 ];
 
 const EXPECTED_BEHAVIOR_FIXTURE_BASENAMES = {
@@ -75,43 +81,27 @@ const EXPECTED_BEHAVIOR_FIXTURE_BASENAMES = {
 };
 
 const EXPECTED_BUNDLE_CANDIDATE_PATHS = [
-  'behavior/config.json',
-  'behavior/fixtures/abap2cpg/abap2cpg.clas.abap',
-  'behavior/fixtures/c2cpg/c2cpg.c',
-  'behavior/fixtures/csharpsrc2cpg/csharpsrc2cpg.cs',
-  'behavior/fixtures/gosrc2cpg/gosrc2cpg.go',
-  'behavior/fixtures/javasrc2cpg/javasrc2cpg.java',
-  'behavior/fixtures/jimple2cpg/jimple2cpg.java',
-  'behavior/fixtures/jssrc2cpg/jssrc2cpg.js',
-  'behavior/fixtures/kotlin2cpg/kotlin2cpg.kt',
-  'behavior/fixtures/php2cpg/php2cpg.php',
-  'behavior/fixtures/pysrc2cpg/pysrc2cpg.py',
-  'behavior/fixtures/rubysrc2cpg/rubysrc2cpg.rb',
-  'behavior/fixtures/rust2cpg/rust2cpg.rs',
-  'behavior/fixtures/swiftsrc2cpg/swiftsrc2cpg.swift',
-  'behavior/snapshots/abap2cpg.json',
-  'behavior/snapshots/c2cpg.json',
-  'behavior/snapshots/csharpsrc2cpg.json',
-  'behavior/snapshots/gosrc2cpg.json',
-  'behavior/snapshots/javasrc2cpg.json',
-  'behavior/snapshots/jimple2cpg.json',
-  'behavior/snapshots/jssrc2cpg.json',
-  'behavior/snapshots/kotlin2cpg.json',
-  'behavior/snapshots/php2cpg.json',
-  'behavior/snapshots/pysrc2cpg.json',
-  'behavior/snapshots/rubysrc2cpg.json',
-  'behavior/snapshots/rust2cpg.json',
-  'behavior/snapshots/swiftsrc2cpg.json',
-  'cli.json',
-  'cpg-schema.json',
-  'fuzz/config.json',
-  'fuzz/corpus.json',
-  'model/WorkspaceLifecycle.cfg',
-  'model/WorkspaceLifecycle.tla',
-  'ontology.json',
-  'port-bar.json',
-  'port/config.json',
-  'statecharts/workspace-project.json'
+  'behavior/config.json', 'behavior/fixtures/abap2cpg/abap2cpg.clas.abap', 'behavior/fixtures/c2cpg/c2cpg.c', 'behavior/fixtures/csharpsrc2cpg/csharpsrc2cpg.cs', 'behavior/fixtures/gosrc2cpg/gosrc2cpg.go', 'behavior/fixtures/javasrc2cpg/javasrc2cpg.java',
+  'behavior/fixtures/jimple2cpg/jimple2cpg.java', 'behavior/fixtures/jssrc2cpg/jssrc2cpg.js', 'behavior/fixtures/kotlin2cpg/kotlin2cpg.kt', 'behavior/fixtures/php2cpg/php2cpg.php', 'behavior/fixtures/pysrc2cpg/pysrc2cpg.py', 'behavior/fixtures/rubysrc2cpg/rubysrc2cpg.rb',
+  'behavior/fixtures/rust2cpg/rust2cpg.rs', 'behavior/fixtures/swiftsrc2cpg/swiftsrc2cpg.swift', 'behavior/snapshots/abap2cpg.json', 'behavior/snapshots/c2cpg.json', 'behavior/snapshots/csharpsrc2cpg.json', 'behavior/snapshots/gosrc2cpg.json',
+  'behavior/snapshots/javasrc2cpg.json', 'behavior/snapshots/jimple2cpg.json', 'behavior/snapshots/jssrc2cpg.json', 'behavior/snapshots/kotlin2cpg.json', 'behavior/snapshots/php2cpg.json', 'behavior/snapshots/pysrc2cpg.json',
+  'behavior/snapshots/rubysrc2cpg.json', 'behavior/snapshots/rust2cpg.json', 'behavior/snapshots/swiftsrc2cpg.json', 'cli.json', 'cpg-schema.json', 'fuzz/config.json',
+  'fuzz/corpus.json', 'model/WorkspaceLifecycle.cfg', 'model/WorkspaceLifecycle.tla', 'ontology.json', 'port-bar.json', 'port/config.json',
+  'querydb/config.json', 'querydb/expected/android/ArbitraryFileWrites.json', 'querydb/expected/android/ExternalStorage.json', 'querydb/expected/android/Intents.json', 'querydb/expected/android/JavaScriptInterface.json', 'querydb/expected/android/Misconfigurations.json',
+  'querydb/expected/android/RootDetection.json', 'querydb/expected/android/UnprotectedAppParts.json', 'querydb/expected/android/UnsafeReflection.json', 'querydb/expected/c/CopyLoops.json', 'querydb/expected/c/CredentialDrop.json', 'querydb/expected/c/DangerousFunctions.json',
+  'querydb/expected/c/FileOpRace.json', 'querydb/expected/c/HeapBasedOverflow.json', 'querydb/expected/c/IntegerTruncations.json', 'querydb/expected/c/Metrics.json', 'querydb/expected/c/MissingLengthCheck.json', 'querydb/expected/c/NullTermination.json',
+  'querydb/expected/c/RetvalChecks.json', 'querydb/expected/c/SignedLeftShift.json', 'querydb/expected/c/SocketApi.json', 'querydb/expected/c/UseAfterFree.json', 'querydb/expected/ghidra/DangerousFunctions.json', 'querydb/expected/ghidra/UserInputIntoDangerousFunctions.json',
+  'querydb/expected/java/CertificateChecks.json', 'querydb/expected/java/CrossSiteScripting.json', 'querydb/expected/java/CryptographyMisuse.json', 'querydb/expected/java/DangerousFunctions.json', 'querydb/expected/java/SQLInjection.json', 'querydb/expected/java/SpringExpressionLanguageInjection.json',
+  'querydb/expected/kotlin/NetworkCommunication.json', 'querydb/expected/kotlin/NetworkProtocols.json', 'querydb/expected/kotlin/PathTraversals.json', 'querydb/expected/php/MagicHash.json', 'querydb/expected/php/PhpJoern.json', 'querydb/expected/php/SQLInjection.json',
+  'querydb/expected/php/ShellExec.json', 'querydb/expected/php/TwigTemplateInjection.json', 'querydb/fixtures/android/ArbitraryFileWrites/AndroidManifest.xml', 'querydb/fixtures/android/ArbitraryFileWrites/MainActivity.java', 'querydb/fixtures/android/ArbitraryFileWrites/WriteFileBroadcastReceiver.java', 'querydb/fixtures/android/ExternalStorage/AndroidManifest.xml',
+  'querydb/fixtures/android/ExternalStorage/DexClassLoaderActivity.java', 'querydb/fixtures/android/Intents/AndroidManifest.xml', 'querydb/fixtures/android/Intents/DeepLinkActivity.java', 'querydb/fixtures/android/JavaScriptInterface/AndroidManifest.xml', 'querydb/fixtures/android/JavaScriptInterface/JavaScriptBridge.java', 'querydb/fixtures/android/JavaScriptInterface/MainActivity.java',
+  'querydb/fixtures/android/Misconfigurations/AndroidManifest.xml', 'querydb/fixtures/android/Misconfigurations/SomeActivity.kt', 'querydb/fixtures/android/Misconfigurations/build.gradle', 'querydb/fixtures/android/RootDetection/RootDetectionActivity.kt', 'querydb/fixtures/android/UnprotectedAppParts/UnprotectedAppParts.kt', 'querydb/fixtures/android/UnsafeReflection/SomeActivity.kt',
+  'querydb/fixtures/android/UnsafeReflection/build.gradle', 'querydb/fixtures/c/CopyLoops/Fixture.c', 'querydb/fixtures/c/CredentialDrop/Fixture.c', 'querydb/fixtures/c/DangerousFunctions/Fixture.c', 'querydb/fixtures/c/FileOpRace/Fixture.c', 'querydb/fixtures/c/HeapBasedOverflow/Fixture.c',
+  'querydb/fixtures/c/IntegerTruncations/Fixture.c', 'querydb/fixtures/c/Metrics/Fixture.c', 'querydb/fixtures/c/MissingLengthCheck/Fixture.c', 'querydb/fixtures/c/NullTermination/Fixture.c', 'querydb/fixtures/c/RetvalChecks/Fixture.c', 'querydb/fixtures/c/SignedLeftShift/Fixture.c',
+  'querydb/fixtures/c/SocketApi/Fixture.c', 'querydb/fixtures/c/UseAfterFree/Fixture.c', 'querydb/fixtures/ghidra/DangerousFunctions/Fixture.c', 'querydb/fixtures/ghidra/UserInputIntoDangerousFunctions/Fixture.c', 'querydb/fixtures/java/CertificateChecks/Fixture.java', 'querydb/fixtures/java/CrossSiteScripting/HttpServletRequest.java',
+  'querydb/fixtures/java/CrossSiteScripting/HttpServletResponse.java', 'querydb/fixtures/java/CrossSiteScripting/Servlet.java', 'querydb/fixtures/java/CryptographyMisuse/Fixture.java', 'querydb/fixtures/java/DangerousFunctions/Fixture.java', 'querydb/fixtures/java/SQLInjection/Controller.java', 'querydb/fixtures/java/SQLInjection/ModelAndView.java',
+  'querydb/fixtures/java/SpringExpressionLanguageInjection/Fixture.java', 'querydb/fixtures/kotlin/NetworkCommunication/Fixture.kt', 'querydb/fixtures/kotlin/NetworkProtocols/Fixture.kt', 'querydb/fixtures/kotlin/PathTraversals/Fixture.kt', 'querydb/fixtures/php/MagicHash/Fixture.php', 'querydb/fixtures/php/PhpJoern/Fixture.php',
+  'querydb/fixtures/php/SQLInjection/Fixture.php', 'querydb/fixtures/php/ShellExec/Fixture.php', 'querydb/fixtures/php/TwigTemplateInjection/Fixture.php', 'querydb/fixtures/traversal/Fixture.c', 'querydb/traversal.json', 'statecharts/workspace-project.json'
 ];
 
 const LAYER_VALIDATORS = {
@@ -120,7 +110,9 @@ const LAYER_VALIDATORS = {
   cli: (root) => validateCliContract(root).violations,
   querydb: (root) => {
     const allFiles = walkFiles(root);
-    return querydbCoverage(root, allFiles, readJson(root, 'guardrails/inventory.json'), readJson(root, 'guardrails/thresholds.json')).violations;
+    const oracle = validateQuerydbOracle(root);
+    const coverage = querydbCoverage(root, allFiles, readJson(root, 'guardrails/inventory.json'), readJson(root, 'guardrails/thresholds.json'));
+    return [...oracle.violations, ...coverage.violations];
   },
   fuzz: (root) => checkFuzz(root).violations,
   mutation: (root) => checkMutation(root).violations,
@@ -139,8 +131,16 @@ const LAYER_ACTUAL_COUNTS = {
   querydb: (root) => {
     const allFiles = walkFiles(root);
     const coverage = querydbCoverage(root, allFiles, readJson(root, 'guardrails/inventory.json'), readJson(root, 'guardrails/thresholds.json'));
+    const oracle = validateQuerydbOracle(root);
     const testCount = allFiles.filter((rel) => rel.startsWith('querydb/src/test/scala/io/joern/scanners/') && rel.endsWith('.scala')).length;
-    return { minScanners: coverage.total, minTests: testCount };
+    return {
+      minScanners: coverage.total,
+      minTests: testCount,
+      minFixtures: oracle.fixtureCount,
+      minExpectedQueries: oracle.queryCount,
+      minNonEmptyQueries: oracle.nonEmptyQueryCount,
+      minTraversalCases: oracle.traversalCaseCount
+    };
   },
   fuzz: (root) => {
     const config = readJson(root, 'guardrails/fuzz/config.json');
@@ -163,11 +163,6 @@ const LAYER_ACTUAL_COUNTS = {
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isSafeRelativePath(value) {
-  if (typeof value !== 'string' || value === '' || value.includes('\\') || value.startsWith('/') || /^[A-Za-z]:/.test(value)) return false;
-  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
 }
 
 function isSortedUniqueStrings(value) {
@@ -329,7 +324,16 @@ function validateBundleExpansion(root, artifacts, violations) {
     if (sourceFile !== `guardrails/contracts/behavior/fixtures/${expectedBasename}` || snapshot !== `guardrails/contracts/behavior/snapshots/${id}.json`) expandedMismatch = true;
     fixturePaths.push(`behavior/fixtures/${id}/${basename(sourceFile)}`, `behavior/snapshots/${id}.json`);
   }
-  const candidatePaths = [...artifacts.flatMap((artifact) => (typeof artifact.candidate === 'string' ? [artifact.candidate] : [])), ...fixturePaths].sort();
+  let querydbEntries = null;
+  try {
+    querydbEntries = querydbExpansion(root);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    violations.push(message.startsWith('port config bundle ') ? message : 'port config bundle expanded artifacts mismatch');
+    artifactError = true;
+  }
+  const querydbPaths = querydbEntries === null ? [] : querydbEntries.map((entry) => entry.candidatePath);
+  const candidatePaths = [...artifacts.flatMap((artifact) => (typeof artifact.candidate === 'string' ? [artifact.candidate] : [])), ...fixturePaths, ...querydbPaths].sort();
   const seen = new Map();
   const seenLower = new Map();
   for (const candidatePath of candidatePaths) {
@@ -403,6 +407,7 @@ export function bundleArtifacts(root = ROOT) {
     }
   }
   const fixtures = [...rawFixtures].sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+  const querydbEntries = querydbExpansion(root);
   const entries = [];
   for (const artifact of bundle.artifacts) {
     if (artifact.oracleKind === 'behavior-fixtures') {
@@ -425,6 +430,8 @@ export function bundleArtifacts(root = ROOT) {
           candidatePath: `behavior/snapshots/${fixture.id}.json`
         });
       }
+    } else if (artifact.oracleKind === 'querydb-fixtures' || artifact.oracleKind === 'querydb-expected') {
+      continue;
     } else {
       entries.push({
         id: artifact.id,
@@ -435,6 +442,7 @@ export function bundleArtifacts(root = ROOT) {
       });
     }
   }
+  entries.push(...querydbEntries);
   const sortedEntries = entries.sort((left, right) => (left.candidatePath < right.candidatePath ? -1 : left.candidatePath > right.candidatePath ? 1 : 0));
   const candidatePaths = sortedEntries.map((entry) => entry.candidatePath);
   if (candidatePaths.length !== EXPECTED_BUNDLE_ARTIFACT_COUNT || !isDeepStrictEqual(candidatePaths, EXPECTED_BUNDLE_CANDIDATE_PATHS)) {

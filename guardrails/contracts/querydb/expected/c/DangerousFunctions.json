@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "scanner": "c/DangerousFunctions",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/DangerousFunctions/Fixture.c",
+      "sha256": "362b82c43ed9862e624a575a5583bbedf0ed21021a9a7c131f93d233b2780591"
+    }
+  ],
+  "queries": [
+    {
+      "name": "call-to-gets",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "gets(str)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 3,
+            "METHOD_FULL_NAME": "gets",
+            "NAME": "gets",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "call-to-getwd",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "getwd(dir)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 54,
+            "METHOD_FULL_NAME": "getwd",
+            "NAME": "getwd",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "call-to-scanf",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "scanf(\"%s\", name)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 21,
+            "METHOD_FULL_NAME": "scanf",
+            "NAME": "scanf",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "call-to-strcat",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "strcat(dest, src)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 26,
+            "METHOD_FULL_NAME": "strcat",
+            "NAME": "strcat",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "strncat(buf, another_buffer, 64 - strlen(buf))",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 31,
+            "METHOD_FULL_NAME": "strncat",
+            "NAME": "strncat",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "call-to-strcpy",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "strcpy(dest, src)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 36,
+            "METHOD_FULL_NAME": "strcpy",
+            "NAME": "strcpy",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "strncpy(buf, default_value, 64)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 41,
+            "METHOD_FULL_NAME": "strncpy",
+            "NAME": "strncpy",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "call-to-strtok",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "strtok(path, \":\")",
+            "COLUMN_NUMBER": 11,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 48,
+            "METHOD_FULL_NAME": "strtok",
+            "NAME": "strtok",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "format-controlled-printf",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "printf(argv[1], 4242)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 9,
+            "METHOD_FULL_NAME": "printf",
+            "NAME": "printf",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "sprintf(buffer, argv[2], 4242)",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 15,
+            "METHOD_FULL_NAME": "sprintf",
+            "NAME": "sprintf",
+            "ORDER": 3,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

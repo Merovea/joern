@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "scanner": "java/CryptographyMisuse",
+  "language": "java",
+  "fixtures": [
+    {
+      "path": "fixtures/java/CryptographyMisuse/Fixture.java",
+      "sha256": "7b15eabc7d5edd588ef8f6aaab2a80af781116fbfbbd3a0882e51ba30db8182e"
+    }
+  ],
+  "queries": [
+    {
+      "name": "low-pbe-key-iterations",
+      "evidence": [
+        {
+          "label": "LITERAL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "30",
+            "COLUMN_NUMBER": 22,
+            "LINE_NUMBER": 13,
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "int"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unsafe-crypto-hash-algo",
+      "evidence": [
+        {
+          "label": "LITERAL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "\"MD5\"",
+            "COLUMN_NUMBER": 19,
+            "LINE_NUMBER": 8,
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "java.lang.String"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,7 @@ count drops below the floor in `guardrails/thresholds.json`.
 | `assurance-lanes` | six deep-risk lane names | Every lane answers with existing evidence or a written waiver. |
 | `guardrail-coverage-score` | evidence surface percentages and debt count | All evidence surface category floors are met and uncovered debt never grows. |
 | `port-oracle` | nine local contract layers and provider-neutral bundle artifacts | Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness. |
+| `querydb-oracle` | language-neutral querydb fixtures, expected evidence, traversal semantics and differential results | Every public querydb bundle has provider-neutral fixtures, canonical expected evidence, pinned traversal semantics and an offline results comparator; 35 bundles are frontend-native and 2 Ghidra bundles are query-level over source fixtures; this is not live candidate execution. |
 
 External query packs are outside this repository and never tracked; the ontology names the boundary without naming
 any private rule content. The canonical private-content rule keeps raw rule content, names, source, fixtures, paths,

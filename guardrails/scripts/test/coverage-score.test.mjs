@@ -32,15 +32,15 @@ test('guardrail coverage score passes with measured repository floors', () => {
   const byId = Object.fromEntries(summary.categories.map((entry) => [entry.id, entry]));
   const expected = {
     projects: [24, 24],
-    testFiles: [886, 887],
-    guardrailTests: [19, 19],
+    testFiles: [891, 892],
+    guardrailTests: [20, 20],
     behaviorFrontends: [13, 13],
     portOracle: [9, 9],
     fuzzFrontends: [13, 13],
     cliProbes: [21, 22],
     querydbScanners: [37, 37],
-    closures: [20, 20],
-    ontology: [19, 19],
+    closures: [22, 22],
+    ontology: [20, 20],
     requiredDeepChecks: [6, 6]
   };
   for (const [id, [covered, total]] of Object.entries(expected)) {
@@ -51,7 +51,7 @@ test('guardrail coverage score passes with measured repository floors', () => {
 
 test('truncation and exact category comparisons match the floor rule', () => {
   assert.equal(truncateOne((21 / 22) * 100), 95.4);
-  assert.equal(truncateOne((886 / 887) * 100), 99.8);
+  assert.equal(truncateOne((891 / 892) * 100), 99.8);
   const violations = [];
   const passing = evaluateCategory('cliProbes', { covered: 21, total: 22, uncovered: ['b', 'a'] }, 95.4, violations);
   assert.deepEqual(violations, []);
@@ -121,10 +121,10 @@ test('standalone coverage-score CLI prints headline and canonical category lines
   assert.equal(result.status, 0);
   assert.equal(result.stdout.includes('guardrail coverage: min 95.4 (cliProbes) / floor 95.4, average 99.5, uncovered 2'), true);
   assert.equal(result.stdout.includes('  querydbScanners: 37/37 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  testFiles: 886/887 99.8 / floor 99.8'), true);
+  assert.equal(result.stdout.includes('  testFiles: 891/892 99.8 / floor 99.8'), true);
   assert.equal(result.stdout.includes('  cliProbes: 21/22 95.4 / floor 95.4'), true);
   assert.equal(result.stdout.includes('  portOracle: 9/9 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  closures: 20/20 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  closures: 22/22 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  projects: 24/24 100.0 / floor 100.0'), true);
 });
 
@@ -148,7 +148,7 @@ test('category floor invariant requires every absolute and configured floor at l
 
 test('runFastChecks evaluates coverage-score and writes the summary artifact', () => {
   const results = runFastChecks(ROOT);
-  assert.equal(results.length, 15);
+  assert.equal(results.length, 16);
   const coverage = results.find((entry) => entry.name === 'coverage-score');
   assert.deepEqual(coverage.violations, []);
   assert.equal(coverage.summary.status, 'passed');

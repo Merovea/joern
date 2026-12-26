@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "scanner": "c/Metrics",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/Metrics/Fixture.c",
+      "sha256": "06bcba09aa60677b6e00b64b406beba41bb4f36e11acfb326fe4b888a1707699"
+    }
+  ],
+  "queries": [
+    {
+      "name": "multiple-returns",
+      "evidence": [
+        {
+          "label": "METHOD",
+          "properties": {
+            "AST_PARENT_FULL_NAME": "Fixture.c:<global>",
+            "AST_PARENT_TYPE": "TYPE_DECL",
+            "CODE": "int func_with_multiple_returns(int value) {\n  if (value > 10) {\n    return 0;\n  } else {\n    return 1;\n  }\n}",
+            "COLUMN_NUMBER": 1,
+            "COLUMN_NUMBER_END": 1,
+            "FILENAME": "Fixture.c",
+            "FULL_NAME": "func_with_multiple_returns",
+            "LINE_NUMBER": 22,
+            "LINE_NUMBER_END": 28,
+            "NAME": "func_with_multiple_returns",
+            "ORDER": 1,
+            "SIGNATURE": "int(int)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "too-high-complexity",
+      "evidence": [
+        {
+          "label": "METHOD",
+          "properties": {
+            "AST_PARENT_FULL_NAME": "Fixture.c:<global>",
+            "AST_PARENT_TYPE": "TYPE_DECL",
+            "CODE": "int high_cyclomatic_complexity(int value) {\n  while (1) {\n    for (int index = 0; index < 10; index++) {\n      value++;\n    }\n    if (foo()) {\n      value++;\n    }\n  }\n  if (value > 10) {\n    for (int index = 0; index < 10; index++) {\n      value++;\n    }\n  }\n  return value;\n}",
+            "COLUMN_NUMBER": 1,
+            "COLUMN_NUMBER_END": 1,
+            "FILENAME": "Fixture.c",
+            "FULL_NAME": "high_cyclomatic_complexity",
+            "LINE_NUMBER": 5,
+            "LINE_NUMBER_END": 20,
+            "NAME": "high_cyclomatic_complexity",
+            "ORDER": 1,
+            "SIGNATURE": "int(int)"
+          }
+        },
+        {
+          "label": "METHOD",
+          "properties": {
+            "AST_PARENT_FULL_NAME": "Fixture.c:<global>",
+            "AST_PARENT_TYPE": "TYPE_DECL",
+            "CODE": "int high_number_of_loops() {\n  for (int index = 0; index < 10; index++) {\n    foo();\n  }\n  int count = 0;\n  do {\n    count++;\n  } while (count < 10);\n  while (foo()) {\n    bar();\n  }\n  while (bar()) {\n    foo();\n  }\n  while (foo()) {\n    bar();\n  }\n  return count;\n}",
+            "COLUMN_NUMBER": 1,
+            "COLUMN_NUMBER_END": 1,
+            "FILENAME": "Fixture.c",
+            "FULL_NAME": "high_number_of_loops",
+            "LINE_NUMBER": 30,
+            "LINE_NUMBER_END": 48,
+            "NAME": "high_number_of_loops",
+            "ORDER": 1,
+            "SIGNATURE": "int()"
+          }
+        }
+      ]
+    },
+    {
+      "name": "too-long",
+      "evidence": []
+    },
+    {
+      "name": "too-many-loops",
+      "evidence": [
+        {
+          "label": "METHOD",
+          "properties": {
+            "AST_PARENT_FULL_NAME": "Fixture.c:<global>",
+            "AST_PARENT_TYPE": "TYPE_DECL",
+            "CODE": "int high_number_of_loops() {\n  for (int index = 0; index < 10; index++) {\n    foo();\n  }\n  int count = 0;\n  do {\n    count++;\n  } while (count < 10);\n  while (foo()) {\n    bar();\n  }\n  while (bar()) {\n    foo();\n  }\n  while (foo()) {\n    bar();\n  }\n  return count;\n}",
+            "COLUMN_NUMBER": 1,
+            "COLUMN_NUMBER_END": 1,
+            "FILENAME": "Fixture.c",
+            "FULL_NAME": "high_number_of_loops",
+            "LINE_NUMBER": 30,
+            "LINE_NUMBER_END": 48,
+            "NAME": "high_number_of_loops",
+            "ORDER": 1,
+            "SIGNATURE": "int()"
+          }
+        }
+      ]
+    },
+    {
+      "name": "too-many-params",
+      "evidence": [
+        {
+          "label": "METHOD",
+          "properties": {
+            "AST_PARENT_FULL_NAME": "Fixture.c:<global>",
+            "AST_PARENT_TYPE": "TYPE_DECL",
+            "CODE": "int too_many_params(int first, int second, int third, int fourth, int fifth) {\n  return first + second + third + fourth + fifth;\n}",
+            "COLUMN_NUMBER": 1,
+            "COLUMN_NUMBER_END": 1,
+            "FILENAME": "Fixture.c",
+            "FULL_NAME": "too_many_params",
+            "LINE_NUMBER": 1,
+            "LINE_NUMBER_END": 3,
+            "NAME": "too_many_params",
+            "ORDER": 1,
+            "SIGNATURE": "int(int,int,int,int,int)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "too-nested",
+      "evidence": [
+        {
+          "label": "METHOD",
+          "properties": {
+            "AST_PARENT_FULL_NAME": "Fixture.c:<global>",
+            "AST_PARENT_TYPE": "TYPE_DECL",
+            "CODE": "int func_with_nesting_depth_4(int first, int second) {\n  if (first > 10) {\n    if (second > first) {\n      for (int index = 0; index < second; index++) {\n        while (foo()) {\n          bar();\n        }\n      }\n    }\n  }\n  return 0;\n}",
+            "COLUMN_NUMBER": 1,
+            "COLUMN_NUMBER_END": 1,
+            "FILENAME": "Fixture.c",
+            "FULL_NAME": "func_with_nesting_depth_4",
+            "LINE_NUMBER": 50,
+            "LINE_NUMBER_END": 61,
+            "NAME": "func_with_nesting_depth_4",
+            "ORDER": 1,
+            "SIGNATURE": "int(int,int)"
+          }
+        }
+      ]
+    }
+  ]
+}
