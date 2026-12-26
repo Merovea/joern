@@ -4,6 +4,8 @@ import process from 'node:process';
 import { cliMain, readJson, ROOT, runProcess, violationsToError } from './lib.mjs';
 
 const active = new Map();
+const DEFAULT_MUTATION_CONFIG = 'guardrails/mutation/config.json';
+const DEFAULT_MUTATION_REPORT = 'guardrails/reports/mutation.json';
 
 function restoreActive() {
   for (const [file, original] of active.entries()) writeFileSync(file, original);
@@ -22,6 +24,7 @@ export function selectMutants(config, tier) {
 
 export function commandFor(mutant) {
   if (mutant.language === 'scala') return mutant.providers?.scala?.testCommand;
+  if (mutant.language === 'rust') return mutant.providers?.rust?.testCommand;
   return mutant.providers?.default?.testCommand;
 }
 
@@ -38,10 +41,10 @@ export function coverageResults(results) {
   return (valid / results.length) * 100;
 }
 
-export function classifyOutcome(status, timedOut, missing) {
+export function classifyOutcome(status, timedOut, missing, killedStatuses = [1]) {
   if (missing || timedOut) return 'invalid';
   if (status === 0) return 'survived';
-  if (status === 1) return 'killed';
+  if (killedStatuses.includes(status)) return 'killed';
   return 'invalid';
 }
 
@@ -59,8 +62,9 @@ function findOffsets(buffer, needle) {
 function executeCommand(root, argv, timeoutMs) {
   if (!Array.isArray(argv) || argv.length === 0) throw new Error('missing testCommand argv');
   const [head, ...rest] = argv;
-  const command = head === 'node' ? process.execPath : resolve(root, head);
-  if (head !== 'node' && !existsSync(command)) {
+  const isBareCommand = head !== 'node' && !head.includes('/') && !head.includes('\\') && !head.startsWith('.');
+  const command = head === 'node' ? process.execPath : isBareCommand ? head : resolve(root, head);
+  if (head !== 'node' && !isBareCommand && !existsSync(command)) {
     return { missing: true, timedOut: false, status: null, stdout: '', stderr: `command missing: ${head}` };
   }
   return runProcess(command, rest, { cwd: root, timeoutMs });
@@ -119,13 +123,13 @@ function executePreparedMutant(root, mutant, prepared, timeoutMs, violations, re
     results.push({ id: mutant.id, status: 'invalid', detail: 'restore mismatch' });
     return;
   }
-  const status = classifyOutcome(outcome.status, outcome.timedOut, outcome.missing);
+  const status = classifyOutcome(outcome.status, outcome.timedOut, outcome.missing, mutant.language === 'rust' ? [1, 101] : [1]);
   results.push({ id: mutant.id, status, detail: outcome.timedOut ? 'timed out' : `exit ${outcome.status}` });
   if (status === 'invalid') violations.push(`mutant ${mutant.id} invalid gate: ${outcome.timedOut ? 'timeout' : outcome.stderr.trim() || outcome.stdout.trim() || `exit ${outcome.status}`}`);
 }
 
-export function runMutationSuite(root = ROOT, tier = 'smoke') {
-  const config = readJson(root, 'guardrails/mutation/config.json');
+export function runMutationSuiteFromManifest(root = ROOT, configRel = DEFAULT_MUTATION_CONFIG, reportRel = DEFAULT_MUTATION_REPORT, tier = 'smoke') {
+  const config = readJson(root, configRel);
   const selected = selectMutants(config, tier);
   const violations = [];
   const results = [];
@@ -159,10 +163,14 @@ export function runMutationSuite(root = ROOT, tier = 'smoke') {
     configured: config.mutants?.length ?? 0,
     mutants: results
   };
-  const reportPath = resolve(root, 'guardrails/reports/mutation.json');
+  const reportPath = resolve(root, reportRel);
   mkdirSync(dirname(reportPath), { recursive: true });
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   return { violations, report };
+}
+
+export function runMutationSuite(root = ROOT, tier = 'smoke') {
+  return runMutationSuiteFromManifest(root, DEFAULT_MUTATION_CONFIG, DEFAULT_MUTATION_REPORT, tier);
 }
 
 cliMain(import.meta.url, (args) => {

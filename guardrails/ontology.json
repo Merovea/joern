@@ -217,6 +217,17 @@
         "check": "guardrails/scripts/check-port-oracle.mjs"
       },
       "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
+    },
+    {
+      "id": "rust-provider-harness",
+      "unit": "provider checks, candidate bundle provenance and provider deep lanes",
+      "owner": "rust-provider/guardrails/provider.json",
+      "mechanism": {
+        "type": "script",
+        "path": "rust-provider/guardrails/provider.json",
+        "check": "rust-provider/scripts/check-provider.mjs"
+      },
+      "invariant": "Provider workflow checks map to the canonical provider partition, candidate export binds clean provenance, and provider harness model/mutation/fuzz/DST lanes execute real harness work without claiming Joern parser or behavioral parity."
     }
   ]
 }

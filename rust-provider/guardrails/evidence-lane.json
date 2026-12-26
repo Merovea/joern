@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "id": "provider-contract",
+      "package": "joern-provider",
+      "testTarget": "evidence",
+      "requiredTests": [
+        "exports_deterministic_candidate_bundle",
+        "ignores_decoy_oracle_bundle",
+        "rejects_dirty_or_unsafe_provenance"
+      ]
+    },
+    {
+      "id": "provider-lanes",
+      "package": "joern-provider",
+      "testTarget": "lanes",
+      "requiredTests": [
+        "bundle_publish_model_static_contract",
+        "dst_lane_rules_and_faults",
+        "fuzz_lane_deterministic_and_floor_gated"
+      ]
+    }
+  ]
+}

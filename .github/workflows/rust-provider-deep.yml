@@ -1,0 +1,153 @@
+name: rust-provider-deep
+on:
+  pull_request:
+    paths:
+      - "rust-provider/**"
+      - ".github/workflows/rust-provider*.yml"
+      - "guardrails/contracts/port/config.json"
+      - "guardrails/port-bar.json"
+      - "guardrails/contracts/behavior/config.json"
+      - "guardrails/fuzz/config.json"
+      - "guardrails/fuzz/corpus.json"
+      - "guardrails/statecharts/workspace-project.json"
+      - "guardrails/model/**"
+      - "guardrails/scripts/check-port-oracle.mjs"
+      - "guardrails/scripts/check-port-parity.mjs"
+      - "guardrails/scripts/check-tooling.mjs"
+      - "guardrails/scripts/lib.mjs"
+      - "guardrails/scripts/mutation.mjs"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-provider-deep-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  model-nightly:
+    name: "rust-provider: guardrails model nightly"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - run: node rust-provider/scripts/run-model.mjs
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-model-nightly-report
+          path: |
+            rust-provider/target/reports/model/summary.json
+            rust-provider/target/reports/model/tlc.log
+          if-no-files-found: error
+  mutation-full:
+    name: "rust-provider: guardrails mutation full"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 22.18.0
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - run: node rust-provider/scripts/run-mutation.mjs --full
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-mutation-full-report
+          path: rust-provider/target/reports/mutation.json
+          if-no-files-found: error
+  fuzz-nightly-ubuntu:
+    name: "rust-provider: guardrails fuzz nightly (ubuntu-latest)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - run: cargo run --manifest-path rust-provider/Cargo.toml --release --locked --bin joern-provider -- fuzz-nightly --config rust-provider/guardrails/fuzz/config.json --corpus rust-provider/guardrails/fuzz/corpus.json --report rust-provider/target/reports/fuzz/summary.json --mode nightly
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-fuzz-nightly-ubuntu-latest
+          path: rust-provider/target/reports/fuzz/summary.json
+          if-no-files-found: error
+  fuzz-nightly-windows:
+    name: "rust-provider: guardrails fuzz nightly (windows-latest)"
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - run: cargo run --manifest-path rust-provider/Cargo.toml --release --locked --bin joern-provider -- fuzz-nightly --config rust-provider/guardrails/fuzz/config.json --corpus rust-provider/guardrails/fuzz/corpus.json --report rust-provider/target/reports/fuzz/summary.json --mode nightly
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-fuzz-nightly-windows-latest
+          path: rust-provider/target/reports/fuzz/summary.json
+          if-no-files-found: error
+  fuzz-nightly-macos:
+    name: "rust-provider: guardrails fuzz nightly (macos-latest)"
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - run: cargo run --manifest-path rust-provider/Cargo.toml --release --locked --bin joern-provider -- fuzz-nightly --config rust-provider/guardrails/fuzz/config.json --corpus rust-provider/guardrails/fuzz/corpus.json --report rust-provider/target/reports/fuzz/summary.json --mode nightly
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-fuzz-nightly-macos-latest
+          path: rust-provider/target/reports/fuzz/summary.json
+          if-no-files-found: error
+  dst-nightly:
+    name: "rust-provider: guardrails dst nightly"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - run: cargo run --manifest-path rust-provider/Cargo.toml --release --locked --bin joern-provider -- dst-nightly --config rust-provider/guardrails/dst/config.json --source-root . --report rust-provider/target/reports/dst/summary.json --mode nightly
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-dst-nightly-report
+          path: rust-provider/target/reports/dst/summary.json
+          if-no-files-found: error
