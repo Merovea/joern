@@ -25,7 +25,7 @@ test('guardrail coverage score passes with measured repository floors', () => {
   assert.equal(summary.minScore, 95.4);
   assert.equal(summary.minCategory, 'cliProbes');
   assert.equal(summary.minFloor, 95.4);
-  assert.equal(summary.average, 99.5);
+  assert.equal(summary.average, 99.6);
   assert.equal(summary.uncoveredCount, 2);
   assert.equal(summary.debt.length, 2);
   assert.deepEqual(summary.debt, [...new Set(summary.debt)].sort());
@@ -33,14 +33,16 @@ test('guardrail coverage score passes with measured repository floors', () => {
   const expected = {
     projects: [24, 24],
     testFiles: [886, 887],
-    guardrailTests: [19, 19],
+    guardrailTests: [20, 20],
     behaviorFrontends: [13, 13],
-    portOracle: [9, 9],
+    portOracle: [11, 11],
+    serializationFormats: [8, 8],
+    consoleContracts: [8, 8],
     fuzzFrontends: [13, 13],
     cliProbes: [21, 22],
     querydbScanners: [37, 37],
-    closures: [20, 20],
-    ontology: [19, 19],
+    closures: [25, 25],
+    ontology: [21, 21],
     requiredDeepChecks: [6, 6]
   };
   for (const [id, [covered, total]] of Object.entries(expected)) {
@@ -119,18 +121,21 @@ test('coverageScoreEntry writes the failure summary before returning violations'
 test('standalone coverage-score CLI prints headline and canonical category lines', () => {
   const result = runProcess(process.execPath, ['guardrails/scripts/check-coverage-score.mjs'], { cwd: ROOT, timeoutMs: 120000 });
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.includes('guardrail coverage: min 95.4 (cliProbes) / floor 95.4, average 99.5, uncovered 2'), true);
+  assert.equal(result.stdout.includes('guardrail coverage: min 95.4 (cliProbes) / floor 95.4, average 99.6, uncovered 2'), true);
   assert.equal(result.stdout.includes('  querydbScanners: 37/37 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  testFiles: 886/887 99.8 / floor 99.8'), true);
   assert.equal(result.stdout.includes('  cliProbes: 21/22 95.4 / floor 95.4'), true);
-  assert.equal(result.stdout.includes('  portOracle: 9/9 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  closures: 20/20 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  portOracle: 11/11 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  serializationFormats: 8/8 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  consoleContracts: 8/8 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  closures: 25/25 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  ontology: 21/21 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  projects: 24/24 100.0 / floor 100.0'), true);
 });
 
 test('category floor invariant requires every absolute and configured floor at least 95', () => {
   assert.equal(MIN_CATEGORY_FLOOR, 95);
-  assert.equal(Object.keys(ABSOLUTE_FLOORS).length, 11);
+  assert.equal(Object.keys(ABSOLUTE_FLOORS).length, 13);
   for (const floor of Object.values(ABSOLUTE_FLOORS)) assert.equal(floor >= 95, true);
   const thresholds = JSON.parse(readFileSync(join(ROOT, 'guardrails/thresholds.json'), 'utf8'));
   const configured = thresholds.coverageScore.categories;

@@ -6579,17 +6579,17 @@
     }
   },
   "guardrailTests": {
-    "minFiles": 19,
-    "minCases": 183,
+    "minFiles": 20,
+    "minCases": 204,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
         "minCases": 3
       },
       "guardrails/scripts/test/cli-contract.test.mjs": {
-        "minCases": 4
+        "minCases": 8
       },
       "guardrails/scripts/test/contract.test.mjs": {
-        "minCases": 11
+        "minCases": 13
       },
       "guardrails/scripts/test/coverage-score.test.mjs": {
         "minCases": 11
@@ -6625,7 +6625,7 @@
         "minCases": 4
       },
       "guardrails/scripts/test/planning.test.mjs": {
-        "minCases": 9
+        "minCases": 10
       },
       "guardrails/scripts/test/policy.test.mjs": {
         "minCases": 5
@@ -6638,15 +6638,18 @@
       },
       "guardrails/scripts/test/tooling.test.mjs": {
         "minCases": 12
+      },
+      "guardrails/scripts/test/cli-serialization.test.mjs": {
+        "minCases": 14
       }
     }
   },
   "ontology": {
-    "minConcepts": 19
+    "minConcepts": 21
   },
   "inventory": {
     "minProjects": 24,
-    "minClosures": 20
+    "minClosures": 25
   },
   "querydb": {
     "minScanners": 37,
@@ -6774,6 +6777,8 @@
       "guardrailTests": 100,
       "behaviorFrontends": 100,
       "portOracle": 100,
+      "serializationFormats": 100,
+      "consoleContracts": 100,
       "fuzzFrontends": 100,
       "cliProbes": 95.4,
       "querydbScanners": 100,

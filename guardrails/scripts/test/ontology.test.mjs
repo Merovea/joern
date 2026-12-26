@@ -76,7 +76,7 @@ test('checkOntology rejects a prose-only concept mention and returns coverage co
         invariant: 'holds'
       }
     ];
-    fixture(directory, concepts, 19);
+    fixture(directory, concepts, 21);
     writeFileSync(join(directory, 'docs/guardrails/ONTOLOGY.md'), 'concept-table is mentioned without a table row\n', 'utf8');
     const result = checkOntology(directory);
     assert.equal(result.violations.includes('docs/guardrails/ONTOLOGY.md missing concept concept-table'), true);

@@ -2,7 +2,7 @@ import process from 'node:process';
 import { cliMain, fileExists, readJson, readText, ROOT, violationsToError } from './lib.mjs';
 
 const ALLOWED_MECHANISMS = new Set(['test', 'script', 'contract', 'invariant']);
-const ABSOLUTE_MIN_CONCEPTS = 19;
+const ABSOLUTE_MIN_CONCEPTS = 21;
 
 function docsHasRow(docs, id) {
   const cellsPattern = new RegExp(`^\\|\\s*\`${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\`\\s*\\|`);

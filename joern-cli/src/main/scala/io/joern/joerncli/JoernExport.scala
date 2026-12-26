@@ -62,15 +62,18 @@ object JoernExport {
   }
 
   def main(args: Array[String]): Unit = {
-    parseConfig(args).foreach { config =>
-      val outDir = config.outDir
-      exitIfInvalid(outDir, config.cpgFileName)
-      val outDirPath = Paths.get(outDir)
+    parseConfig(args) match {
+      case Some(config) =>
+        val outDir = config.outDir
+        exitIfInvalid(outDir, config.cpgFileName)
+        val outDirPath = Paths.get(outDir)
 
-      Using.resource(CpgBasedTool.loadFromFile(config.cpgFileName)) { cpg =>
-        Files.createDirectory(outDirPath)
-        exportCpg(cpg, config.repr, config.format, outDirPath.toAbsolutePath)
-      }
+        Using.resource(CpgBasedTool.loadFromFile(config.cpgFileName)) { cpg =>
+          Files.createDirectory(outDirPath)
+          exportCpg(cpg, config.repr, config.format, outDirPath.toAbsolutePath)
+        }
+      case None =>
+        System.exit(1)
     }
   }
 

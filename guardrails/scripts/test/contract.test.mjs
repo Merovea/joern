@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { canonicalJson, ROOT, readJson } from '../lib.mjs';
 import { checkContract } from '../check-contract.mjs';
 import { copyRel, withTemp } from './helpers.mjs';
+import { ORACLE_MARKER_FILES } from './port-contracts-fixtures.mjs';
 
 function fixtureFiles() {
   const config = readJson(ROOT, 'guardrails/contracts/behavior/config.json');
@@ -15,7 +16,8 @@ function fixtureFiles() {
     'guardrails/scripts/check_cli_contract.py',
     'testDistro.py',
     'semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala',
-    ...config.fixtures.map((fixture) => fixture.providers.scala.testPath)
+    ...config.fixtures.map((fixture) => fixture.providers.scala.testPath),
+    ...ORACLE_MARKER_FILES
   ];
 }
 
@@ -37,6 +39,8 @@ test('checkContract passes on repository contracts and snapshots', () => {
   assert.equal(result.cliCoverage.covered, 21);
   assert.equal(result.cliCoverage.total, 22);
   assert.deepEqual(result.cliCoverage.uncovered, ['joern-cpg2scpg']);
+  assert.deepEqual(result.serializationCoverage, { covered: 8, total: 8, uncovered: [] });
+  assert.deepEqual(result.consoleCoverage, { covered: 8, total: 8, uncovered: [] });
   const schema = readJson(ROOT, 'guardrails/contracts/cpg-schema.json');
   assert.equal(schema.version, 2);
   assert.deepEqual(schema.nodeProperties.TAG_NODE_PAIR, []);
@@ -275,5 +279,75 @@ test('checkContract rejects dataflowGapFrontends mismatch and unknown expanded q
     });
     const queryResult = checkContract(directory);
     assert.equal(queryResult.violations.includes('snapshot c2cpg queryResults keys must be sorted exact query names'), true);
+  });
+});
+
+test('checkContract rejects malformed CLI v2 commands workflows fixture ownership', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    mutateJson(join(directory, 'guardrails/contracts/behavior/cli.json'), (cli) => {
+      cli.commands[0].args.push('$BAD');
+    });
+    const commandResult = checkContract(directory);
+    assert.equal(commandResult.violations.some((item) => item.includes('cli.json command joern-export-error-missing-cpg unknown placeholder $BAD')), true);
+    mutateJson(join(directory, 'guardrails/contracts/behavior/cli.json'), (cli) => {
+      cli.commands[0].args.pop();
+    });
+    mutateJson(join(directory, 'guardrails/contracts/behavior/cli.json'), (cli) => {
+      cli.workflows.find((workflow) => workflow.id === 'script-query-workflow').files[0].path = '$TMP/nested/file.sc';
+    });
+    const workflowResult = checkContract(directory);
+    assert.equal(workflowResult.violations.some((item) => item.includes('cli.json workflow script-query-workflow files path invalid')), true);
+    mutateJson(join(directory, 'guardrails/contracts/behavior/cli.json'), (cli) => {
+      cli.workflows.find((workflow) => workflow.id === 'script-query-workflow').files[0].path = '$TMP/hello.sc';
+      cli.fixtures[0].file = 'flow/other.c';
+    });
+    const fixtureResult = checkContract(directory);
+    assert.equal(fixtureResult.violations.includes('cli.json fixtures mismatch'), true);
+    mutateJson(join(directory, 'guardrails/contracts/behavior/cli.json'), (cli) => {
+      cli.fixtures[0].file = 'flow/flow.c';
+    });
+    const operatorPath = join(directory, 'joern-cli/src/main/scala/io/joern/joerncli/JoernExport.scala');
+    const original = readFileSync(operatorPath, 'utf8');
+    try {
+      writeFileSync(operatorPath, original.replaceAll('unsupportedCombination', 'unsupportedRemoved'), 'utf8');
+      const ownerResult = checkContract(directory);
+      assert.equal(ownerResult.violations.some((item) => item.includes('cli.json missing owner marker') && item.includes('unsupportedCombination')), true);
+    } finally {
+      writeFileSync(operatorPath, original, 'utf8');
+    }
+  });
+});
+
+test('checkContract rejects serialization and console contract drift', () => {
+  withTemp((directory) => {
+    copyRel(directory, fixtureFiles());
+    mutateJson(join(directory, 'guardrails/contracts/serialization/formats.json'), (formats) => {
+      formats.formats.find((item) => item.id === 'dot').scope = 'interchange-roundtrip';
+    });
+    assert.equal(
+      checkContract(directory).violations.includes('serialization format dot mismatch'),
+      true
+    );
+    mutateJson(join(directory, 'guardrails/contracts/serialization/formats.json'), (formats) => {
+      formats.formats.find((item) => item.id === 'dot').scope = 'interchange-oneway';
+    });
+    mutateJson(join(directory, 'guardrails/contracts/serialization/roundtrips.json'), (roundtrips) => {
+      roundtrips.graphDigest = '0'.repeat(64);
+    });
+    assert.equal(
+      checkContract(directory).violations.includes('serialization roundtrips graph digest mismatch'),
+      true
+    );
+    mutateJson(join(directory, 'guardrails/contracts/serialization/roundtrips.json'), (roundtrips) => {
+      roundtrips.graphDigest = readJson(ROOT, 'guardrails/contracts/serialization/roundtrips.json').graphDigest;
+    });
+    mutateJson(join(directory, 'guardrails/contracts/console/contracts.json'), (contract) => {
+      contract.contracts.find((entry) => entry.id === 'api').expectations.array = false;
+    });
+    assert.equal(
+      checkContract(directory).violations.includes('console contract api expectations mismatch'),
+      true
+    );
   });
 });

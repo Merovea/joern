@@ -53,7 +53,18 @@
     "guardrails/contracts/port/config.json",
     "guardrails/scripts/check-port-oracle.mjs",
     "guardrails/scripts/check-port-parity.mjs",
-    "guardrails/scripts/test/port-contracts.test.mjs"
+    "guardrails/scripts/test/port-contracts.test.mjs",
+    "docs/plans/joern-rust-cli-serialization-api.md",
+    "docs/plans/joern-rust-cli-serialization-api-reviews/00_consolidated_review_report.md",
+    "guardrails/contracts/serialization/formats.json",
+    "guardrails/contracts/serialization/roundtrips.json",
+    "guardrails/contracts/console/contracts.json",
+    "guardrails/contracts/cli/fixtures/flow/flow.c",
+    "guardrails/scripts/check-cli-serialization.mjs",
+    "guardrails/scripts/check-cli-contract.mjs",
+    "guardrails/scripts/test/cli-serialization.test.mjs",
+    "joern-cli/src/test/scala/io/joern/joerncli/guardrails/SerializationContractSupport.scala",
+    "joern-cli/src/test/scala/io/joern/joerncli/guardrails/SerializationGraphSupport.scala"
   ],
   "forbiddenArtifacts": [
     "guardrails/**/*.exe",

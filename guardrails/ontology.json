@@ -47,14 +47,14 @@
     },
     {
       "id": "cli-contract",
-      "unit": "staged CLI probes",
+      "unit": "staged CLI probes, commands and workflows",
       "owner": "guardrails/contracts/behavior/cli.json",
       "mechanism": {
         "type": "test",
         "path": "guardrails/contracts/behavior/cli.json",
         "check": "guardrails/scripts/check_cli_contract.py"
       },
-      "invariant": "Every staged launcher returns the recorded exit code and first output token."
+      "invariant": "Every staged launcher returns recorded exit codes and stdout/stderr/first-token assertions; command, workflow, placeholder and output assertions match the version 2 matrix."
     },
     {
       "id": "statechart",
@@ -209,14 +209,36 @@
     },
     {
       "id": "port-oracle",
-      "unit": "nine local contract layers and provider-neutral bundle artifacts",
+      "unit": "eleven local contract layers and provider-neutral bundle artifacts",
       "owner": "guardrails/contracts/port/config.json",
       "mechanism": {
         "type": "script",
         "path": "guardrails/contracts/port/config.json",
         "check": "guardrails/scripts/check-port-oracle.mjs"
       },
-      "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts; this is not Rust candidate readiness."
+      "invariant": "Every local contract layer delegates to its authoritative validator and the parity bundle contains only provider-neutral shared artifacts with conformance receipts; this is not Rust candidate readiness."
+    },
+    {
+      "id": "serialization-contract",
+      "unit": "nine serialization formats, seven interchange roundtrips and wire observations",
+      "owner": "guardrails/contracts/serialization/formats.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/serialization/formats.json",
+        "check": "guardrails/scripts/check-cli-serialization.mjs"
+      },
+      "invariant": "Format descriptors, scopes, wire invariants, roundtrip mappings, graph snapshot digest, counts and observations match committed contracts without Scala provider metadata."
+    },
+    {
+      "id": "console-contract",
+      "unit": "eight console and API behavior contracts",
+      "owner": "guardrails/contracts/console/contracts.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/console/contracts.json",
+        "check": "guardrails/scripts/check-cli-serialization.mjs"
+      },
+      "invariant": "API, config, frontend server, plugin, REPL, script, server config and workspace expectations match committed contracts and local Scala markers."
     }
   ]
 }
