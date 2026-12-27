@@ -157,3 +157,38 @@ test('checkModelTlc writes a failed deterministic summary on missing inputs', as
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('checkModelTlc cross-checks clean TLC state counts against exhaustive expectations', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'guardrails-model-'));
+  try {
+    tlcFixture(directory);
+    const machine = readJson(directory, 'guardrails/statecharts/workspace-project.json');
+    const operators = modelOperatorNames(machine);
+    const cleanStdout = (generated, distinct) => [
+      'The coverage statistics at 2026-12-25',
+      ...operators.map((name) => `<${name} line 1, col 1 to line 1, col 4>: 1:1`),
+      'End of statistics.',
+      'No error has been found.',
+      `${generated} states generated, ${distinct} distinct states found, 0 states left on queue.`
+    ].join('\n');
+    const fetch = async () => join(directory, 'fake.jar');
+    const matching = await checkModelTlc(directory, {
+      fetch,
+      run: () => ({ status: 0, stdout: cleanStdout(33, 9), stderr: '', missing: false, timedOut: false })
+    });
+    assert.deepEqual(matching.violations, []);
+    assert.equal(matching.summary.status, 'passed');
+    assert.equal(matching.summary.tlcClean, true);
+    assert.equal(matching.summary.coverage, 100);
+    assert.equal(matching.summary.statesGenerated, 33);
+    assert.equal(matching.summary.distinctStates, 9);
+    const mismatched = await checkModelTlc(directory, {
+      fetch,
+      run: () => ({ status: 0, stdout: cleanStdout(33, 8), stderr: '', missing: false, timedOut: false })
+    });
+    assert.equal(mismatched.violations.includes('TLC states 33/8 differ from exhaustive model 33/9'), true);
+    assert.equal(mismatched.summary.status, 'failed');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

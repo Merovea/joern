@@ -96,5 +96,55 @@ class ServerConfigTests extends AnyWordSpec with Matchers {
         .check(RequestInfo("POST", isWebSocketUpgrade = false, name => crossOriginRequest.get(name.toLowerCase)))
         .map(_.statusCode) shouldBe Some(403)
     }
+
+    "contract script flags and errors" in {
+      val flags = List(
+        "--add-plugin",
+        "--classpathEntry",
+        "--command",
+        "--dep",
+        "--for-input-path",
+        "--help",
+        "--import",
+        "--language",
+        "--maxHeight",
+        "--nocolors",
+        "--overwrite",
+        "--param",
+        "--plugins",
+        "--remove-plugin",
+        "--repo",
+        "--run",
+        "--runAfter",
+        "--runBefore",
+        "--scalacOption",
+        "--script",
+        "--server",
+        "--server-allowed-host",
+        "--server-allowed-origin",
+        "--server-auth-password",
+        "--server-auth-token-file",
+        "--server-auth-username",
+        "--server-host",
+        "--server-no-auth",
+        "--server-port",
+        "--src",
+        "--store",
+        "--verbose",
+        "--version"
+      )
+      flags shouldBe flags.sorted.distinct
+      TestBridge.parse("--param", "name=value")().params shouldBe Map("name" -> "value")
+      an[NoSuchElementException] should be thrownBy TestBridge.parse("--param", "bad")()
+      val missingScript = Files.createTempDirectory("missing-script").resolve("missing.sc")
+      try {
+        val config = TestBridge.parse("--script", missingScript.toString)()
+        config.scriptFile shouldBe Some(missingScript)
+        val result = TestBridge.runScript(config)
+        result.isFailure shouldBe true
+        result.failed.get.getMessage should include("does not exist")
+        result.failed.get.getMessage should include("given script file")
+      } finally Files.delete(missingScript.getParent)
+    }
   }
 }

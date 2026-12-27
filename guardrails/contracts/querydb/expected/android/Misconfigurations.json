@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "scanner": "android/Misconfigurations",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/Misconfigurations/AndroidManifest.xml",
+      "sha256": "1477ff1e48a91262c5172e87ac10227387a5f3355b0fedbaa522650d50995921"
+    },
+    {
+      "path": "fixtures/android/Misconfigurations/SomeActivity.kt",
+      "sha256": "6da8e7d68e9b0bff5710c3a916ceac4b90906d3a03cfc1e62d92b211d6c0b202"
+    },
+    {
+      "path": "fixtures/android/Misconfigurations/build.gradle",
+      "sha256": "10ea0428d996307b1868d4fc470c9a25438f1924a142748408c6d83d2cac7202"
+    }
+  ],
+  "queries": [
+    {
+      "name": "manifest-backup-enabled",
+      "evidence": [
+        {
+          "label": "CONFIG_FILE",
+          "properties": {
+            "CONTENT": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    package=\"com.example.slimandroid\">\n    <application\n        android:allowBackup=\"true\"\n        android:label=\"SlimAndroid\"\n        android:supportsRtl=\"true\"\n        android:theme=\"@style/Theme.AppCompat\">\n        <activity\n            android:name=\".MainActivity\"\n            android:exported=\"true\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\" />\n                <category android:name=\"android.intent.category.LAUNCHER\" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n",
+            "NAME": "AndroidManifest.xml"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tap-jacking",
+      "evidence": [
+        {
+          "label": "CONFIG_FILE",
+          "properties": {
+            "CONTENT": "plugins {\n    id 'com.android.application'\n    id 'kotlin-android'\n}\n\nandroid {\n    compileSdk 32\n    defaultConfig {\n        applicationId \"com.example.slimandroid\"\n        minSdk 18\n        targetSdk 22\n        versionCode 1\n        versionName \"1.0\"\n    }\n}\n",
+            "NAME": "build.gradle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "vuln-prng-android-v16_18",
+      "evidence": []
+    }
+  ]
+}

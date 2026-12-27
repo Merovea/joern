@@ -38,7 +38,7 @@ const PACKAGE_SCRIPTS = {
   'merge:check': 'node guardrails/scripts/merge-gate.mjs'
 };
 
-function parseWorkflowJobs(text) {
+export function parseWorkflowJobs(text) {
   const lines = text.split(/\r?\n/);
   const names = new Set();
   const lanes = new Set();
@@ -82,7 +82,7 @@ function parseWorkflowJobs(text) {
   return { names: [...names], lanes: [...lanes], jobs };
 }
 
-function permissionsAreContentsReadOnly(text) {
+export function permissionsAreContentsReadOnly(text) {
   const lines = text.split(/\r?\n/);
   let found = false;
   let index = 0;
@@ -112,6 +112,12 @@ function permissionsAreContentsReadOnly(text) {
     if (entries === 0) return false;
   }
   return found;
+}
+
+export function validateWorkflowPins(text, rel, violations) {
+  for (const match of text.matchAll(/uses:\s+([^\s#]+)/g)) {
+    if (!/@[0-9a-f]{40}$/.test(match[1])) violations.push(`${rel} action is not pinned to 40-char SHA: ${match[1]}`);
+  }
 }
 
 function checkPins(root, violations) {
@@ -216,9 +222,7 @@ function readWorkflows(root, violations) {
     if (rel.includes('guardrails')) {
       if (/secrets\./.test(text)) violations.push(`${rel} references secrets`);
       if (!permissionsAreContentsReadOnly(text)) violations.push(`${rel} must grant only contents: read`);
-      for (const match of text.matchAll(/uses:\s+([^\s#]+)/g)) {
-        if (!/@[0-9a-f]{40}$/.test(match[1])) violations.push(`${rel} action is not pinned to 40-char SHA: ${match[1]}`);
-      }
+      validateWorkflowPins(text, rel, violations);
     }
   }
   return { texts, parsedMap };

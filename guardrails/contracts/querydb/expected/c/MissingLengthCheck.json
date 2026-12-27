@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "scanner": "c/MissingLengthCheck",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/MissingLengthCheck/Fixture.c",
+      "sha256": "382d797d6b46ff472beec224497d9f2d70836bcfe38f4cb92faf14e4c936273f"
+    }
+  ],
+  "queries": [
+    {
+      "name": "constant-array-access-no-check",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "arr[4]",
+            "COLUMN_NUMBER": 16,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indirectIndexAccess",
+            "NAME": "<operator>.indirectIndexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "arr[4]",
+            "COLUMN_NUMBER": 16,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indirectIndexAccess",
+            "NAME": "<operator>.indirectIndexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

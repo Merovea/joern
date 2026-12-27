@@ -19,6 +19,7 @@ lazy val joerncli = (project in file("."))
     Projects.console % "test->test",
     Projects.dataflowengineoss,
     Projects.x2cpg,
+    Projects.x2cpg % "test->test",
     Projects.linterRules % ScalafixConfig
   )
   .enablePlugins(JavaAppPackaging, UniversalPlugin)

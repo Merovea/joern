@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "scanner": "c/RetvalChecks",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/RetvalChecks/Fixture.c",
+      "sha256": "45a38699a47ebc68d65592dd84aa07de0d1468e21876be2dce1097782cb80a2b"
+    }
+  ],
+  "queries": [
+    {
+      "name": "unchecked-read-recv-malloc",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "read(fd, buf, sizeof(buf))",
+            "COLUMN_NUMBER": 16,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 6,
+            "METHOD_FULL_NAME": "read",
+            "NAME": "read",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        },
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "read(fd, buf, sizeof(buf))",
+            "COLUMN_NUMBER": 3,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "read",
+            "NAME": "read",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

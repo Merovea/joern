@@ -33,13 +33,15 @@ trait PythonFrontend extends LanguageFrontend {
   def withFileContent: Boolean         = true
 
   override def execute(sourceCodePath: java.io.File): Cpg = {
+    val configured = getConfig()
+      .collect { case value: Py2CpgOnFileSystemConfig => value }
+      .getOrElse(Py2CpgOnFileSystemConfig())
+    val config = configured
+      .withSchemaValidation(schemaValidation)
+      .withDisableFileContent(!withFileContent)
+      .withInputPath(sourceCodePath.getAbsolutePath)
     val tmp = new Py2CpgOnFileSystem()
-      .createCpg(
-        Py2CpgOnFileSystemConfig()
-          .withSchemaValidation(schemaValidation)
-          .withDisableFileContent(!withFileContent)
-          .withInputPath(sourceCodePath.getAbsolutePath)
-      )
+      .createCpg(config)
       .get
     new PostFrontendValidator(tmp, ValidationLevel.V0).run()
     tmp

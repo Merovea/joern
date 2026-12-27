@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "protocol": {
+    "version": 1,
+    "surfaces": [
+      "cpg",
+      "queryResults",
+      "dataflowFlows",
+      "cli",
+      "serialization"
+    ],
+    "operationTimeoutMs": 300000,
+    "probeTimeoutMs": 120000,
+    "maxOutputBytes": 1048576,
+    "refinementRounds": 4,
+    "maxLedgerEntries": 64,
+    "requiredOverlayPrefix": [
+      "base",
+      "controlflow",
+      "typerel",
+      "callgraph",
+      "dataflowOss"
+    ]
+  },
+  "inputs": {
+    "schema": "guardrails/contracts/cpg-schema.json",
+    "behavior": "guardrails/contracts/behavior/config.json",
+    "cli": "guardrails/contracts/behavior/cli.json",
+    "port": "guardrails/contracts/port/config.json"
+  },
+  "queries": [
+    "calls",
+    "files",
+    "identifiers",
+    "literals",
+    "locals",
+    "methods",
+    "overlays",
+    "parameters",
+    "typeDecls",
+    "typeFullNames"
+  ],
+  "inputOverrides": {
+    "jimple2cpg": {
+      "preparation": "compile-java"
+    }
+  },
+  "serializationScenarios": [
+    {
+      "id": "c2cpg-all-graphml",
+      "behaviorScenario": "c2cpg",
+      "representation": "all",
+      "format": "graphml"
+    },
+    {
+      "id": "c2cpg-all-neo4jcsv",
+      "behaviorScenario": "c2cpg",
+      "representation": "all",
+      "format": "neo4jcsv"
+    }
+  ],
+  "providers": {
+    "oracle": {
+      "id": "scala-joern",
+      "implementation": "scala-joern-cli",
+      "script": "guardrails/scripts/live-differential-scala-provider.mjs",
+      "binDir": "joern-cli/target/universal/stage/bin"
+    },
+    "candidate": {
+      "id": "rust",
+      "portProvider": "rust",
+      "manifest": "manifest.json",
+      "environmentKeys": []
+    }
+  },
+  "files": {
+    "ledger": "guardrails/contracts/live-differential/divergences.json",
+    "report": "guardrails/reports/live-differential/report.json",
+    "diffs": "guardrails/reports/live-differential/diffs"
+  }
+}

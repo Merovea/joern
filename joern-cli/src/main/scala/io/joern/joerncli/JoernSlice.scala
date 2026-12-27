@@ -113,10 +113,11 @@ object JoernSlice {
   }
 
   def main(args: Array[String]): Unit = {
-    parseConfig(args).foreach { config =>
-      if (config.isInstanceOf[DefaultSliceConfig]) {
+    parseConfig(args) match {
+      case Some(config) if config.isInstanceOf[DefaultSliceConfig] =>
         configParser.reportError("No command specified! Use --help for more information.")
-      } else {
+        System.exit(1)
+      case Some(config) =>
         val needsTempCpg = Files.isDirectory(config.inputPath) || !config.inputPath
           .extension(includeDot = false)
           .exists(_.matches("(bin|cpg)"))
@@ -130,7 +131,8 @@ object JoernSlice {
         } else {
           processCpg(config, config.inputPath.toString)
         }
-      }
+      case None =>
+        System.exit(1)
     }
   }
 

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "id": "provider-contract",
+      "package": "joern-provider",
+      "testTarget": "evidence",
+      "requiredTests": [
+        "direct_json_bytes_match_node_oracle",
+        "evidence_manifest_conformance_hashes",
+        "exports_deterministic_candidate_bundle",
+        "ignores_decoy_oracle_bundle",
+        "rejects_dirty_or_unsafe_provenance",
+        "rejects_missing_extra_partial_artifacts_and_manifest_fields",
+        "rejects_unsupported_bundle_definitions_and_contract_versions",
+        "renders_behavior_config_transform",
+        "renders_behavior_fixture_expansion",
+        "renders_behavior_snapshot_expansion",
+        "renders_cli_fixture_expansion",
+        "renders_fuzz_config_transform",
+        "renders_identity_transform",
+        "renders_querydb_expected_expansion",
+        "renders_querydb_fixture_expansion"
+      ]
+    },
+    {
+      "id": "provider-lanes",
+      "package": "joern-provider",
+      "testTarget": "lanes",
+      "requiredTests": [
+        "bundle_publish_model_static_contract",
+        "dst_lane_rules_and_faults",
+        "fuzz_lane_deterministic_and_floor_gated"
+      ]
+    }
+  ]
+}

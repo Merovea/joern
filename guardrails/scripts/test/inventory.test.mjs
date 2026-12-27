@@ -162,7 +162,7 @@ test('checkInventory base-ref ratchet rejects removed frontends, closures and co
     assert.equal(result.violations.includes('guardrails/inventory.json removed frontends.x2cpg against base'), true);
     assert.equal(result.violations.includes('guardrails/inventory.json removed closures.guardrails/evidence.json::guardrails/scripts/run-evidence.mjs against base'), true);
     assert.equal(result.violations.includes('guardrails/ontology.json removed concepts.merge-gate against base'), true);
-    assert.equal(result.violations.includes('guardrails/contracts/port/config.json layer behavior floor minDataflowFixtures lowered from 2 to 1'), true);
+    assert.equal(result.violations.includes('guardrails/contracts/port/config.json layer behavior floor minDataflowFixtures lowered from 13 to 1'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json layer model removed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json bundle artifact ontology removed against base'), true);
     assert.equal(result.violations.includes('guardrails/contracts/port/config.json bundle artifact cli mapping changed against base'), true);
@@ -266,7 +266,7 @@ test('nodeTestCoverage enforces exact per-file counts and aggregate sum', () => 
   withTemp((directory) => {
     const files = {};
     const names = [];
-    for (let index = 0; index < 19; index += 1) {
+    for (let index = 0; index < 24; index += 1) {
       const rel = `guardrails/scripts/test/sample-${index}.test.mjs`;
       const path = join(directory, rel);
       mkdirSync(join(path, '..'), { recursive: true });
@@ -274,10 +274,10 @@ test('nodeTestCoverage enforces exact per-file counts and aggregate sum', () => 
       files[rel] = { minCases: 6 };
       names.push(rel);
     }
-    const thresholds = { guardrailTests: { minFiles: 19, minCases: 114, files } };
+    const thresholds = { guardrailTests: { minFiles: 24, minCases: 144, files } };
     const passing = nodeTestCoverage(directory, names, thresholds);
     assert.deepEqual(passing.violations, []);
-    assert.equal(passing.covered, 19);
+    assert.equal(passing.covered, 24);
     writeFileSync(join(directory, names[0]), `${Array.from({ length: 7 }, (_, caseIndex) => `test('case ${caseIndex}', () => {});`).join('\n')}\n`, 'utf8');
     const changed = nodeTestCoverage(directory, names, thresholds);
     assert.equal(changed.violations.some((item) => item.includes('cases 7 differ from floor 6')), true);
@@ -294,8 +294,8 @@ test('closureCoverage rejects duplicate identities and missing checks', () => {
     writeFileSync(join(directory, 'artifact.txt'), 'artifact', 'utf8');
     writeFileSync(join(directory, 'check.mjs'), 'check', 'utf8');
     const closure = { artifact: 'artifact.txt', check: 'check.mjs' };
-    const thresholds = { inventory: { minClosures: 20 } };
-    const result = closureCoverage(directory, { closures: Array(20).fill(closure) }, thresholds);
+    const thresholds = { inventory: { minClosures: 35 } };
+    const result = closureCoverage(directory, { closures: Array(35).fill(closure) }, thresholds);
     assert.equal(result.violations.includes('duplicate closure identity artifact.txt::check.mjs'), true);
     assert.equal(result.covered, 1);
   });

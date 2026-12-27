@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scanner": "php/TwigTemplateInjection",
+  "language": "php",
+  "fixtures": [
+    {
+      "path": "fixtures/php/TwigTemplateInjection/Fixture.php",
+      "sha256": "bf5ec6fdd0ac2b60dbc633f182979323df7f03b26153ac009622fca4d389f93f"
+    }
+  ],
+  "queries": [
+    {
+      "name": "twig-template-injection",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_REQUEST[\"name\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 7,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -226,6 +226,131 @@ export function normalizeLf(text) {
   return text.replaceAll('\r\n', '\n');
 }
 
+export function normalizeText(text) {
+  return normalizeLf(text).replaceAll('\r', '\n').replace(/\n*$/, '\n');
+}
+
+export function isSafeRelativePath(value) {
+  if (typeof value !== 'string' || value === '' || value.includes('\\') || value.startsWith('/') || /^[A-Za-z]:/.test(value)) return false;
+  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+}
+
+function strictJsonError(state) {
+  return new Error(`${state.errorLabel} ${state.rel}`);
+}
+
+function skipStrictJsonWhitespace(state) {
+  while (state.index < state.text.length && ' \t\n\r'.includes(state.text[state.index])) state.index += 1;
+}
+
+function parseStrictJsonString(state) {
+  if (state.text[state.index] !== '"') throw strictJsonError(state);
+  state.index += 1;
+  let output = '';
+  while (state.index < state.text.length) {
+    const char = state.text[state.index];
+    state.index += 1;
+    if (char === '"') return output;
+    if (char !== '\\') {
+      if (char.charCodeAt(0) < 0x20) throw strictJsonError(state);
+      output += char;
+      continue;
+    }
+    if (state.index >= state.text.length) throw strictJsonError(state);
+    const escape = state.text[state.index];
+    state.index += 1;
+    if (escape === '"' || escape === '\\' || escape === '/') output += escape;
+    else if (escape === 'b') output += '\b';
+    else if (escape === 'f') output += '\f';
+    else if (escape === 'n') output += '\n';
+    else if (escape === 'r') output += '\r';
+    else if (escape === 't') output += '\t';
+    else if (escape === 'u') {
+      const hex = state.text.slice(state.index, state.index + 4);
+      if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw strictJsonError(state);
+      output += String.fromCharCode(Number.parseInt(hex, 16));
+      state.index += 4;
+    } else throw strictJsonError(state);
+  }
+  throw strictJsonError(state);
+}
+
+function parseStrictJsonNumber(state) {
+  const pattern = state.allowFloats ? /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ : /^-?(?:0|[1-9][0-9]*)/;
+  const match = pattern.exec(state.text.slice(state.index));
+  if (match === null) throw strictJsonError(state);
+  state.index += match[0].length;
+  if (state.index < state.text.length && /[0-9.eE+-]/.test(state.text[state.index])) throw strictJsonError(state);
+  const value = Number(match[0]);
+  if (state.allowFloats) {
+    if (!Number.isFinite(value)) throw strictJsonError(state);
+    return value;
+  }
+  if (!Number.isSafeInteger(value)) throw strictJsonError(state);
+  return value;
+}
+
+function parseStrictJsonValue(state) {
+  skipStrictJsonWhitespace(state);
+  const char = state.text[state.index];
+  if (char === '"') return parseStrictJsonString(state);
+  if (char === '-' || (char !== undefined && char >= '0' && char <= '9')) return parseStrictJsonNumber(state);
+  if (state.text.startsWith('true', state.index)) { state.index += 4; return true; }
+  if (state.text.startsWith('false', state.index)) { state.index += 5; return false; }
+  if (state.text.startsWith('null', state.index)) { state.index += 4; return null; }
+  if (char === '[') {
+    state.index += 1;
+    const items = [];
+    skipStrictJsonWhitespace(state);
+    if (state.text[state.index] === ']') { state.index += 1; return items; }
+    for (;;) {
+      items.push(parseStrictJsonValue(state));
+      skipStrictJsonWhitespace(state);
+      if (state.text[state.index] === ',') { state.index += 1; continue; }
+      if (state.text[state.index] === ']') { state.index += 1; return items; }
+      throw strictJsonError(state);
+    }
+  }
+  if (char === '{') {
+    state.index += 1;
+    const result = {};
+    skipStrictJsonWhitespace(state);
+    if (state.text[state.index] === '}') { state.index += 1; return result; }
+    for (;;) {
+      skipStrictJsonWhitespace(state);
+      const key = parseStrictJsonString(state);
+      if (Object.hasOwn(result, key)) throw strictJsonError(state);
+      skipStrictJsonWhitespace(state);
+      if (state.text[state.index] !== ':') throw strictJsonError(state);
+      state.index += 1;
+      const value = parseStrictJsonValue(state);
+      Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
+      skipStrictJsonWhitespace(state);
+      if (state.text[state.index] === ',') { state.index += 1; continue; }
+      if (state.text[state.index] === '}') { state.index += 1; return result; }
+      throw strictJsonError(state);
+    }
+  }
+  throw strictJsonError(state);
+}
+
+export function parseStrictJson(text, rel = 'json', options = 'port parity') {
+  let allowFloats = false;
+  let errorLabel = 'port parity invalid JSON';
+  if (typeof options === 'string') {
+    errorLabel = options.includes('invalid JSON') ? options : `${options} invalid JSON`;
+  } else if (options !== null && typeof options === 'object') {
+    allowFloats = options.allowFloats === true;
+    if (typeof options.errorLabel === 'string') errorLabel = options.errorLabel;
+    else if (typeof options.errorPrefix === 'string') errorLabel = `${options.errorPrefix} invalid JSON`;
+  }
+  const state = { text, rel, errorLabel, allowFloats, index: 0 };
+  const value = parseStrictJsonValue(state);
+  skipStrictJsonWhitespace(state);
+  if (state.index !== text.length) throw strictJsonError(state);
+  return value;
+}
+
 function quoteCanonical(value) {
   let output = '"';
   for (let index = 0; index < value.length; index += 1) {

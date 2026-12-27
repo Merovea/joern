@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "class Broken { void run( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.java"
+  },
+  "files": [
+    {
+      "content": "class Generated { static int generatedOnly() { return 7; } }\n",
+      "path": "ignored/Generated.java"
+    },
+    {
+      "content": "class Helper { static int helperIdentity(int value) { return value; } }\n",
+      "path": "src/Helper.java"
+    },
+    {
+      "content": "class GuardrailSanitized {\n  static int sanitize(int value) { return value; }\n  static int crossFileRun() { return Helper.helperIdentity(1); }\n  static int sanitizedRun() {\n    int source = 1;\n    int value = source;\n    int clean = sanitize(value);\n    sinkSanitized(clean);\n    return clean;\n  }\n}\n",
+      "path": "src/Main.java"
+    },
+    {
+      "content": "class GuardrailFlow {\n\n  int run() {\n    int source = 1;\n    int value = source;\n    sink(value);\n    return value;\n  }\n}\n",
+      "path": "src/Minimal.java"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

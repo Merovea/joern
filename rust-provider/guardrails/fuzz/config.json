@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "casesPerSeed": 4,
+  "nightlySeeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+  ],
+  "nightlyCasesPerSeed": 12,
+  "maxInputBytes": 8192,
+  "targets": [
+    {
+      "id": "bundle-paths",
+      "kind": "bundle-paths",
+      "corpusKeys": [
+        "bundle-paths"
+      ],
+      "validKeys": [
+        "bundle-paths"
+      ]
+    },
+    {
+      "id": "contract-projection",
+      "kind": "contract-projection",
+      "corpusKeys": [
+        "contract-projection"
+      ],
+      "validKeys": [
+        "contract-projection"
+      ]
+    },
+    {
+      "id": "manifest-fields",
+      "kind": "manifest-fields",
+      "corpusKeys": [
+        "manifest-fields"
+      ],
+      "validKeys": [
+        "manifest-fields"
+      ]
+    }
+  ]
+}

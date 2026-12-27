@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "statechart": "rust-provider/guardrails/model/bundle-publish.json",
+  "tla": "rust-provider/guardrails/model/BundlePublish.tla",
+  "cfg": "rust-provider/guardrails/model/BundlePublish.cfg",
+  "floors": {
+    "minStates": 4,
+    "minEvents": 5,
+    "minRejected": 2,
+    "minTransitions": 9,
+    "minInvariants": 6,
+    "minOperators": 19,
+    "minCoverage": 100
+  }
+}

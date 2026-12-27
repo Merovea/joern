@@ -22,6 +22,10 @@ class InitialMainSrcPass(
 ) extends BasePassForAstProcessing(cpg, astFiles, config, goMod, goGlobal, tmpDir, report) {
   protected override val logger: Logger = LoggerFactory.getLogger(classOf[InitialMainSrcPass])
 
+  override def generateParts(): Array[String] = astFiles.sorted.toArray
+
+  override def isParallel: Boolean = false
+
   override def processAst(diffGraph: DiffGraphBuilder, astCreator: AstCreator): Unit = {
     Try {
       diffGraph.absorb(astCreator.buildCacheFromMainSrc())

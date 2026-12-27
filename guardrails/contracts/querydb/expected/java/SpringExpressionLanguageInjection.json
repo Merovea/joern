@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scanner": "java/SpringExpressionLanguageInjection",
+  "language": "java",
+  "fixtures": [
+    {
+      "path": "fixtures/java/SpringExpressionLanguageInjection/Fixture.java",
+      "sha256": "2857b8656f265295cde9bfb02408d511b1774f9af57ca1cb4b3711c3e6114366"
+    }
+  ],
+  "queries": [
+    {
+      "name": "Spring-Expression-Language-Injection",
+      "evidence": [
+        {
+          "label": "METHOD_PARAMETER_IN",
+          "properties": {
+            "CODE": "@RequestParam String expression",
+            "COLUMN_NUMBER": 24,
+            "EVALUATION_STRATEGY": "BY_SHARING",
+            "INDEX": 1,
+            "LINE_NUMBER": 6,
+            "NAME": "expression",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "java.lang.String"
+          }
+        }
+      ]
+    }
+  ]
+}

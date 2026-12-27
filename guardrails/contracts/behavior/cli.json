@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "entries": [
     {
       "binary": "abap2cpg",
@@ -168,6 +168,793 @@
       ],
       "exitCode": 0,
       "firstToken": "joern"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "flow",
+      "file": "flow/flow.c",
+      "media": "text"
+    }
+  ],
+  "commands": [
+    {
+      "id": "joern-export-error-missing-cpg",
+      "binary": "joern-export",
+      "kind": "error",
+      "args": [
+        "missing.bin",
+        "--out",
+        "$TMP/out"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "CPG at missing.bin does not exist."
+      ]
+    },
+    {
+      "id": "joern-export-error-unsupported-combination",
+      "binary": "joern-export",
+      "kind": "error",
+      "args": [
+        "--repr",
+        "ddg",
+        "--format",
+        "graphson"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "repr=ddg is not supported for format=graphson (supported: all, cpg)"
+      ]
+    },
+    {
+      "id": "joern-export-help",
+      "binary": "joern-export",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "Dump intermediate graph representations",
+        "Formats other than dot",
+        "joern-export",
+        "representation to extract"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-export-version",
+      "binary": "joern-export",
+      "kind": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "joern "
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-flow-error-missing-cpg",
+      "binary": "joern-flow",
+      "kind": "error",
+      "args": [
+        "source",
+        "sink",
+        "missing.bin"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "CPG at missing.bin does not exist."
+      ]
+    },
+    {
+      "id": "joern-flow-help",
+      "binary": "joern-flow",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "--dst-param",
+        "--src-param",
+        "Find flows",
+        "joern-flow"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-flow-version",
+      "binary": "joern-flow",
+      "kind": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "joern "
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-help",
+      "binary": "joern",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "Misc",
+        "Plugin Management",
+        "REST server mode",
+        "Script execution"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-parse-error-missing-input",
+      "binary": "joern-parse",
+      "kind": "error",
+      "args": [],
+      "exitCode": 1,
+      "stdoutContains": [
+        "Usage: joern-parse"
+      ],
+      "stderrContains": [
+        "Input path required"
+      ]
+    },
+    {
+      "id": "joern-parse-error-unknown-option",
+      "binary": "joern-parse",
+      "kind": "error",
+      "args": [
+        "--unknown-option"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "--unknown-option"
+      ]
+    },
+    {
+      "id": "joern-parse-help",
+      "binary": "joern-parse",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "--frontend-args",
+        "Misc",
+        "Overlay application stage",
+        "joern-parse"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-parse-list-languages",
+      "binary": "joern-parse",
+      "kind": "list",
+      "args": [
+        "--list-languages"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "- c",
+        "Available languages (case insensitive):"
+      ]
+    },
+    {
+      "id": "joern-parse-version",
+      "binary": "joern-parse",
+      "kind": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "joern "
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-scan-error-no-source",
+      "binary": "joern-scan",
+      "kind": "error",
+      "args": [
+        "--tags",
+        "all"
+      ],
+      "exitCode": 1,
+      "stdoutContains": [
+        "Usage: joern-scan"
+      ]
+    },
+    {
+      "id": "joern-scan-error-unknown-option",
+      "binary": "joern-scan",
+      "kind": "error",
+      "args": [
+        "--unknown-option"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "--unknown-option"
+      ]
+    },
+    {
+      "id": "joern-scan-help",
+      "binary": "joern-scan",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "Creates a code property graph and scans it with queries from installed bundles.",
+        "joern-scan"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-scan-list-languages",
+      "binary": "joern-scan",
+      "kind": "list",
+      "args": [
+        "--list-languages"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "- c",
+        "Available languages (case insensitive):"
+      ]
+    },
+    {
+      "id": "joern-slice-error-missing-input",
+      "binary": "joern-slice",
+      "kind": "error",
+      "args": [
+        "data-flow",
+        "missing.bin"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "not found or not regular"
+      ]
+    },
+    {
+      "id": "joern-slice-error-no-command",
+      "binary": "joern-slice",
+      "kind": "error",
+      "args": [],
+      "exitCode": 1,
+      "stderrContains": [
+        "No command specified!"
+      ]
+    },
+    {
+      "id": "joern-slice-help",
+      "binary": "joern-slice",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "Extract various slices from the CPG.",
+        "data-flow",
+        "joern-slice",
+        "usages"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-slice-version",
+      "binary": "joern-slice",
+      "kind": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "joern "
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-vectors-error-missing-cpg",
+      "binary": "joern-vectors",
+      "kind": "error",
+      "args": [
+        "missing.bin"
+      ],
+      "exitCode": 1,
+      "stderrContains": [
+        "CPG at missing.bin does not exist."
+      ]
+    },
+    {
+      "id": "joern-vectors-help",
+      "binary": "joern-vectors",
+      "kind": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "Extract vector representations of code from CPG",
+        "joern-vectors"
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-vectors-version",
+      "binary": "joern-vectors",
+      "kind": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "joern "
+      ],
+      "stdoutFirstToken": "joern"
+    },
+    {
+      "id": "joern-version",
+      "binary": "joern",
+      "kind": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdoutContains": [
+        "joern "
+      ],
+      "stdoutFirstToken": "joern"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "flow-slice-workflow",
+      "fixture": "flow",
+      "files": [],
+      "steps": [
+        {
+          "id": "parse-flow",
+          "binary": "joern-parse",
+          "kind": "parse",
+          "args": [
+            "$FIXTURE",
+            "-o",
+            "$CPG"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "Parsing code at:",
+            "Successfully wrote graph to:"
+          ],
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$CPG"
+            }
+          ]
+        },
+        {
+          "id": "flow-file",
+          "binary": "joern-flow",
+          "kind": "flow",
+          "args": [
+            "source",
+            "sink",
+            "$CPG",
+            "-o",
+            "$TMP/flows.txt"
+          ],
+          "exitCode": 0,
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$TMP/flows.txt",
+              "contains": [
+                "input"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flow-repeat-output-error",
+          "binary": "joern-flow",
+          "kind": "error",
+          "args": [
+            "source",
+            "sink",
+            "$CPG",
+            "-o",
+            "$TMP/flows.txt"
+          ],
+          "exitCode": 1,
+          "stderrContains": [
+            "already exists"
+          ]
+        },
+        {
+          "id": "flow-stdout",
+          "binary": "joern-flow",
+          "kind": "flow",
+          "args": [
+            "source",
+            "sink",
+            "$CPG"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "input",
+            "sink"
+          ]
+        },
+        {
+          "id": "slice-dataflow",
+          "binary": "joern-slice",
+          "kind": "slice",
+          "args": [
+            "data-flow",
+            "$CPG",
+            "--sink-filter",
+            ".*sink.*",
+            "-o",
+            "$TMP/slice"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "Slices have been successfully generated and written to"
+          ],
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$TMP/slice.json",
+              "jsonKeys": [
+                "$type",
+                "edges",
+                "nodes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slice-usages",
+          "binary": "joern-slice",
+          "kind": "slice",
+          "args": [
+            "usages",
+            "$CPG",
+            "-o",
+            "$TMP/usages"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "Slices have been successfully generated and written to"
+          ],
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$TMP/usages.json",
+              "jsonKeys": [
+                "$type",
+                "objectSlices",
+                "userDefinedTypes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vectors-json",
+          "binary": "joern-vectors",
+          "kind": "vectors",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/vectors.json"
+          ],
+          "exitCode": 0,
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$TMP/vectors.json",
+              "jsonKeys": [
+                "edges",
+                "objects",
+                "vectors"
+              ],
+              "arrayNonEmpty": [
+                "edges",
+                "objects",
+                "vectors"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parse-export-workflow",
+      "fixture": "flow",
+      "files": [],
+      "steps": [
+        {
+          "id": "parse-flow",
+          "binary": "joern-parse",
+          "kind": "parse",
+          "args": [
+            "$FIXTURE",
+            "-o",
+            "$CPG"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "Parsing code at:",
+            "Successfully wrote graph to:"
+          ],
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$CPG"
+            }
+          ]
+        },
+        {
+          "id": "export-dot-ast",
+          "binary": "joern-export",
+          "kind": "export",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/export-ast",
+            "--repr",
+            "ast",
+            "--format",
+            "dot"
+          ],
+          "exitCode": 0,
+          "outputs": [
+            {
+              "kind": "directory",
+              "path": "$TMP/export-ast",
+              "glob": "*.dot",
+              "minFiles": 1,
+              "contains": [
+                "digraph"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-dot-ddg",
+          "binary": "joern-export",
+          "kind": "export",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/export-ddg",
+            "--repr",
+            "ddg",
+            "--format",
+            "dot"
+          ],
+          "exitCode": 0,
+          "outputs": [
+            {
+              "kind": "directory",
+              "path": "$TMP/export-ddg",
+              "glob": "*.dot",
+              "minFiles": 1,
+              "contains": [
+                "digraph"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-dot-pdg",
+          "binary": "joern-export",
+          "kind": "export",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/export-pdg",
+            "--repr",
+            "pdg",
+            "--format",
+            "dot"
+          ],
+          "exitCode": 0,
+          "outputs": [
+            {
+              "kind": "directory",
+              "path": "$TMP/export-pdg",
+              "glob": "*.dot",
+              "minFiles": 1,
+              "contains": [
+                "digraph"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-graphml",
+          "binary": "joern-export",
+          "kind": "export",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/export-graphml",
+            "--repr",
+            "all",
+            "--format",
+            "graphml"
+          ],
+          "exitCode": 0,
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$TMP/export-graphml/export.xml",
+              "contains": [
+                "<graphml"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-graphson",
+          "binary": "joern-export",
+          "kind": "export",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/export-graphson",
+            "--repr",
+            "all",
+            "--format",
+            "graphson"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "exported"
+          ],
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$TMP/export-graphson/export.json",
+              "contains": [
+                "g:Edge",
+                "g:Vertex"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "export-neo4jcsv",
+          "binary": "joern-export",
+          "kind": "export",
+          "args": [
+            "$CPG",
+            "-o",
+            "$TMP/export-neo4jcsv",
+            "--repr",
+            "all",
+            "--format",
+            "neo4jcsv"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "exported"
+          ],
+          "outputs": [
+            {
+              "kind": "directory",
+              "path": "$TMP/export-neo4jcsv",
+              "glob": "*_data.csv",
+              "minFiles": 1
+            },
+            {
+              "kind": "directory",
+              "path": "$TMP/export-neo4jcsv",
+              "glob": "*_header.csv",
+              "minFiles": 1,
+              "contains": [
+                ":ID",
+                ":LABEL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "script-query-workflow",
+      "fixture": "flow",
+      "files": [
+        {
+          "path": "$TMP/hello.sc",
+          "content": "@main def main(name: String) = println(\"hello \" + name)\n"
+        },
+        {
+          "path": "$TMP/query.sc",
+          "content": "@main def main() = {\n  importCpg(\"cpg.bin\")\n  println(cpg.method.name.l.sorted.mkString(\",\"))\n}\n"
+        }
+      ],
+      "steps": [
+        {
+          "id": "parse-flow",
+          "binary": "joern-parse",
+          "kind": "parse",
+          "args": [
+            "$FIXTURE",
+            "-o",
+            "$CPG"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "Parsing code at:",
+            "Successfully wrote graph to:"
+          ],
+          "outputs": [
+            {
+              "kind": "file",
+              "path": "$CPG"
+            }
+          ]
+        },
+        {
+          "id": "script-param",
+          "binary": "joern",
+          "kind": "script",
+          "args": [
+            "--script",
+            "$TMP/hello.sc",
+            "--param",
+            "name=world"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "hello world"
+          ]
+        },
+        {
+          "id": "script-query",
+          "binary": "joern",
+          "kind": "script",
+          "args": [
+            "--script",
+            "$TMP/query.sc"
+          ],
+          "exitCode": 0,
+          "stdoutContains": [
+            "sink",
+            "source"
+          ]
+        },
+        {
+          "id": "script-missing",
+          "binary": "joern",
+          "kind": "error",
+          "args": [
+            "--script",
+            "$TMP/missing.sc"
+          ],
+          "exitCode": 1,
+          "stdoutContains": [
+            "does not exist",
+            "given script file"
+          ]
+        }
+      ]
     }
   ]
 }

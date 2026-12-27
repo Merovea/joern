@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "scanner": "android/ExternalStorage",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/ExternalStorage/AndroidManifest.xml",
+      "sha256": "abcb902383614c01ee267f8fcbcb928b6d01607dc898cd534dd68b36d7fe472e"
+    },
+    {
+      "path": "fixtures/android/ExternalStorage/DexClassLoaderActivity.java",
+      "sha256": "fd2aa008a17ef0e085d9c178b878f44c704eaa1fda9407a7981e73c457286f65"
+    }
+  ],
+  "queries": [
+    {
+      "name": "external-storage-to-dex-classloader",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "returnString.invoke(myInstance)",
+            "COLUMN_NUMBER": 38,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 54,
+            "METHOD_FULL_NAME": "java.lang.reflect.Method.invoke:java.lang.Object(java.lang.Object,java.lang.Object[])",
+            "NAME": "invoke",
+            "ORDER": 2,
+            "SIGNATURE": "java.lang.Object(java.lang.Object,java.lang.Object[])",
+            "TYPE_FULL_NAME": "java.lang.Object"
+          }
+        }
+      ]
+    }
+  ]
+}

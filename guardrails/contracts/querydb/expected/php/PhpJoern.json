@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "scanner": "php/PhpJoern",
+  "language": "php",
+  "fixtures": [
+    {
+      "path": "fixtures/php/PhpJoern/Fixture.php",
+      "sha256": "1facf94a3af0be80704923e6eb5ece5435bc7c3860a4603fdfc0be5ad8b55e6a"
+    }
+  ],
+  "queries": [
+    {
+      "name": "phpjoern_cmdi",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"cmd\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 5,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "phpjoern_codei",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"code\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 7,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "phpjoern_sqli",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"username\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "phpjoern_uuf",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"file_name\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 9,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "phpjoern_xss",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "$_GET[\"input\"]",
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 11,
+            "METHOD_FULL_NAME": "<operator>.indexAccess",
+            "NAME": "<operator>.indexAccess",
+            "ORDER": 2,
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

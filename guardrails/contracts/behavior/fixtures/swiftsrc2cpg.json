@@ -1,0 +1,36 @@
+{
+  "errorInput": {
+    "content": "func broken( {",
+    "expectedOutcome": "cpg",
+    "path": "src/Broken.swift"
+  },
+  "files": [
+    {
+      "content": "func generatedOnly() -> Int { return 7 }\n",
+      "path": "ignored/Generated.swift"
+    },
+    {
+      "content": "func helperIdentity(_ value: Int) -> Int { return value }\n",
+      "path": "src/Helper.swift"
+    },
+    {
+      "content": "func sanitize(_ value: Int) -> Int { return value }\nfunc crossFileRun() -> Int { return helperIdentity(1) }\nfunc sanitizedRun() -> Int {\n  let source = 1\n  let value = source\n  let clean = sanitize(value)\n  sinkSanitized(clean)\n  return clean\n}\n",
+      "path": "src/Main.swift"
+    },
+    {
+      "content": "func hello() -> Int { let x = 1; return x }\nfunc run() -> Int {\n  let source = 1\n  let value = source\n  sink(value)\n  return value\n}\n",
+      "path": "src/Minimal.swift"
+    }
+  ],
+  "options": {
+    "ignoredPaths": [
+      "ignored/"
+    ]
+  },
+  "semantics": [
+    {
+      "regex": ".*[Ss][Aa][Nn][Ii][Tt][Ii][Zz][Ee].*"
+    }
+  ],
+  "version": 1
+}

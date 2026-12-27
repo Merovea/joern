@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "scanner": "c/CopyLoops",
+  "language": "c",
+  "fixtures": [
+    {
+      "path": "fixtures/c/CopyLoops/Fixture.c",
+      "sha256": "e44e9aed660152d42ebd4afb54d9876aa4a927ef0db843de6cdd2baef2a8e8db"
+    }
+  ],
+  "queries": [
+    {
+      "name": "copy-loop",
+      "evidence": [
+        {
+          "label": "IDENTIFIER",
+          "properties": {
+            "ARGUMENT_INDEX": 1,
+            "CODE": "dst",
+            "COLUMN_NUMBER": 5,
+            "LINE_NUMBER": 3,
+            "NAME": "dst",
+            "ORDER": 1,
+            "TYPE_FULL_NAME": "char*"
+          }
+        }
+      ]
+    }
+  ]
+}

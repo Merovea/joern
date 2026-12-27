@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "scanner": "android/Intents",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/Intents/AndroidManifest.xml",
+      "sha256": "079436493166f1d485eaa944e27a086d816f352f12a1524871c5c665d20b4446"
+    },
+    {
+      "path": "fixtures/android/Intents/DeepLinkActivity.java",
+      "sha256": "4dd7fc0826ded39fed72350e2777ae0713e5c370c0e05350b58e03be249f0aca"
+    }
+  ],
+  "queries": [
+    {
+      "name": "intent-to-runtime-exec",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "Runtime.getRuntime().exec(cmdArray)",
+            "COLUMN_NUMBER": 21,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 34,
+            "METHOD_FULL_NAME": "java.lang.Runtime.exec:java.lang.Process(java.lang.String[])",
+            "NAME": "exec",
+            "ORDER": 1,
+            "SIGNATURE": "java.lang.Process(java.lang.String[])",
+            "TYPE_FULL_NAME": "java.lang.Process"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scanner": "android/RootDetection",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/RootDetection/RootDetectionActivity.kt",
+      "sha256": "73953dd79739a5e6202fd3c3e93bf964fde0b44f25abeb814e2da55588fd9e35"
+    }
+  ],
+  "queries": [
+    {
+      "name": "root-detection-via-file-checks",
+      "evidence": [
+        {
+          "label": "METHOD",
+          "properties": {
+            "CODE": "isRooted",
+            "COLUMN_NUMBER": 8,
+            "COLUMN_NUMBER_END": 4,
+            "FILENAME": "RootDetectionActivity.kt",
+            "FULL_NAME": "no.such.pkg.RootDetectionActivity.isRooted:boolean()",
+            "LINE_NUMBER": 14,
+            "LINE_NUMBER_END": 23,
+            "NAME": "isRooted",
+            "ORDER": 2,
+            "SIGNATURE": "boolean()"
+          }
+        }
+      ]
+    }
+  ]
+}

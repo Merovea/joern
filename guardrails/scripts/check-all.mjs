@@ -2,15 +2,19 @@ import process from 'node:process';
 import { cliMain, fileExists, readJson, readText, ROOT } from './lib.mjs';
 import { checkPlanning } from './check-planning.mjs';
 import { checkPolicy } from './check-policy.mjs';
+import { validateLiveDifferentialContract } from './check-live-differential.mjs';
 import { checkTooling } from './check-tooling.mjs';
 import { checkContract } from './check-contract.mjs';
 import { checkPortOracle } from './check-port-oracle.mjs';
+import { validateQuerydbOracle } from './check-querydb-oracle.mjs';
 import { checkOntology } from './check-ontology.mjs';
 import { checkStatechart } from './check-statechart.mjs';
 import { checkFuzz } from './check-fuzz.mjs';
 import { checkDst } from './check-dst.mjs';
 import { checkChaos } from './check-chaos.mjs';
 import { checkMutation } from './check-mutation.mjs';
+import { checkDifferentialContract } from './check-differential-lanes.mjs';
+import { checkDebt } from './check-debt.mjs';
 import { checkInventory } from './check-inventory.mjs';
 import { checkModelStatic } from './check-model.mjs';
 import { evaluateCoverageScore, writeCoverageSummary } from './check-coverage-score.mjs';
@@ -47,17 +51,21 @@ export function runFastChecks(root = ROOT, options = {}) {
     ['policy', () => checkPolicy(root)],
     ['tooling', () => checkTooling(root, { baseRef })],
     ['contract', () => checkContract(root)],
+    ['querydb-oracle', () => ({ violations: validateQuerydbOracle(root).violations })],
     ['port-oracle', () => checkPortOracle(root)],
     ['ontology', () => checkOntology(root)],
     ['statechart', () => checkStatechart(root)],
     ['model-static', () => checkModelStatic(root)],
+    ['differential', () => checkDifferentialContract(root, { baseRef })],
     ['fuzz', () => checkFuzz(root)],
     ['dst', () => checkDst(root)],
     ['chaos', () => checkChaos(root)],
     ['mutation', () => checkMutation(root)],
+    ['debt', () => checkDebt(root, { baseRef })],
     ['inventory', () => checkInventory(root, { baseRef })],
     ['coverage-score', () => coverageScoreEntry(root)],
-    ['evidence', () => ({ violations: checkEvidence(root) })]
+    ['evidence', () => ({ violations: checkEvidence(root) })],
+    ['live-differential', () => validateLiveDifferentialContract(root, { baseRef })]
   ];
   const results = [];
   for (const [name, run] of entries) {

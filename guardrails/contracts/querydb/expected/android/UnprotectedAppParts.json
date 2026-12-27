@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scanner": "android/UnprotectedAppParts",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/UnprotectedAppParts/UnprotectedAppParts.kt",
+      "sha256": "5b5e2013f3bf70e7324ce9ad7c9d6cbfd2dbefccf40d4cfbdcb1e087f1647e25"
+    }
+  ],
+  "queries": [
+    {
+      "name": "intent-redirection",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "ARGUMENT_INDEX": 2,
+            "CODE": "intent.getParcelableExtra<Intent>(\"very_forward_of_you\")",
+            "COLUMN_NUMBER": 24,
+            "DISPATCH_TYPE": "STATIC_DISPATCH",
+            "LINE_NUMBER": 2,
+            "METHOD_FULL_NAME": "<unresolvedNamespace>.getParcelableExtra:<unresolvedSignature>(1)",
+            "NAME": "getParcelableExtra",
+            "ORDER": 2,
+            "SIGNATURE": "<unresolvedSignature>(1)",
+            "TYPE_FULL_NAME": "ANY"
+          }
+        }
+      ]
+    }
+  ]
+}

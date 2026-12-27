@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "scanner": "android/UnsafeReflection",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/UnsafeReflection/SomeActivity.kt",
+      "sha256": "6da8e7d68e9b0bff5710c3a916ceac4b90906d3a03cfc1e62d92b211d6c0b202"
+    },
+    {
+      "path": "fixtures/android/UnsafeReflection/build.gradle",
+      "sha256": "0f33a4185786c264836eb8d42ba49cd2e82295cbf62240cc0b02a32a1c8f5799"
+    }
+  ],
+  "queries": [
+    {
+      "name": "fragment-injection",
+      "evidence": [
+        {
+          "label": "CONFIG_FILE",
+          "properties": {
+            "CONTENT": "\nplugins {\n    id 'com.android.application'\n    id 'kotlin-android'\n}\n\nandroid {\n    compileSdk 32\n    defaultConfig {\n        applicationId \"com.example.slimandroid\"\n        minSdk 23\n        targetSdk 18\n        versionCode 1\n        versionName \"1.0\"\n    }\n}\n",
+            "NAME": "build.gradle"
+          }
+        }
+      ]
+    }
+  ]
+}

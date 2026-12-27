@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "contracts": [
+    {
+      "id": "api",
+      "expectations": {
+        "array": true,
+        "emitOrder": [
+          "name",
+          "author",
+          "title",
+          "description",
+          "score",
+          "traversal",
+          "traversalAsString",
+          "tags",
+          "language",
+          "codeExamples",
+          "multiFileCodeExamples"
+        ],
+        "objectKeys": [
+          "author",
+          "codeExamples",
+          "description",
+          "language",
+          "multiFileCodeExamples",
+          "name",
+          "score",
+          "tags",
+          "title",
+          "traversal",
+          "traversalAsString"
+        ],
+        "traversal": {}
+      }
+    },
+    {
+      "id": "config",
+      "expectations": {
+        "defaultWorkspaceDirectory": "workspace",
+        "envOverride": "SHIFTLEFT_OCULAR_INSTALL_DIR",
+        "frontendConfigWithArgs": "immutable-copy",
+        "rootMarker": ".installation_root"
+      }
+    },
+    {
+      "id": "frontend-server",
+      "expectations": {
+        "headers": {
+          "connection": "close",
+          "contentType": "text/plain; charset=UTF-8"
+        },
+        "jsonMapping": {
+          "input": "positional",
+          "null": "flag:--<key>",
+          "output": "pair:--output <value>",
+          "string": "pair:--<key> <value>"
+        },
+        "method": "POST",
+        "route": "/run",
+        "status": {
+          "badRequest": 400,
+          "methodNotAllowed": 405,
+          "success": 200
+        }
+      }
+    },
+    {
+      "id": "plugin",
+      "expectations": {
+        "installedNamePattern": "joernext-<zip-basename-without-.zip>-<jar-basename>",
+        "listPlugins": "sorted-distinct-names",
+        "missingFileMessageContains": "does not exist",
+        "missingPluginDirectoryMessageContains": "does not exist",
+        "pluginDirectory": "lib",
+        "rmReturnsRemovedPaths": true
+      }
+    },
+    {
+      "id": "repl",
+      "expectations": {
+        "commands": [
+          "close",
+          "cpg",
+          "delete",
+          "exit",
+          "importCode",
+          "importCpg",
+          "open",
+          "openForInputPath",
+          "project",
+          "save",
+          "switchWorkspace",
+          "workspace"
+        ],
+        "helpHeader": "Welcome to the interactive help system."
+      }
+    },
+    {
+      "id": "script",
+      "expectations": {
+        "flags": [
+          "--add-plugin",
+          "--classpathEntry",
+          "--command",
+          "--dep",
+          "--for-input-path",
+          "--help",
+          "--import",
+          "--language",
+          "--maxHeight",
+          "--nocolors",
+          "--overwrite",
+          "--param",
+          "--plugins",
+          "--remove-plugin",
+          "--repo",
+          "--run",
+          "--runAfter",
+          "--runBefore",
+          "--scalacOption",
+          "--script",
+          "--server",
+          "--server-allowed-host",
+          "--server-allowed-origin",
+          "--server-auth-password",
+          "--server-auth-token-file",
+          "--server-auth-username",
+          "--server-host",
+          "--server-no-auth",
+          "--server-port",
+          "--src",
+          "--store",
+          "--verbose",
+          "--version"
+        ],
+        "invalidParamWithoutEquals": "parse-error",
+        "missingScript": {
+          "exitCode": 1,
+          "stdoutContains": [
+            "does not exist",
+            "given script file"
+          ]
+        },
+        "paramMapExample": {
+          "name": "value"
+        },
+        "paramSeparator": "first-equals"
+      }
+    },
+    {
+      "id": "server-config",
+      "expectations": {
+        "allowedHostAndOriginUnbounded": true,
+        "authTokenEnvVar": "JOERN_SERVER_AUTH_TOKEN",
+        "authUsernameWithoutPasswordRejected": true,
+        "crossOriginStatus": 403,
+        "defaultHost": "localhost",
+        "defaultPort": 8080,
+        "defaultRequiresGeneratedToken": true,
+        "noAuthWithEnvTokenRejected": true,
+        "tokenFilePrecedenceOverEnv": true
+      }
+    },
+    {
+      "id": "workspace",
+      "expectations": {
+        "defaultWorkspaceDirectory": "workspace",
+        "legacyCpg": "cpg.bin.zip",
+        "overlayDirectory": "overlays",
+        "persistentCpg": "cpg.bin",
+        "projectDirectoryName": "url-encoded",
+        "projectFile": "project.json",
+        "projectFileKeys": [
+          "inputPath",
+          "name"
+        ],
+        "workingCpg": "cpg.bin.tmp"
+      }
+    }
+  ]
+}

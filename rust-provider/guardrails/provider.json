@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "provider": "rust",
+  "workspace": "rust-provider",
+  "checkNamePrefix": "rust-provider: ",
+  "checks": [
+    {
+      "name": "guardrails evidence",
+      "partition": "neutral",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "guardrails-evidence",
+      "displayName": "rust-provider: guardrails evidence"
+    },
+    {
+      "name": "guardrails fast",
+      "partition": "neutral",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "guardrails-fast",
+      "displayName": "rust-provider: guardrails fast"
+    },
+    {
+      "name": "guardrails mutation",
+      "partition": "neutral",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "guardrails-mutation",
+      "displayName": "rust-provider: guardrails mutation"
+    },
+    {
+      "name": "slop gate",
+      "partition": "neutral",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "slop-gate",
+      "displayName": "rust-provider: slop gate"
+    },
+    {
+      "name": "guardrails dst nightly",
+      "partition": "deep",
+      "workflow": ".github/workflows/rust-provider-deep.yml",
+      "job": "dst-nightly",
+      "displayName": "rust-provider: guardrails dst nightly"
+    },
+    {
+      "name": "guardrails fuzz nightly (macos-latest)",
+      "partition": "deep",
+      "workflow": ".github/workflows/rust-provider-deep.yml",
+      "job": "fuzz-nightly-macos",
+      "displayName": "rust-provider: guardrails fuzz nightly (macos-latest)"
+    },
+    {
+      "name": "guardrails fuzz nightly (ubuntu-latest)",
+      "partition": "deep",
+      "workflow": ".github/workflows/rust-provider-deep.yml",
+      "job": "fuzz-nightly-ubuntu",
+      "displayName": "rust-provider: guardrails fuzz nightly (ubuntu-latest)"
+    },
+    {
+      "name": "guardrails fuzz nightly (windows-latest)",
+      "partition": "deep",
+      "workflow": ".github/workflows/rust-provider-deep.yml",
+      "job": "fuzz-nightly-windows",
+      "displayName": "rust-provider: guardrails fuzz nightly (windows-latest)"
+    },
+    {
+      "name": "guardrails model nightly",
+      "partition": "deep",
+      "workflow": ".github/workflows/rust-provider-deep.yml",
+      "job": "model-nightly",
+      "displayName": "rust-provider: guardrails model nightly"
+    },
+    {
+      "name": "guardrails mutation full",
+      "partition": "deep",
+      "workflow": ".github/workflows/rust-provider-deep.yml",
+      "job": "mutation-full",
+      "displayName": "rust-provider: guardrails mutation full"
+    },
+    {
+      "name": "clippy",
+      "partition": "producer",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "clippy",
+      "displayName": "rust-provider: clippy"
+    },
+    {
+      "name": "rustfmt",
+      "partition": "producer",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "rustfmt",
+      "displayName": "rust-provider: rustfmt"
+    },
+    {
+      "name": "test (ubuntu-latest)",
+      "partition": "producer",
+      "workflow": ".github/workflows/rust-provider.yml",
+      "job": "test-ubuntu",
+      "displayName": "rust-provider: test (ubuntu-latest)"
+    }
+  ],
+  "lanes": {
+    "model": {
+      "config": "rust-provider/guardrails/model/config.json",
+      "report": "rust-provider/target/reports/model/summary.json",
+      "log": "rust-provider/target/reports/model/tlc.log",
+      "tlcPin": "guardrails/scripts/tlc.json",
+      "tlcCache": "guardrails/.cache/tlc/tla2tools-1.7.4.jar"
+    },
+    "mutation": {
+      "config": "rust-provider/guardrails/mutation/config.json",
+      "report": "rust-provider/target/reports/mutation.json",
+      "smokeReport": "rust-provider/target/reports/mutation.json"
+    },
+    "fuzz": {
+      "config": "rust-provider/guardrails/fuzz/config.json",
+      "corpus": "rust-provider/guardrails/fuzz/corpus.json",
+      "report": "rust-provider/target/reports/fuzz/summary.json"
+    },
+    "dst": {
+      "config": "rust-provider/guardrails/dst/config.json",
+      "report": "rust-provider/target/reports/dst/summary.json"
+    },
+    "evidence": {
+      "config": "rust-provider/guardrails/evidence-lane.json",
+      "report": "rust-provider/target/reports/evidence/summary.json",
+      "fastReport": "rust-provider/target/reports/fast/summary.json"
+    },
+    "parity": {
+      "comparator": "guardrails/scripts/check-port-parity.mjs",
+      "oracleContract": "guardrails/contracts/port/config.json"
+    }
+  },
+  "mergeGate": {
+    "script": "rust-provider/scripts/merge-gate.mjs"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "scanner": "android/JavaScriptInterface",
+  "language": "android",
+  "fixtures": [
+    {
+      "path": "fixtures/android/JavaScriptInterface/AndroidManifest.xml",
+      "sha256": "18cf2ded504287c369282c715484fca06d78a4a37099de449fbeca32835534fd"
+    },
+    {
+      "path": "fixtures/android/JavaScriptInterface/JavaScriptBridge.java",
+      "sha256": "2abea83299393b627649daa064f0016b18849c16dc07c9507d44be94a79f5574"
+    },
+    {
+      "path": "fixtures/android/JavaScriptInterface/MainActivity.java",
+      "sha256": "16feaecc1d6bcfcde6067416574a9ba00d30e8d12f539654aee3b85972fcde92"
+    }
+  ],
+  "queries": [
+    {
+      "name": "insecure-load-url-to-exec",
+      "evidence": [
+        {
+          "label": "CALL",
+          "properties": {
+            "CODE": "Runtime.getRuntime().exec(cmdArray)",
+            "COLUMN_NUMBER": 13,
+            "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+            "LINE_NUMBER": 34,
+            "METHOD_FULL_NAME": "java.lang.Runtime.exec:java.lang.Process(java.lang.String[])",
+            "NAME": "exec",
+            "ORDER": 1,
+            "SIGNATURE": "java.lang.Process(java.lang.String[])",
+            "TYPE_FULL_NAME": "java.lang.Process"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import io.shiftleft.utils.ProjectRoot
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
-import java.nio.file.Paths
+import java.nio.file.{Files, Paths}
 
 class ConsoleConfigTest extends AnyWordSpec with Matchers {
   "An InstallConfig" should {
@@ -33,6 +33,28 @@ class ConsoleConfigTest extends AnyWordSpec with Matchers {
         val moreAdditionalParams = List("param5", "param6")
         config.cmdLineParams ++= moreAdditionalParams
         config.cmdLineParams shouldBe (initialParamList ++ moreAdditionalParams)
+      }
+    }
+
+    "contract config defaults" in {
+      val environmentDirectory = Files.createTempDirectory("contract-config-install")
+      Files.createFile(environmentDirectory.resolve(".installation_root"))
+      try {
+        val overrideConfig = new InstallConfig(Map("SHIFTLEFT_OCULAR_INSTALL_DIR" -> environmentDirectory.toString))
+        overrideConfig.rootPath shouldBe environmentDirectory
+        Files.exists(overrideConfig.rootPath.resolve(".installation_root")) shouldBe true
+        val defaultConfig = new ConsoleConfig()
+        defaultConfig.install should not be null
+        defaultConfig.frontend should not be null
+        defaultConfig.tools should not be null
+        Files.exists(defaultConfig.install.rootPath.resolve(".installation_root")) shouldBe true
+        val initial = FrontendConfig()
+        val copied  = initial.withArgs(List("--contract-arg"))
+        initial.cmdLineParams.toList should not contain "--contract-arg"
+        copied.cmdLineParams.toList should contain("--contract-arg")
+      } finally {
+        Files.deleteIfExists(environmentDirectory.resolve(".installation_root"))
+        Files.deleteIfExists(environmentDirectory)
       }
     }
   }
