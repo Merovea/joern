@@ -91,6 +91,7 @@ function writeFixtureChecker(directory) {
   );
   mkdirSync(dirname(checker), { recursive: true });
   writeFileSync(checker, '', 'utf8');
+  return checker;
 }
 
 function writeManifest(target, manifest) {
@@ -547,6 +548,7 @@ test('runLean rejects unsupported platforms with deterministic failed summaries'
       platform: 'win32',
       arch: 'arm64',
       commit: COMMIT,
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -702,6 +704,7 @@ test('runLean validates both producers observations with provenance and sorted c
       observations,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: (command, args, processOptions) => {
         observedCommands.push({ command: basename(command), args });
         return runner(command, args, processOptions);
@@ -733,6 +736,7 @@ test('runLean validates both producers observations with provenance and sorted c
       observations,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -755,6 +759,7 @@ test('runLean rejects missing extra symlink and malformed observation manifests'
       observations,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: (command, args, processOptions) => {
         if (basename(command).startsWith('joern-guardrails-lean')) runnerCalled = true;
         return fakeLeanProcess()(command, args, processOptions);
@@ -785,6 +790,7 @@ test('runLean rejects missing extra symlink and malformed observation manifests'
       observations,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -805,6 +811,7 @@ test('runLean supports provider-only scope and preserves and validates observer 
       observeRustProvider: true,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ writeProviderObservations: true })
     });
     assert.equal(monorepoResult.summary.status, 'passed');
@@ -820,6 +827,7 @@ test('runLean supports provider-only scope and preserves and validates observer 
       observeRustProvider: true,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ writeProviderObservations: true })
     });
     assert.equal(result.summary.status, 'passed');
@@ -859,6 +867,7 @@ test('runLean supports provider-only scope and preserves and validates observer 
         observeRustProvider: true,
         commit: COMMIT,
         toolchainRoot: join(directory, 'fake-toolchain'),
+        checkerPath: writeFixtureChecker(directory),
         runProcess: fakeLeanProcess({ cargoFailure })
       });
       assert.equal(result.summary.status, 'failed');
@@ -880,6 +889,7 @@ test('runLean reports build theorem axiom checker and conformance failures in fa
     const buildTimeout = await runLean(ROOT, {
       ...baseOptions,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ buildFailure: 'timedOut' })
     });
     assert.equal(buildTimeout.summary.violations.includes('lake build timed out'), true);
@@ -887,6 +897,7 @@ test('runLean reports build theorem axiom checker and conformance failures in fa
     const badAxioms = await runLean(ROOT, {
       ...baseOptions,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({
         theoremsOutput: "'JoernGuardrails.Schema.checkSchema_iff' depends on axioms: [sorryAx]\n"
       })
@@ -896,18 +907,21 @@ test('runLean reports build theorem axiom checker and conformance failures in fa
     const missingTheorems = await runLean(ROOT, {
       ...baseOptions,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ theoremsOutput: 'no axioms printed\n' })
     });
     assert.equal(missingTheorems.summary.violations.some((item) => item.includes('lean theorem axiom check missing')), true);
     const conformanceTimeout = await runLean(ROOT, {
       ...baseOptions,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ conformanceFailure: 'timedOut' })
     });
     assert.equal(conformanceTimeout.summary.violations.includes('lean checker conformance timed out'), true);
     const malformedReport = await runLean(ROOT, {
       ...baseOptions,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ conformanceRaw: 'not json', conformanceStatus: 0 })
     });
     assert.equal(malformedReport.summary.violations.includes('lean conformance report invalid'), true);
@@ -926,6 +940,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       report: reportPath,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -940,6 +955,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       report: reportPath,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({ conformanceRaw: '{"version":1,"status":"passed","cases":[],"violations":[]}', conformanceStatus: 0 })
     });
     assert.equal(result.summary.status, 'failed');
@@ -955,6 +971,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       report: join(directory, 'summary.json'),
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -976,6 +993,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       report: join(directory, 'summary.json'),
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -993,6 +1011,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       report: join(directory, 'summary.json'),
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.status, 'failed');
@@ -1005,6 +1024,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       report: join(directory, 'summary.json'),
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({
         mutateConformanceReport: (report) => {
           report.cases.reverse();
@@ -1027,6 +1047,7 @@ test('runLean fails on malformed or pruned conformance materialization and check
       observations,
       commit: COMMIT,
       toolchainRoot: join(directory, 'fake-toolchain'),
+      checkerPath: writeFixtureChecker(directory),
       runProcess: fakeLeanProcess({
         mutateCheckReport: (report) => {
           report.invariants[0].status = 'failed';

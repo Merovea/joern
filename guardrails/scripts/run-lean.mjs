@@ -335,7 +335,10 @@ export async function runLean(root = ROOT, options = {}) {
   if (options.observeRustProvider === true) {
     await runProviderObserver(root, observationsRoot, commit, options, runner, violations);
   }
-  const checkerPath = resolve(root, 'guardrails/lean/.lake/build/bin', executableName('joern-guardrails-lean', toolchain.platformName));
+  const defaultCheckerPath = resolve(root, 'guardrails/lean/.lake/build/bin', executableName('joern-guardrails-lean', toolchain.platformName));
+  const checkerPath = typeof options.checkerPath === 'string' && options.checkerPath !== ''
+    ? resolve(root, options.checkerPath)
+    : defaultCheckerPath;
   const manifests = validateObservations(root, scope, observationsRoot, commit, violations);
   if (manifests.length > 0) {
     const checkInputPath = await writeCheckInput(reportPath, manifests);
