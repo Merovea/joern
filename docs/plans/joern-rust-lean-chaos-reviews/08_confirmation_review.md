@@ -69,3 +69,79 @@ Date: 2026-12-27
 - Open Major findings: **0**.
 - Open Nit findings: **2** (CF2-01, CF2-02).
 - PR readiness under the plan's gate: the implementation is **PR-ready with 0 open Blocker/Major findings**, subject to required CI/merge gate green (`npm run merge:check -- <pr>` printing `merge gate: all required checks are green`). Before opening the PR, apply the plan's staged final-review wiring in the drafting session: append `docs/plans/joern-rust-lean-chaos-reviews/08_confirmation_review.md` to the `check-planning.mjs` `PLANS` entry and update `planning.test.mjs`/plan status-EGM/docs to final 12/131 reports, and resolve or accept the two Nits (CF2-02 doc count refresh and CF2-01 nested malformed chaos config). No implementation code, plan, or existing reports were modified by this review; only this `08_confirmation_review.md` was created.
+
+## Final Commit Confirmation Addendum
+
+Reviewer: fresh read-only Goldfish confirmation reviewer (no drafting history, no conversation context).
+Worktree: `C:\Users\Someone\AppData\Local\Temp\opencode\joern-rust\lean-chaos`
+Branch: `rust-lean-chaos`, final commit `2108842989cbe3c302031b9af8cc90dce1290f80`, diff range `dfc152aed9f7ab022fa89ce6c0ecb8dc8e32951e..2108842989cbe3c302031b9af8cc90dce1290f80`, base master `d2fe5f467`.
+Date: 2026-12-27
+
+### CF2 resolution status
+
+| ID | Status | Evidence / verification |
+| --- | --- | --- |
+| CF2-01 | **Resolved for malformed input; valid-path execution blocked by FA-01** | `run-chaos.mjs:251-284` validates plain-object shapes, unique handler/scenario ids, handler references, non-empty Scala provider fields and integer coverage floors/suite floors; `run-chaos.mjs:307-320` rejects malformed config/thresholds before `evaluateChaos` and wraps evaluation in try/catch writing `failedChaosRun`. Independent temporary-root runs with array config, `scenarios:[null]`, missing `providers.scala`, array thresholds, missing `chaos` keys and string suite entries all returned a deterministic failed summary (identical bytes across two runs), replaced a pre-seeded `{"status":"passed","stale":true}` summary, removed the stale field, and preserved the runtime sentinel on pre-evaluation config rejection. New tests `chaos.test.mjs:289-332` cover nested invalid scenarios, null handler and null suite floor with stale-summary replacement; all pass. However every case also reports `chaos thresholds invalid` because valid repository thresholds are rejected by the parser (FA-01), and the new tests only assert `.includes(...)` for the expected violation, so they pass for the wrong reason. |
+| CF2-02 | **Resolved** | Parsed `00_consolidated_review_report.md` findings table: 143 unique IDs, 17 Blocker / 78 Major / 48 Nit, 143 `fix`, 0 duplicate IDs; header/source list includes `07_pr_readiness_review.md` and `08_confirmation_review.md`, states 143 rows, and trailing paragraph records PR remediation `dfc152aed9f7ab022fa89ce6c0ecb8dc8e32951e`, post-fix confirmation with 0 open Blockers/Majors, both residual Nits fixed, and final 12 plans/131 reports. `check-planning.mjs:207-221` includes `08_confirmation_review.md`; `check-planning` returns 131 reports/0 violations and the `PLANS` list declares 12 plans; `planning.test.mjs:218-219,237-238` asserts 131 and missing-08 rejection; plan status/EGM/lifecycle counts and `docs/guardrails/README.md:13` say 12 planning entries/131 required reports (11 for this plan)/17 planning tests. |
+
+### New findings
+
+| ID | Severity | Finding | Citation | Suggested fix |
+| --- | --- | --- | --- | --- |
+| FA-01 | Blocker | `runChaos` rejects the repository's valid `guardrails/thresholds.json` on every run because `readChaosConfigFile` parses thresholds with `parseStrictJson` defaulting to `allowFloats: false`, while `thresholds.json` contains finite decimal coverage floors. `parseStrictJson` fails at `"line": 81.5`, so `readChaosConfigFile` records `chaos thresholds invalid`, validation returns `failedChaosRun`, and `evaluateChaos` (the actual 14-scenario suite execution and marker/JUnit coverage gate) is never reached. This is a regression introduced by `dfc152aed` switching from `readJson` to `parseStrictJson` and carried into final commit `210884298`; `.github/workflows/guardrails.yml:81` runs this script as the required `if: always()` chaos step in `guardrails-evidence`, so the required job exits 1 on all platforms. Reproduced independently at `210884298`: copying current `scenarios.json` + `thresholds.json` into a temporary root and calling `runChaos` with a stub runner returned `status:"failed"` with violations `["chaos thresholds invalid"]`; `parseStrictJson` on `thresholds.json` throws by default and parses successfully with `{allowFloats: true}`. The final commit's CF2-01 tests do not catch it because `chaos.test.mjs:289-332` only assert expected violation membership and the positive test at `:161-195` calls `evaluateChaos` directly instead of `runChaos`. | `guardrails/scripts/run-chaos.mjs:242-249,309-314`; `guardrails/scripts/json-support.mjs:76-93,139-153`; `guardrails/thresholds.json:6715`; `.github/workflows/guardrails.yml:81`; `guardrails/scripts/test/chaos.test.mjs:161-195,289-332` | Parse thresholds with finite floats enabled (for example pass `allowFloats: true` for the thresholds read, keeping integer strictness for config and all other validation), and add a positive `runChaos` test using repository `scenarios.json` + `thresholds.json` with injected runner/artifacts asserting no `chaos config/thresholds invalid` and reaching 14/14 coverage. Tighten the CF2-01 negative tests to assert exact violation arrays so unrelated parse failures cannot satisfy them (config-only malformed cases must be `["chaos config invalid"]`; thresholds-only malformed case `["chaos thresholds invalid"]`). |
+
+### Checks run
+
+- `git status --short` clean and HEAD `2108842989cbe3c302031b9af8cc90dce1290f80` before this addendum; `git diff --check dfc152aed..210884298` clean.
+- `node guardrails/scripts/check-all.mjs --base-ref d2fe5f467` -> `guardrails check: 20 static checks passed` (including `chaos` and `lean`).
+- `node guardrails/scripts/check-planning.mjs` -> `planning: 131 review reports, headings and dispositions valid`; direct `checkPlanning(ROOT)` -> `requiredReports: 131`, `violations: []`.
+- `node --test guardrails/scripts/test/chaos.test.mjs guardrails/scripts/test/planning.test.mjs` -> 27/27 passed (10 chaos, 17 planning).
+- Parsed consolidated report table and plan/README counts as recorded under CF2-02; `PLANS` array in `check-planning.mjs` contains 12 plans.
+- Independent CF2-01 temporary-root malformed-config/thresholds matrix (array config, null scenario, missing Scala provider, array thresholds, missing chaos keys, invalid suite entry): all deterministic failed summaries replacing stale passed summary; all also emitted `chaos thresholds invalid`, exposing FA-01.
+- Independent `runChaos(tempRoot)` on copied repository `scenarios.json`/`thresholds.json` with stub `runSbtCommands`: returned `failed` with `["chaos thresholds invalid"]`; direct `parseStrictJson` default parse of `thresholds.json` fails while `{allowFloats: true}` succeeds; `22639de7c` used `readJson` and did not have this rejection.
+
+### Final verdict for `2108842989cbe3c302031b9af8cc90dce1290f80`
+
+- CF2-01: resolved for malformed nested config/thresholds failing to deterministic failed summary without stale summary artifacts (guarded by new tests), but valid-path runtime is broken by FA-01.
+- CF2-02: resolved (consolidated report 143 rows/17 Blocker/78 Major/48 Nit/all fix, header/footer updated; planning includes 08 at 12 plans/131 reports; plan/README counts consistent).
+- Open Blocker findings: **1** (FA-01).
+- Open Major findings: **0**.
+- Open Nit findings: **0** (prior CF2-01/CF2-02 resolved).
+- PR-readiness verdict: **NOT PR-ready** at `210884298` until FA-01 is fixed and the required chaos step is shown green in CI (`run-chaos.mjs` currently always fails on repository thresholds, blocking the required `guardrails-evidence` job). No implementation code, plan, or existing report content was modified by this addendum; only this section was appended to `08_confirmation_review.md`.
+
+## FA-01 Fix Confirmation Review
+
+Reviewer: fresh, read-only Goldfish confirmation reviewer (no drafting history, no conversation context).
+Worktree: `C:\Users\Someone\AppData\Local\Temp\opencode\joern-rust\lean-chaos`
+Branch: `rust-lean-chaos`, commit `229163949f15cf8f477f39bc59842eb7db23557c` (parent `2108842989cbe3c302031b9af8cc90dce1290f80`, base `d2fe5f467`).
+Date: 2026-12-27
+
+### FA-01 resolution status
+
+| ID | Status | Evidence / verification |
+| --- | --- | --- |
+| FA-01 | **Resolved** | `run-chaos.mjs:242-247,312` reads thresholds through `readChaosConfigFile(..., { allowFloats: true })`, enabling finite decimal parsing for `guardrails/thresholds.json` (e.g. `:6715-6719`) while leaving config parsing at the default `allowFloats: false`. `validChaosThresholds` (`:279-287`) still requires integer `thresholds.chaos` floors and integer suite `minTests`/`maxSkipped`. Independent temp-root `runChaos` on repository `scenarios.json` + `thresholds.json` with an injected sbt runner reached evaluation, ran both sorted `testOnly` commands, and returned `status:"passed"`, `violations:[]`, `coveredScenarios:14`, `expectedScenarios:14`, `coverage:100`, `floor:100`, 2 suites, 14 scenarios, 2 JUnit copies, with `summary.json` matching the result. The new positive `runChaos` regression test (`chaos.test.mjs:195-218`) passed, and the CF2-01 tests now assert exact violation arrays (`:291-357`). |
+
+### New findings
+
+| ID | Severity | Finding | Citation | Suggested fix |
+| --- | --- | --- | --- | --- |
+| — | None | No new Blocker, Major, Nit, or regression found in `229163949`. The fix commit is limited to the thresholds parser option and chaos tests; malformed config/thresholds still fail closed deterministically. | `git diff 210884298..229163949` (`guardrails/scripts/run-chaos.mjs`, `guardrails/scripts/test/chaos.test.mjs`) | None. |
+
+### Checks run
+
+- `git rev-parse HEAD` confirmed `229163949f15cf8f477f39bc59842eb7db23557c` with parent `2108842989cbe3c302031b9af8cc90dce1290f80`; `git diff --stat 210884298..229163949` is only `guardrails/scripts/run-chaos.mjs` and `guardrails/scripts/test/chaos.test.mjs` (36 insertions, 8 deletions); `git diff --check 210884298..229163949` clean. `git status --short` showed only the pre-existing uncommitted append to `docs/plans/joern-rust-lean-chaos-reviews/08_confirmation_review.md`.
+- `node guardrails/scripts/check-all.mjs --base-ref d2fe5f467` -> `guardrails check: 20 static checks passed` (including `chaos`, `lean`, `planning`).
+- `node --test guardrails/scripts/test/chaos.test.mjs guardrails/scripts/test/planning.test.mjs` -> 27/27 passed (10 chaos, 17 planning).
+- Direct strict JSON check on current `guardrails/thresholds.json`: default `parseStrictJson` fails, `{ allowFloats: true }` parses successfully and yields the expected `chaos` floors.
+- Independent temporary-root positive path: copied repository `scenarios.json` + `thresholds.json`, injected `runSbtCommands`, verified runner reached with exact commands `console/testOnly io.joern.console.FaultInjectionTests` and `x2cpg/testOnly io.joern.x2cpg.utils.ArtifactFetcherFaultTests`, full summary and `summary.json` equality, 14/14 coverage.
+- Independent temporary-root malformed matrix (10 cases: malformed config JSON, malformed thresholds JSON, array config, `scenarios:[null]`, missing `providers.scala`, array thresholds, missing `chaos`, null suite floor entry, decimal `chaos.minCoverage: 99.5`, both files malformed): all returned `status:"failed"`; identical summary bytes across two runs; exact expected violations (`["chaos config invalid"]`, `["chaos thresholds invalid"]`, or the sorted pair); pre-seeded stale passed `summary.json` replaced with `stale` removed; runtime sentinel preserved.
+- Not run locally: real `runChaos` CLI with actual sbt suites, full guardrails CI jobs, and `npm run merge:check -- <pr>`.
+
+### Final verdict for `229163949f15cf8f477f39bc59842eb7db23557c`
+
+- FA-01: **Resolved**; positive repository-config `runChaos` path reaches evaluation and passes 14/14 with coverage 100/100, while malformed config/thresholds fail closed with deterministic summaries and exact violations.
+- Open Blocker findings: **0**.
+- Open Major findings: **0**.
+- Open Nit findings: **0** (prior CF2-01 and CF2-02 remain resolved).
+- PR-readiness verdict: **PR-ready with 0 open Blocker/Major findings** under the plan's gate, subject to required CI and merge gate green (`npm run merge:check -- <pr>` printing `merge gate: all required checks are green`). Because the real sbt chaos CLI and CI jobs were not run locally, CI must still demonstrate the required `guardrails-evidence` chaos step green before merging. No code, plan, or existing report content was modified; only this section was appended to `08_confirmation_review.md`.
