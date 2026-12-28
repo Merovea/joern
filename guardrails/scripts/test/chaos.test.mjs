@@ -192,6 +192,30 @@ test('evaluateChaos passes with fresh markers, suites and JUnit copies', () => {
     assert.deepEqual(JSON.parse(readFileSync(summaryFile, 'utf8')), result.summary);
     assert.equal(readdirSync(join(directory, 'guardrails/reports/chaos/runtime')).length, 14);
   });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    let observedOptions = null;
+    const result = runChaos(directory, {
+      runSbtCommands: (root, commands, options) => {
+        observedOptions = options;
+        assert.equal(commands.length, 2);
+        const config = readJson(root, 'guardrails/chaos/scenarios.json');
+        writeChaosArtifacts(root, config);
+        return { status: 0, missing: false, timedOut: false, stdout: '', stderr: '' };
+      }
+    });
+    assert.equal(result.summary.status, 'passed');
+    assert.deepEqual(result.summary.violations, []);
+    assert.equal(result.summary.coverage, 100);
+    assert.equal(result.summary.coveredScenarios, 14);
+    assert.equal(result.summary.suites.length, 2);
+    assert.equal(result.summary.scenarios.length, 14);
+    assert.equal(observedOptions.uncached, true);
+    assert.equal(observedOptions.timeoutMs, 900000);
+    const summaryFile = join(directory, 'guardrails/reports/chaos/summary.json');
+    assert.deepEqual(JSON.parse(readFileSync(summaryFile, 'utf8')), result.summary);
+    assert.equal(readdirSync(join(directory, 'guardrails/reports/chaos/runtime')).length, 14);
+  });
 });
 
 test('evaluateChaos writes failed summary for missing markers and failed suites', () => {
@@ -272,7 +296,7 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     writeFileSync(join(directory, 'guardrails/chaos/scenarios.json'), '{broken', 'utf8');
     const result = runChaos(directory);
     assert.equal(result.summary.status, 'failed');
-    assert.equal(result.summary.violations.includes('chaos config invalid'), true);
+    assert.deepEqual(result.summary.violations, ['chaos config invalid']);
     assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
   });
   withTemp((directory) => {
@@ -283,7 +307,7 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     writeFileSync(join(directory, 'guardrails/thresholds.json'), '{broken', 'utf8');
     const result = runChaos(directory);
     assert.equal(result.summary.status, 'failed');
-    assert.equal(result.summary.violations.includes('chaos thresholds invalid'), true);
+    assert.deepEqual(result.summary.violations, ['chaos thresholds invalid']);
     assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
   });
   withTemp((directory) => {
@@ -296,9 +320,10 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     writeFileSync(join(directory, 'guardrails/chaos/scenarios.json'), '{"version":1,"handlers":[],"scenarios":[null]}\n', 'utf8');
     const result = runChaos(directory);
     assert.equal(result.summary.status, 'failed');
-    assert.equal(result.summary.violations.includes('chaos config invalid'), true);
+    assert.deepEqual(result.summary.violations, ['chaos config invalid']);
     const writtenSummary = JSON.parse(readFileSync(summaryPath, 'utf8'));
     assert.equal(writtenSummary.status, 'failed');
+    assert.deepEqual(writtenSummary.violations, ['chaos config invalid']);
     assert.equal(Object.hasOwn(writtenSummary, 'stale'), false);
     assert.equal(existsSync(runtimeMarker), true);
   });
@@ -313,7 +338,7 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
     const result = runChaos(directory);
     assert.equal(result.summary.status, 'failed');
-    assert.equal(result.summary.violations.includes('chaos config invalid'), true);
+    assert.deepEqual(result.summary.violations, ['chaos config invalid']);
     assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
   });
   withTemp((directory) => {
@@ -327,7 +352,7 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     writeFileSync(thresholdsPath, `${JSON.stringify(thresholds, null, 2)}\n`, 'utf8');
     const result = runChaos(directory);
     assert.equal(result.summary.status, 'failed');
-    assert.equal(result.summary.violations.includes('chaos thresholds invalid'), true);
+    assert.deepEqual(result.summary.violations, ['chaos thresholds invalid']);
     assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
   });
 });

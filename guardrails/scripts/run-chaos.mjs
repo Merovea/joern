@@ -239,9 +239,12 @@ export function evaluateChaos(root, config, thresholds, options = {}) {
   return { summary, violations: uniqueViolations };
 }
 
-function readChaosConfigFile(root, relativePath, label, violations) {
+function readChaosConfigFile(root, relativePath, label, violations, options = {}) {
   try {
-    return parseStrictJson(readFileSync(join(root, relativePath), 'utf8'), relativePath, { errorLabel: `chaos ${label} invalid JSON` });
+    return parseStrictJson(readFileSync(join(root, relativePath), 'utf8'), relativePath, {
+      allowFloats: options.allowFloats === true,
+      errorLabel: `chaos ${label} invalid JSON`
+    });
   } catch {
     violations.push(`chaos ${label} invalid`);
     return null;
@@ -306,7 +309,7 @@ function failedChaosRun(root, config, thresholds, violations) {
 export function runChaos(root = ROOT, options = {}) {
   const violations = [];
   const config = readChaosConfigFile(root, 'guardrails/chaos/scenarios.json', 'config', violations);
-  const thresholds = readChaosConfigFile(root, 'guardrails/thresholds.json', 'thresholds', violations);
+  const thresholds = readChaosConfigFile(root, 'guardrails/thresholds.json', 'thresholds', violations, { allowFloats: true });
   const configValid = config !== null && validChaosConfig(config);
   if (config !== null && !configValid) violations.push('chaos config invalid');
   const thresholdsValid = thresholds !== null && validChaosThresholds(thresholds);
