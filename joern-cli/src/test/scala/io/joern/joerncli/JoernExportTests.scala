@@ -64,6 +64,7 @@ class JoernExportTests extends AnyWordSpec with Matchers with OptionValues with 
       val fixturePath = GuardrailRepoRoot.resolve().resolve("guardrails/contracts/cli/fixtures/flow/flow.c")
       withTestCpg(Paths.get(fixturePath.toString)) { case (cpg: Cpg, _) =>
         SerializationContractSupport.verifyRoundTripsContract(cpg)
+        SerializationContractSupport.assertSupportInvariants()
       }
     }
   }

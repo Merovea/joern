@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "handlers": [
+    {"id":"missing-source","description":"Export source root does not exist."},
+    {"id":"corrupt-contract","description":"A required contract JSON document is malformed."},
+    {"id":"unsafe-output","description":"Output path is inside the candidate repository or an artifact path escapes staging."},
+    {"id":"nonempty-destination","description":"Output destination already contains an unrelated file."},
+    {"id":"publish-io-fault","description":"Injected file-system operation fails while publishing staged artifacts."}
+  ],
+  "scenarios": [
+    {
+      "id": "rust-export-missing-source",
+      "dependency": "filesystem",
+      "handler": "missing-source",
+      "fault": "source root does not exist",
+      "expected": "export_candidate_bundle returns an error, destination is absent, and no staging directory remains",
+      "providers": {"rust":{"testName":"chaos_missing_source","testPath":"rust-provider/crates/joern-provider/tests/chaos.rs","suiteClass":"rust-provider-chaos"}}
+    },
+    {
+      "id": "rust-export-corrupt-contract",
+      "dependency": "contract",
+      "handler": "corrupt-contract",
+      "fault": "guardrails/contracts/cpg-schema.json contains invalid JSON",
+      "expected": "export_candidate_bundle returns an error, destination is preserved or absent, and no staging directory remains",
+      "providers": {"rust":{"testName":"chaos_corrupt_contract","testPath":"rust-provider/crates/joern-provider/tests/chaos.rs","suiteClass":"rust-provider-chaos"}}
+    },
+    {
+      "id": "rust-export-unsafe-output",
+      "dependency": "filesystem",
+      "handler": "unsafe-output",
+      "fault": "output directory is placed inside the candidate repository",
+      "expected": "export_candidate_bundle rejects the output with rust provider export output must be outside candidate repo and writes no path",
+      "providers": {"rust":{"testName":"chaos_unsafe_output","testPath":"rust-provider/crates/joern-provider/tests/chaos.rs","suiteClass":"rust-provider-chaos"}}
+    },
+    {
+      "id": "rust-export-nonempty-destination",
+      "dependency": "filesystem",
+      "handler": "nonempty-destination",
+      "fault": "destination directory contains a sentinel file",
+      "expected": "export_candidate_bundle rejects with rust provider export destination not empty, preserves the sentinel, and leaves no staging directory",
+      "providers": {"rust":{"testName":"chaos_nonempty_destination","testPath":"rust-provider/crates/joern-provider/tests/chaos.rs","suiteClass":"rust-provider-chaos"}}
+    },
+    {
+      "id": "rust-publish-io-fault",
+      "dependency": "publish",
+      "handler": "publish-io-fault",
+      "fault": "FileOps test double fails at first write, late write, cleanup, or rename/publish",
+      "expected": "write_bundle_entries returns an error, destination is preserved or absent for that injection point, staging is removed, and no partial artifact or manifest remains",
+      "providers": {"rust":{"testName":"chaos_publish_io_fault","testPath":"rust-provider/crates/joern-provider/tests/chaos.rs","suiteClass":"rust-provider-chaos"}}
+    }
+  ],
+  "floors": {"minScenarios":5,"minCoverage":100,"minSuiteTests":5,"maxSkipped":0}
+}

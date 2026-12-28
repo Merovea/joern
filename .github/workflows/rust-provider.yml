@@ -4,32 +4,23 @@ on:
     paths:
       - "rust-provider/**"
       - ".github/workflows/rust-provider*.yml"
-      - "guardrails/contracts/cpg-schema.json"
-      - "guardrails/contracts/behavior/**"
-      - "guardrails/contracts/querydb/**"
-      - "guardrails/contracts/serialization/**"
-      - "guardrails/contracts/console/**"
-      - "guardrails/contracts/cli/**"
-      - "guardrails/contracts/port/config.json"
-      - "guardrails/contracts/differential/**"
-      - "guardrails/fuzz/**"
-      - "guardrails/model/**"
-      - "guardrails/statecharts/**"
-      - "guardrails/ontology.json"
-      - "guardrails/port-bar.json"
-      - "guardrails/scripts/check-port-oracle.mjs"
-      - "guardrails/scripts/check-port-parity.mjs"
-      - "guardrails/scripts/check-cli-contract.mjs"
-      - "guardrails/scripts/check-cli-serialization.mjs"
-      - "guardrails/scripts/check_cli_contract.py"
-      - "guardrails/scripts/check-querydb-oracle.mjs"
-      - "guardrails/scripts/querydb-oracle-*.mjs"
-      - "guardrails/scripts/check-behavior.mjs"
-      - "guardrails/scripts/check-contract.mjs"
-      - "guardrails/scripts/check-tooling.mjs"
-      - "guardrails/scripts/lib.mjs"
-      - "guardrails/scripts/mutation.mjs"
-      - "guardrails/scripts/artifact-provenance.mjs"
+      - "guardrails/**"
+      - "build.sbt"
+      - "project/**"
+      - "testDistro.py"
+      - "semanticcpg/**"
+      - "console/**"
+      - "macros/**"
+      - "dataflowengineoss/**"
+      - "joern-cli/**"
+      - "querydb/**"
+      - "linter-rules/**"
+      - "integration-tests/**"
+      - "docs/guardrails/**"
+      - "package.json"
+      - "package-lock.json"
+      - "slopbuster.config.json"
+      - "slopbuster.baseline.json"
   workflow_dispatch:
 permissions:
   contents: read
@@ -75,7 +66,7 @@ jobs:
   guardrails-evidence:
     name: "rust-provider: guardrails evidence"
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -89,10 +80,26 @@ jobs:
           components: rustfmt, clippy
       - run: node rust-provider/scripts/run-provider-evidence.mjs
       - if: always()
+        run: node rust-provider/scripts/run-provider-chaos.mjs
+      - if: always()
+        run: node guardrails/scripts/run-lean.mjs --scope rust-provider --observe-rust-provider --observations rust-provider/target/reports/lean/observations --report rust-provider/target/reports/lean/summary.json
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: rust-provider-evidence-report
           path: rust-provider/target/reports/evidence/summary.json
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-chaos-report
+          path: rust-provider/target/reports/chaos/summary.json
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-provider-lean-report
+          path: rust-provider/target/reports/lean/summary.json
           if-no-files-found: error
   guardrails-mutation:
     name: "rust-provider: guardrails mutation"

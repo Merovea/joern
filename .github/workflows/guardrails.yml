@@ -58,7 +58,7 @@ jobs:
   guardrails-evidence:
     name: guardrails evidence
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -72,14 +72,43 @@ jobs:
           java-version: 21
           cache: sbt
       - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.96.0
       - run: npm ci
       - run: node guardrails/scripts/run-evidence.mjs
+      - if: always()
+        run: node guardrails/scripts/run-chaos.mjs
+      - if: always()
+        run: node rust-provider/scripts/run-provider-chaos.mjs
+      - if: always()
+        run: node guardrails/scripts/run-lean.mjs --scope monorepo --observe-rust-provider
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: guardrails-evidence-report
           path: guardrails/reports/evidence/
-          if-no-files-found: ignore
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: guardrails-chaos-report
+          path: |
+            guardrails/reports/chaos/summary.json
+            guardrails/reports/chaos/junit/
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: provider-chaos-report
+          path: rust-provider/target/reports/chaos/summary.json
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: guardrails-lean-report
+          path: guardrails/reports/lean/summary.json
+          if-no-files-found: error
   guardrails-mutation:
     name: guardrails mutation
     runs-on: ubuntu-latest

@@ -1,8 +1,9 @@
 use joern_provider::bundle::export_candidate_bundle;
 use joern_provider::contracts::{
-    normalize_text, project_behavior_config, project_fuzz_config, read_json,
+    normalize_lf, normalize_text, project_behavior_config, project_fuzz_config, read_json,
     render_candidate_bundle, render_json,
 };
+use joern_provider::lean::observe_lean;
 use joern_provider::manifest::{
     build_manifest, normalized_generator_command, sha256_hex, validate_manifest_header,
 };
@@ -56,8 +57,8 @@ const GOLDEN_DIRECT_JSON: &[(&str, usize, &str)] = &[
     ),
     (
         "ontology.json",
-        12601,
-        "cb5c60a1fc1e9ff2b2ae0150f4c756de6507540bf630d5ada78627d00065ce46",
+        13290,
+        "a8c37a2fe943374d2bd60728747ff2812510bf569ab69b8c0fd3d3dd80a2641f",
     ),
     (
         "port-bar.json",
@@ -66,8 +67,8 @@ const GOLDEN_DIRECT_JSON: &[(&str, usize, &str)] = &[
     ),
     (
         "port/config.json",
-        9444,
-        "e738cf61c952fb48473f500e70b84a871c15ca3f72484a08a42b663e2ffa437d",
+        9882,
+        "11d808e585991f20cd067e50b3fc55545cc4d820db17d3eb688b072cbb730e3e",
     ),
     (
         "querydb/config.json",
@@ -143,7 +144,7 @@ fn copy_contract_sources(root: &Path, target: &Path) {
 }
 
 fn git(repo: &Path, arguments: &[&str]) {
-    let status = Command::new("git")
+    let output = Command::new("git")
         .args([
             "-c",
             "user.email=test@example.invalid",
@@ -152,9 +153,9 @@ fn git(repo: &Path, arguments: &[&str]) {
         ])
         .args(arguments)
         .current_dir(repo)
-        .status()
+        .output()
         .unwrap();
-    assert!(status.success(), "git {arguments:?}");
+    assert!(output.status.success(), "git {arguments:?}");
 }
 
 fn init_repo(repo: &Path) {
@@ -286,6 +287,168 @@ fn ignores_decoy_oracle_bundle() {
     assert_eq!(rendered, baseline);
     assert_eq!(rendered.len(), 134);
     assert!(decoy.join("cpg-schema.json").exists());
+}
+
+#[test]
+fn lean_observations_match_shared_contract() {
+    let root = repo_root();
+    let output_one = tempdir().unwrap();
+    let output_two = tempdir().unwrap();
+    let implementation_commit = "e".repeat(40);
+    assert_eq!(
+        observe_lean(&root, output_one.path(), &implementation_commit).unwrap(),
+        15
+    );
+    assert_eq!(
+        observe_lean(&root, output_two.path(), &implementation_commit).unwrap(),
+        15
+    );
+    let mut names_one: Vec<String> = fs::read_dir(output_one.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().to_string())
+        .collect();
+    let mut names_two: Vec<String> = fs::read_dir(output_two.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().to_string())
+        .collect();
+    names_one.sort();
+    names_two.sort();
+    assert_eq!(names_one, names_two);
+    assert_eq!(names_one.len(), 15);
+    assert!(names_one.contains(&"graph-schema.json".to_string()));
+    assert!(names_one.contains(&"serialization-graph-contract.json".to_string()));
+    assert!(names_one.contains(&"behavior-snapshot-c2cpg.json".to_string()));
+    for name in &names_one {
+        assert_eq!(
+            fs::read(output_one.path().join(name)).unwrap(),
+            fs::read(output_two.path().join(name)).unwrap(),
+            "{name}"
+        );
+    }
+    let rendered = render_candidate_bundle(&root).unwrap();
+    let manifest_keys = [
+        "\"version\": 1",
+        "\"implementation\": \"rust-provider\"",
+        "\"invariant\":",
+        "\"subject\":",
+        "\"mode\": \"contract\"",
+        "\"implementationCommit\":",
+        "\"inputPath\":",
+        "\"inputSha256\":",
+        "\"data\":",
+    ];
+    let schema_manifest = fs::read_to_string(output_one.path().join("graph-schema.json")).unwrap();
+    assert!(manifest_keys.windows(2).all(
+        |pair| schema_manifest.find(pair[0]).unwrap() < schema_manifest.find(pair[1]).unwrap()
+    ));
+    let schema_value: Value = serde_json::from_str(&schema_manifest).unwrap();
+    assert_eq!(
+        schema_value["implementationCommit"],
+        implementation_commit.as_str()
+    );
+    assert_eq!(schema_value["invariant"], "graph-schema");
+    assert_eq!(schema_value["subject"], "schema");
+    assert_eq!(schema_value["mode"], "contract");
+    assert_eq!(
+        schema_value["inputPath"],
+        "guardrails/contracts/cpg-schema.json"
+    );
+    let expected_schema_sha = sha256_hex(
+        normalize_lf(
+            &fs::read_to_string(root.join("guardrails/contracts/cpg-schema.json")).unwrap(),
+        )
+        .as_bytes(),
+    );
+    assert_eq!(schema_value["inputSha256"], expected_schema_sha.as_str());
+    let rendered_schema: Value = serde_json::from_slice(&rendered["cpg-schema.json"]).unwrap();
+    assert_eq!(schema_value["data"], rendered_schema);
+    let snapshot_manifest =
+        fs::read_to_string(output_one.path().join("behavior-snapshot-c2cpg.json")).unwrap();
+    let snapshot_value: Value = serde_json::from_str(&snapshot_manifest).unwrap();
+    assert_eq!(snapshot_value["invariant"], "behavior-snapshot");
+    assert_eq!(snapshot_value["subject"], "behavior-snapshot/c2cpg");
+    assert_eq!(
+        snapshot_value["implementationCommit"],
+        implementation_commit.as_str()
+    );
+    let expected_snapshot_sha = sha256_hex(
+        normalize_lf(
+            &fs::read_to_string(root.join("guardrails/contracts/behavior/snapshots/c2cpg.json"))
+                .unwrap(),
+        )
+        .as_bytes(),
+    );
+    assert_eq!(
+        snapshot_value["inputSha256"],
+        expected_snapshot_sha.as_str()
+    );
+    let rendered_snapshot: Value =
+        serde_json::from_slice(&rendered["behavior/snapshots/c2cpg.json"]).unwrap();
+    assert_eq!(snapshot_value["data"], rendered_snapshot);
+    let serialization_manifest =
+        fs::read_to_string(output_one.path().join("serialization-graph-contract.json")).unwrap();
+    let serialization_value: Value = serde_json::from_str(&serialization_manifest).unwrap();
+    assert_eq!(serialization_value["invariant"], "serialization-graph");
+    assert_eq!(serialization_value["subject"], "serialization");
+    let expected_serialization_sha = sha256_hex(
+        normalize_lf(
+            &fs::read_to_string(root.join("guardrails/contracts/serialization/roundtrips.json"))
+                .unwrap(),
+        )
+        .as_bytes(),
+    );
+    assert_eq!(
+        serialization_value["inputSha256"],
+        expected_serialization_sha.as_str()
+    );
+    let rendered_serialization: Value =
+        serde_json::from_slice(&rendered["serialization/roundtrips.json"]).unwrap();
+    assert_eq!(serialization_value["data"], rendered_serialization);
+    assert!(observe_lean(&root, output_two.path(), "not-a-commit").is_err());
+    let corrupt_tree = tempdir().unwrap();
+    copy_contract_sources(&root, corrupt_tree.path());
+    fs::write(
+        corrupt_tree
+            .path()
+            .join("guardrails/contracts/cpg-schema.json"),
+        b"not json\n",
+    )
+    .unwrap();
+    assert!(observe_lean(
+        corrupt_tree.path(),
+        output_two.path(),
+        &implementation_commit
+    )
+    .is_err());
+    let missing_tree = tempdir().unwrap();
+    copy_contract_sources(&root, missing_tree.path());
+    fs::remove_file(
+        missing_tree
+            .path()
+            .join("guardrails/contracts/behavior/snapshots/c2cpg.json"),
+    )
+    .unwrap();
+    assert!(observe_lean(
+        missing_tree.path(),
+        output_two.path(),
+        &implementation_commit
+    )
+    .is_err());
+    let fixtures = [
+        ("crlf", "a\r\nb\r\n", "a\nb\n"),
+        ("lone-cr", "a\rb\r", "a\nb\n"),
+        ("no-trailing-lf", "a\nb", "a\nb"),
+        ("multiple-trailing-lf", "a\n\n\n", "a\n\n\n"),
+    ];
+    for (label, input, expected) in fixtures {
+        assert_eq!(normalize_lf(input), expected, "{label}");
+        assert_eq!(
+            sha256_hex(normalize_lf(input).as_bytes()),
+            sha256_hex(expected.as_bytes()),
+            "{label}"
+        );
+    }
+    assert_eq!(normalize_text("a\r\nb\r\n\r\n"), "a\nb\n");
 }
 
 #[test]

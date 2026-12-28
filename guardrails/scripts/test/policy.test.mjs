@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, runProcess } from '../lib.mjs';
 import { checkPolicy, evaluatePolicy, validatePrivateIgnores } from '../check-policy.mjs';
@@ -43,6 +43,9 @@ test('evaluatePolicy rejects a missing governance file', () => {
 test('checkPolicy passes against tracked repository files', () => {
   const result = checkPolicy(ROOT);
   assert.deepEqual(result.violations, []);
+  const policyValue = JSON.parse(readFileSync(join(ROOT, 'guardrails/policy.json'), 'utf8'));
+  assert.equal(policyValue.governanceFiles.length, 123);
+  for (const rel of policyValue.governanceFiles) assert.equal(existsSync(join(ROOT, rel)), true, rel);
 });
 
 test('checkPolicy rejects private prefixes missing from ignore files', () => {

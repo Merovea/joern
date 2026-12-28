@@ -6,12 +6,14 @@ export function resolveSbt() {
   return process.platform === 'win32' ? 'sbt.bat' : 'sbt';
 }
 
-export function sbtArgs(commands) {
-  return ['--server', '--batch', '--no-colors', commands.join('; ')];
+export function sbtArgs(commands, options = {}) {
+  const baseArgs = ['--server', '--batch', '--no-colors', commands.join('; ')];
+  if (options.uncached === true) return ['-Dsbt.cache_test_result=false', ...baseArgs];
+  return baseArgs;
 }
 
 export function runSbtCommands(root, commands, options = {}) {
-  return runProcess(resolveSbt(), sbtArgs(commands), {
+  return runProcess(resolveSbt(), sbtArgs(commands, options), {
     cwd: root,
     env: options.env ?? process.env,
     timeoutMs: options.timeoutMs ?? 1800000

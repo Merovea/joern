@@ -1,7 +1,7 @@
 package io.joern.console
 
 import io.joern.console.workspacehandling.{Project, WorkspaceManager}
-import io.joern.x2cpg.guardrails.GuardrailRepoRoot
+import io.joern.x2cpg.guardrails.{GuardrailRepoRoot, GuardrailRuntimeReport}
 import io.shiftleft.codepropertygraph.generated.Cpg
 import io.shiftleft.semanticcpg.utils.FileUtil
 import org.scalatest.matchers.should.Matchers
@@ -131,6 +131,14 @@ class FaultInjectionTests extends AnyWordSpec with Matchers {
         scenario("dependency").str should (be("workspace") or be("loader") or be("cpg"))
         val handler = handlers.getOrElse(handlerId, fail(s"missing handler for chaos scenario $handlerId"))
         handler()
+        GuardrailRuntimeReport.writeChaos(
+          root,
+          scenario("id").str,
+          scenario("dependency").str,
+          handlerId,
+          scenario("providers")("scala")("testClass").str,
+          testName
+        )
       }
     }
 

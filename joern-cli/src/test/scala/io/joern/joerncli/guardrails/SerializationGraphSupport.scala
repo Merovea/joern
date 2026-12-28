@@ -176,13 +176,14 @@ object SerializationGraphSupport {
     case other             => other
   }
 
-  private def normalizeComparableGraph(
+  def comparableGraph(
     graphValue: ujson.Obj,
-    collapseWhitespace: Boolean,
-    dropOverlays: Boolean,
-    dropEmptyStrings: Boolean
+    collapseWhitespace: Boolean = false,
+    dropOverlays: Boolean = false,
+    dropEmptyStrings: Boolean = false
   ): ujson.Obj = {
-    val nodes = graphValue("nodes").arr.map { node =>
+    val normalizedKeyByOriginalKey = scala.collection.mutable.LinkedHashMap.empty[String, (String, String)]
+    val normalizedEntries          = graphValue("nodes").arr.toList.map { node =>
       val label      = node("label").str
       val properties = node("properties").obj.toSeq
         .filterNot { case (name, _) => dropOverlays && label == "META_DATA" && name == "OVERLAYS" }
@@ -194,13 +195,19 @@ object SerializationGraphSupport {
         BehaviorSnapshotSupport
           .canonicalJson(ujson.Obj("label" -> ujson.Str(label), "properties" -> normalizedProperties))
       )
-      node("key").str -> ujson.Obj(
-        "key"        -> ujson.Str(normalizedKey),
-        "label"      -> ujson.Str(label),
-        "properties" -> normalizedProperties
+      val originalKey  = node("key").str
+      val originalText = BehaviorSnapshotSupport.canonicalJson(
+        ujson.Obj("label" -> ujson.Str(label), "properties" -> node("properties"))
       )
-    }.toMap
-    val normalizedNodes = nodes.values.toList.sortBy(record => BehaviorSnapshotSupport.canonicalJson(record))
+      normalizedKeyByOriginalKey.get(originalKey) match {
+        case Some((existingText, existingKey)) if existingText != originalText || existingKey != normalizedKey =>
+          throw new IllegalArgumentException(s"duplicate node key with conflicting payload: $originalKey")
+        case Some(_) =>
+        case None    => normalizedKeyByOriginalKey.update(originalKey, (originalText, normalizedKey))
+      }
+      ujson.Obj("key" -> ujson.Str(normalizedKey), "label" -> ujson.Str(label), "properties" -> normalizedProperties)
+    }
+    val normalizedNodes = normalizedEntries.sortBy(record => BehaviorSnapshotSupport.canonicalJson(record))
     val normalizedEdges = graphValue("edges").arr
       .map { edge =>
         val normalizedProperty = edge("property") match {
@@ -209,10 +216,10 @@ object SerializationGraphSupport {
           case other                                                             => other
         }
         ujson.Obj(
-          "dst"      -> ujson.Str(nodes(edge("dst").str)("key").str),
+          "dst"      -> ujson.Str(normalizedKeyByOriginalKey(edge("dst").str)._2),
           "label"    -> edge("label"),
           "property" -> normalizedProperty,
-          "src"      -> ujson.Str(nodes(edge("src").str)("key").str)
+          "src"      -> ujson.Str(normalizedKeyByOriginalKey(edge("src").str)._2)
         )
       }
       .toList
@@ -226,7 +233,7 @@ object SerializationGraphSupport {
     dropOverlays: Boolean = false,
     dropEmptyStrings: Boolean = false
   ): String = {
-    val normalized = normalizeComparableGraph(graphValue, collapseWhitespace, dropOverlays, dropEmptyStrings)
+    val normalized = comparableGraph(graphValue, collapseWhitespace, dropOverlays, dropEmptyStrings)
     digest(normalized)
   }
 

@@ -15,6 +15,10 @@ pub(crate) fn sort_string_values(values: &mut [String]) {
     values.sort();
 }
 
+pub fn normalize_lf(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
 pub fn normalize_text(text: &str) -> String {
     let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
     let trimmed = normalized.trim_end_matches('\n');

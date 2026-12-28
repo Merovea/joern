@@ -132,6 +132,22 @@
       "floors": {
         "minFiles": 3
       }
+    },
+    {
+      "id": "lean",
+      "validator": "lean",
+      "files": [
+        "guardrails/contracts/lean/invariants.json",
+        "guardrails/contracts/lean/conformance.json",
+        "guardrails/lean/lean-toolchain",
+        "guardrails/lean/pin.json",
+        "guardrails/lean/lakefile.lean",
+        "guardrails/lean/JoernGuardrails.lean"
+      ],
+      "floors": {
+        "minInvariants": 3,
+        "minTheorems": 4
+      }
     }
   ],
   "rustProvider": {

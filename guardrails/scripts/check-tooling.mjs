@@ -12,6 +12,17 @@ const REQUIRED_FILES = [
   'guardrails/scripts/coverage/jacoco.json',
   'guardrails/scripts/tlc.json',
   'guardrails/scripts/check-coverage-score.mjs',
+  'guardrails/scripts/check-lean.mjs',
+  'guardrails/scripts/run-lean.mjs',
+  'guardrails/scripts/run-chaos.mjs',
+  'guardrails/contracts/lean/invariants.json',
+  'guardrails/contracts/lean/conformance.json',
+  'guardrails/lean/lean-toolchain',
+  'guardrails/lean/pin.json',
+  'guardrails/lean/lakefile.lean',
+  'guardrails/lean/JoernGuardrails.lean',
+  'rust-provider/guardrails/chaos/scenarios.json',
+  'rust-provider/scripts/run-provider-chaos.mjs',
   '.github/workflows/guardrails.yml',
   '.github/workflows/guardrails-deep.yml',
   '.github/workflows/guardrails-nightly.yml',
@@ -35,6 +46,8 @@ const PACKAGE_SCRIPTS = {
   'guardrails:model': 'node guardrails/scripts/check-model.mjs',
   'guardrails:coverage-score': 'node guardrails/scripts/check-coverage-score.mjs',
   'guardrails:coverage': 'node guardrails/scripts/coverage.mjs --run',
+  'guardrails:chaos': 'node guardrails/scripts/run-chaos.mjs',
+  'guardrails:lean': 'node guardrails/scripts/run-lean.mjs',
   'merge:check': 'node guardrails/scripts/merge-gate.mjs'
 };
 
@@ -261,6 +274,55 @@ function findJob(parsed, key) {
 }
 
 function checkDeepJobContracts(parsedMap, violations) {
+  const evidenceJob = findJob(parsedMap.guardrails, 'guardrails-evidence');
+  for (const snippet of [
+    'timeout-minutes: 120',
+    'uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31',
+    'toolchain: 1.96.0',
+    'run: node guardrails/scripts/run-evidence.mjs',
+    'run: node guardrails/scripts/run-chaos.mjs',
+    'run: node rust-provider/scripts/run-provider-chaos.mjs',
+    'run: node guardrails/scripts/run-lean.mjs --scope monorepo --observe-rust-provider',
+    'name: guardrails-evidence-report',
+    'path: guardrails/reports/evidence/',
+    'name: guardrails-chaos-report',
+    'path: |',
+    'guardrails/reports/chaos/summary.json',
+    'guardrails/reports/chaos/junit/',
+    'name: provider-chaos-report',
+    'path: rust-provider/target/reports/chaos/summary.json',
+    'name: guardrails-lean-report',
+    'path: guardrails/reports/lean/summary.json',
+    'if-no-files-found: error',
+    'if: always()'
+  ]) requireSnippet(evidenceJob, snippet, 'guardrails-evidence', violations);
+  if (evidenceJob !== undefined) {
+    const body = evidenceJob.body;
+    for (const step of [
+      'run: node guardrails/scripts/run-chaos.mjs',
+      'run: node rust-provider/scripts/run-provider-chaos.mjs',
+      'run: node guardrails/scripts/run-lean.mjs --scope monorepo --observe-rust-provider'
+    ]) {
+      const index = body.indexOf(step);
+      if (index >= 0 && !body.slice(0, index).endsWith('if: always()\n        ')) {
+        violations.push(`workflow job guardrails-evidence step missing always condition: ${step}`);
+      }
+    }
+    if (body.includes('if: always()\n        run: node guardrails/scripts/run-evidence.mjs')) {
+      violations.push('workflow job guardrails-evidence run-evidence must not be conditional');
+    }
+    const lines = body.split('\n');
+    for (let index = 0; index < lines.length; index += 1) {
+      if (!lines[index].includes('uses: actions/upload-artifact@')) continue;
+      if (index === 0 || lines[index - 1].trim() !== '- if: always()') {
+        violations.push(`workflow job guardrails-evidence upload missing always condition at step ${index}`);
+      }
+      const uploadBlock = lines.slice(index, Math.min(lines.length, index + 10)).join('\n');
+      if (!uploadBlock.includes('if-no-files-found: error')) {
+        violations.push(`workflow job guardrails-evidence upload may be skipped at step ${index}`);
+      }
+    }
+  }
   const deep = parsedMap.deep;
   const mutationJob = findJob(deep, 'mutation-full');
   for (const snippet of ['npm run guardrails:mutation -- --full', 'name: mutation-full-report', 'path: guardrails/reports/mutation.json', 'if-no-files-found: error']) requireSnippet(mutationJob, snippet, 'mutation-full', violations);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, runProcess } from '../lib.mjs';
 import { checkTooling, evaluateRequiredDeepChecks } from '../check-tooling.mjs';
@@ -20,6 +20,17 @@ const required = [
   'guardrails/mutation/config.json',
   'guardrails/port-bar.json',
   'slopbuster.config.json',
+  'guardrails/scripts/check-lean.mjs',
+  'guardrails/scripts/run-lean.mjs',
+  'guardrails/scripts/run-chaos.mjs',
+  'guardrails/contracts/lean/invariants.json',
+  'guardrails/contracts/lean/conformance.json',
+  'guardrails/lean/lean-toolchain',
+  'guardrails/lean/pin.json',
+  'guardrails/lean/lakefile.lean',
+  'guardrails/lean/JoernGuardrails.lean',
+  'rust-provider/guardrails/chaos/scenarios.json',
+  'rust-provider/scripts/run-provider-chaos.mjs',
   '.github/CODEOWNERS',
   '.github/workflows/guardrails.yml',
   '.github/workflows/guardrails-deep.yml',
@@ -176,6 +187,100 @@ test('checkTooling base-ref ratchet rejects lowered floors, removed checks, and 
     assert.equal(result.violations.includes('port-bar neutralChecks changed against base'), true);
     assert.equal(result.violations.includes('mutation mutant overlays-append-suffix changed against base: providers'), true);
     assert.equal(result.violations.includes('mutation coverageFloor invalid against base'), true);
+  });
+});
+
+test('checkTooling reports missing lean chaos scripts and contracts', () => {
+  withTemp((directory) => {
+    copyRel(directory, required);
+    for (const relative of [
+      'guardrails/scripts/check-lean.mjs',
+      'guardrails/scripts/run-lean.mjs',
+      'guardrails/scripts/run-chaos.mjs',
+      'guardrails/contracts/lean/conformance.json',
+      'guardrails/lean/JoernGuardrails.lean',
+      'rust-provider/guardrails/chaos/scenarios.json',
+      'rust-provider/scripts/run-provider-chaos.mjs'
+    ]) {
+      rmSync(join(directory, ...relative.split('/')));
+    }
+    const result = checkTooling(directory);
+    for (const relative of [
+      'guardrails/scripts/check-lean.mjs',
+      'guardrails/scripts/run-lean.mjs',
+      'guardrails/scripts/run-chaos.mjs',
+      'guardrails/contracts/lean/conformance.json',
+      'guardrails/lean/JoernGuardrails.lean',
+      'rust-provider/guardrails/chaos/scenarios.json',
+      'rust-provider/scripts/run-provider-chaos.mjs'
+    ]) {
+      assert.equal(result.violations.includes(`missing required tooling file ${relative}`), true);
+    }
+  });
+});
+
+test('checkTooling requires evidence chaos and Lean steps artifacts and timeout', () => {
+  withTemp((directory) => {
+    copyRel(directory, required);
+    const workflowPath = join(directory, '.github/workflows/guardrails.yml');
+    let workflow = readFileSync(workflowPath, 'utf8');
+    workflow = workflow.replace('timeout-minutes: 120', 'timeout-minutes: 60');
+    workflow = workflow.replace('      - if: always()\n        run: node guardrails/scripts/run-chaos.mjs\n', '');
+    workflow = workflow.replace('        run: node rust-provider/scripts/run-provider-chaos.mjs', '        run: echo provider-chaos');
+    workflow = workflow.replace('        run: node guardrails/scripts/run-lean.mjs --scope monorepo --observe-rust-provider', '        run: echo lean');
+    workflow = workflow.replace('          name: guardrails-chaos-report', '          name: wrong-chaos-report');
+    workflow = workflow.replace('          name: provider-chaos-report', '          name: wrong-provider-chaos-report');
+    workflow = workflow.replace('            guardrails/reports/chaos/junit/', '            guardrails/reports/chaos/wrong/');
+    workflow = workflow.replace('          path: guardrails/reports/lean/summary.json', '          path: guardrails/reports/lean/wrong.json');
+    writeFileSync(workflowPath, workflow, 'utf8');
+    const result = checkTooling(directory);
+    for (const snippet of [
+      'timeout-minutes: 120',
+      'run: node guardrails/scripts/run-chaos.mjs',
+      'run: node rust-provider/scripts/run-provider-chaos.mjs',
+      'run: node guardrails/scripts/run-lean.mjs --scope monorepo --observe-rust-provider',
+      'name: guardrails-chaos-report',
+      'guardrails/reports/chaos/junit/',
+      'name: provider-chaos-report',
+      'path: guardrails/reports/lean/summary.json'
+    ]) {
+      assert.equal(result.violations.includes(`workflow job guardrails-evidence missing snippet: ${snippet}`), true, snippet);
+    }
+  });
+});
+
+test('checkTooling rejects unconditional evidence steps and conditional run-evidence', () => {
+  withTemp((directory) => {
+    copyRel(directory, required);
+    const workflowPath = join(directory, '.github/workflows/guardrails.yml');
+    let workflow = readFileSync(workflowPath, 'utf8');
+    workflow = workflow.replace(
+      '      - if: always()\n        run: node guardrails/scripts/run-chaos.mjs',
+      '      - run: node guardrails/scripts/run-chaos.mjs'
+    );
+    workflow = workflow.replace(
+      '      - if: always()\n        run: node rust-provider/scripts/run-provider-chaos.mjs',
+      '      - run: node rust-provider/scripts/run-provider-chaos.mjs'
+    );
+    workflow = workflow.replace(
+      '      - run: node guardrails/scripts/run-evidence.mjs',
+      '      - if: always()\n        run: node guardrails/scripts/run-evidence.mjs'
+    );
+    workflow = workflow.replace(
+      '      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        with:\n          name: guardrails-lean-report',
+      '      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        with:\n          name: guardrails-lean-report'
+    );
+    workflow = workflow.replace(
+      '          name: guardrails-lean-report\n          path: guardrails/reports/lean/summary.json\n          if-no-files-found: error',
+      '          name: guardrails-lean-report\n          path: guardrails/reports/lean/summary.json\n          if-no-files-found: ignore'
+    );
+    writeFileSync(workflowPath, workflow, 'utf8');
+    const result = checkTooling(directory);
+    assert.equal(result.violations.includes('workflow job guardrails-evidence step missing always condition: run: node guardrails/scripts/run-chaos.mjs'), true);
+    assert.equal(result.violations.includes('workflow job guardrails-evidence step missing always condition: run: node rust-provider/scripts/run-provider-chaos.mjs'), true);
+    assert.equal(result.violations.includes('workflow job guardrails-evidence run-evidence must not be conditional'), true);
+    assert.equal(result.violations.some((item) => item.includes('workflow job guardrails-evidence upload missing always condition')), true);
+    assert.equal(result.violations.some((item) => item.includes('workflow job guardrails-evidence upload may be skipped')), true);
   });
 });
 

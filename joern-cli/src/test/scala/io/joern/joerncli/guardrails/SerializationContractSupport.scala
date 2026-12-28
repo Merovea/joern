@@ -19,6 +19,7 @@ import io.joern.joerncli.guardrails.SerializationGraphSupport.{
 }
 import io.joern.x2cpg.guardrails.GuardrailRepoRoot
 import io.shiftleft.codepropertygraph.generated.Cpg
+import io.shiftleft.semanticcpg.guardrails.LeanObservationSupport
 import io.shiftleft.codepropertygraph.generated.nodes.{NewFinding, NewKeyValuePair, NewMethod}
 import io.shiftleft.semanticcpg.language.*
 import io.shiftleft.semanticcpg.utils.FileUtil
@@ -55,7 +56,7 @@ object SerializationContractSupport {
     Serialization.writeGraph(cpg.graph, destination)
   }
 
-  def verifyBinaryRoundTrip(cpg: Cpg): Boolean = {
+  private def verifyBinaryRoundTripGraphs(cpg: Cpg): (ujson.Obj, ujson.Obj) = {
     FileUtil.usingTemporaryDirectory("serialization-binary") { tempDir =>
       val cpgPath = tempDir.resolve("cpg.bin")
       writeGraph(cpg, cpgPath)
@@ -63,9 +64,14 @@ object SerializationContractSupport {
         val originalGraph = graph(cpg)
         val loadedGraph   = graph(loaded)
         require(digest(originalGraph) == digest(loadedGraph), "binary CPG roundtrip digest mismatch")
-        true
+        (originalGraph, loadedGraph)
       }
     }
+  }
+
+  def verifyBinaryRoundTrip(cpg: Cpg): Boolean = {
+    verifyBinaryRoundTripGraphs(cpg)
+    true
   }
 
   private def remapNeo4jIds(files: List[Path]): Unit = {
@@ -109,7 +115,7 @@ object SerializationContractSupport {
     }
   }
 
-  private def exportImportRoundTrip(cpg: Cpg, format: String): Boolean = {
+  private def exportImportRoundTrip(cpg: Cpg, format: String): (Boolean, ujson.Obj) = {
     FileUtil.usingTemporaryDirectory(s"serialization-$format") { tempDir =>
       val outDir = tempDir.resolve("out")
       Files.createDirectories(outDir)
@@ -127,7 +133,7 @@ object SerializationContractSupport {
                 comparableDigest(originalGraph, collapseWhitespace = true, dropOverlays = true),
               s"graphml mismatch: ${describeGraphDifference(originalGraph, importedGraph)}"
             )
-            true
+            (true, importedGraph)
           } finally loaded.close()
         case "graphson" =>
           GraphSONExporter.runExport(cpg.graph, outDir)
@@ -141,7 +147,7 @@ object SerializationContractSupport {
               digest(importedGraph) == digest(originalGraph),
               s"graphson mismatch: ${describeGraphDifference(originalGraph, importedGraph)}"
             )
-            true
+            (true, importedGraph)
           } finally loaded.close()
         case "neo4jcsv" =>
           Neo4jCsvExporter.runExport(cpg.graph, outDir)
@@ -162,7 +168,7 @@ object SerializationContractSupport {
               ),
               s"neo4jcsv mismatch: ${describeGraphDifference(originalGraph, importedGraph)}"
             )
-            true
+            (true, importedGraph)
           } finally loaded.close()
         case other => throw new IllegalArgumentException(s"unsupported serialization roundtrip $other")
       }
@@ -170,7 +176,7 @@ object SerializationContractSupport {
   }
 
   def verifyExportImportRoundTrips(cpg: Cpg): Boolean =
-    List("graphml", "graphson", "neo4jcsv").forall(format => exportImportRoundTrip(cpg, format))
+    List("graphml", "graphson", "neo4jcsv").forall(format => exportImportRoundTrip(cpg, format)._1)
 
   private def dotDumpObservation(cpg: Cpg): List[String] = {
     val representations = List(
@@ -369,7 +375,22 @@ object SerializationContractSupport {
     ujson.Obj.from(counts.toList.sortBy(_._1).map { case (label, count) => label -> ujson.Num(count.toDouble) })
   }
 
-  def roundTripsDocument(cpg: Cpg): ujson.Obj = {
+  private def runtimeFormat(
+    id: String,
+    collapseWhitespace: Boolean,
+    dropOverlays: Boolean,
+    dropEmptyStrings: Boolean,
+    observedGraph: ujson.Obj
+  ): ujson.Obj =
+    ujson.Obj(
+      "id"                 -> ujson.Str(id),
+      "collapseWhitespace" -> ujson.Bool(collapseWhitespace),
+      "dropOverlays"       -> ujson.Bool(dropOverlays),
+      "dropEmptyStrings"   -> ujson.Bool(dropEmptyStrings),
+      "observedGraph"      -> ujson.Obj("nodes" -> observedGraph("nodes"), "edges" -> observedGraph("edges"))
+    )
+
+  private def roundTripsDocumentWithRuntime(cpg: Cpg): (ujson.Obj, ujson.Obj) = {
     prepareForWireExport(cpg)
     val liveGraph  = graph(cpg)
     val graphValue = ujson.Obj(
@@ -383,9 +404,11 @@ object SerializationContractSupport {
       digest(ujson.Obj("nodes" -> graphValue("nodes"), "edges" -> graphValue("edges"))) == graphDigest,
       "live graph digest mismatch"
     )
-    val binaryRoundTrip  = verifyBinaryRoundTrip(cpg)
-    val roundTripFormats = List("graphml", "graphson", "neo4jcsv")
-    val roundTripEqual   = roundTripFormats.map(format => format -> exportImportRoundTrip(cpg, format)).toMap
+    val (binaryOriginalGraph, binaryLoadedGraph) = verifyBinaryRoundTripGraphs(cpg)
+    val binaryRoundTrip                          = digest(binaryOriginalGraph) == digest(binaryLoadedGraph)
+    val roundTripFormats                         = List("graphml", "graphson", "neo4jcsv")
+    val roundTripResults = roundTripFormats.map(format => format -> exportImportRoundTrip(cpg, format)).toMap
+    val roundTripEqual   = roundTripResults.view.mapValues(_._1).toMap
     require(roundTripEqual.values.forall(identity), s"wire export-import roundtrip mismatch: $roundTripEqual")
     val (dotDumpFiles, dotFlatgraphFiles)   = dotObservations(cpg)
     val graphmlFiles                        = wireFiles(cpg, "graphml")
@@ -429,13 +452,55 @@ object SerializationContractSupport {
       "observations"    -> observations
     )
     require(document("observations")("binaryRoundTrip").bool, "binary CPG roundtrip failed")
-    document
+    val fixturePath = "guardrails/contracts/cli/fixtures/flow/flow.c"
+    val runtimeData = ujson.Obj(
+      "version"       -> 1,
+      "fixturePath"   -> fixturePath,
+      "fixtureSha256" -> LeanObservationSupport.sha256FileLf(GuardrailRepoRoot.resolve().resolve(fixturePath)),
+      "sourceGraph"   -> ujson.Obj("nodes" -> liveGraph("nodes"), "edges" -> liveGraph("edges")),
+      "formats"       -> ujson.Arr.from(
+        List(
+          runtimeFormat(
+            "cpg-binary",
+            collapseWhitespace = false,
+            dropOverlays = false,
+            dropEmptyStrings = false,
+            binaryLoadedGraph
+          ),
+          runtimeFormat(
+            "graphml",
+            collapseWhitespace = true,
+            dropOverlays = true,
+            dropEmptyStrings = false,
+            roundTripResults("graphml")._2
+          ),
+          runtimeFormat(
+            "graphson",
+            collapseWhitespace = false,
+            dropOverlays = false,
+            dropEmptyStrings = false,
+            roundTripResults("graphson")._2
+          ),
+          runtimeFormat(
+            "neo4jcsv",
+            collapseWhitespace = false,
+            dropOverlays = false,
+            dropEmptyStrings = true,
+            roundTripResults("neo4jcsv")._2
+          )
+        )
+      )
+    )
+    (document, runtimeData)
   }
 
+  def roundTripsDocument(cpg: Cpg): ujson.Obj =
+    roundTripsDocumentWithRuntime(cpg)._1
+
   def verifyRoundTripsContract(cpg: Cpg): Unit = {
-    val root         = GuardrailRepoRoot.resolve()
-    val contractPath = root.resolve("guardrails/contracts/serialization/roundtrips.json")
-    val actual       = roundTripsDocument(cpg)
+    val root              = GuardrailRepoRoot.resolve()
+    val contractPath      = root.resolve("guardrails/contracts/serialization/roundtrips.json")
+    val (actual, runtime) = roundTripsDocumentWithRuntime(cpg)
     if (sys.env.get("UPDATE_CONTRACT").contains("1")) {
       Files.writeString(contractPath, ujson.write(actual, indent = 2) + "\n", StandardCharsets.UTF_8)
     }
@@ -444,6 +509,62 @@ object SerializationContractSupport {
       committed == actual,
       s"serialization roundtrips contract drift:\ncommitted=${ujson.write(committed)}\nactual=${ujson.write(actual)}"
     )
+    if (LeanObservationSupport.observeEnabled) {
+      val inputPath = "guardrails/contracts/serialization/roundtrips.json"
+      LeanObservationSupport.writeContractManifest(
+        root,
+        "serialization-graph-contract.json",
+        "serialization-graph",
+        "serialization",
+        "contract",
+        inputPath,
+        committed
+      )
+      LeanObservationSupport.writeContractManifest(
+        root,
+        "serialization-graph-runtime.json",
+        "serialization-graph",
+        "serialization",
+        "runtime",
+        inputPath,
+        runtime
+      )
+    }
+  }
+
+  def assertSupportInvariants(): Unit = {
+    require(LeanObservationSupport.normalizeLf("a\r\nb\r\n") == "a\nb\n", "normalizeLf CRLF fixture")
+    require(LeanObservationSupport.normalizeLf("a\rb\r") == "a\nb\n", "normalizeLf lone CR fixture")
+    require(LeanObservationSupport.normalizeLf("a\nb") == "a\nb", "normalizeLf no trailing LF fixture")
+    require(LeanObservationSupport.normalizeLf("a\n\n\n") == "a\n\n\n", "normalizeLf multiple trailing LF fixture")
+    require(
+      LeanObservationSupport.sha256Lf("a\r\nb\r\n") == LeanObservationSupport.sha256Lf("a\nb\n"),
+      "normalizeLf digest fixture"
+    )
+    val nodeKey        = "a" * 64
+    val nodeProperties = ujson.Obj("NAME" -> ujson.Str("file.c"))
+    val duplicateNode  =
+      ujson.Obj("key" -> ujson.Str(nodeKey), "label" -> ujson.Str("FILE"), "properties" -> nodeProperties)
+    val edge = ujson.Obj(
+      "dst"      -> ujson.Str(nodeKey),
+      "label"    -> ujson.Str("AST"),
+      "property" -> ujson.Null,
+      "src"      -> ujson.Str(nodeKey)
+    )
+    val graphValue = ujson.Obj("nodes" -> ujson.Arr(duplicateNode, duplicateNode), "edges" -> ujson.Arr(edge))
+    val comparable = SerializationGraphSupport.comparableGraph(graphValue)
+    require(comparable("nodes").arr.size == 2, "comparableGraph must preserve duplicate node records")
+    require(comparable("edges").arr.size == 1, "comparableGraph must preserve edges")
+    val conflictingProperties = ujson.Obj("NAME" -> ujson.Str("other.c"))
+    val conflictingNode       =
+      ujson.Obj("key" -> ujson.Str(nodeKey), "label" -> ujson.Str("FILE"), "properties" -> conflictingProperties)
+    val conflictingGraph = ujson.Obj("nodes" -> ujson.Arr(duplicateNode, conflictingNode), "edges" -> ujson.Arr(edge))
+    var rejected         = false
+    try SerializationGraphSupport.comparableGraph(conflictingGraph)
+    catch {
+      case _: IllegalArgumentException => rejected = true
+    }
+    require(rejected, "comparableGraph must reject conflicting duplicate node payloads")
   }
 
   def verifyDotRepresentations(cpg: Cpg): Unit = {

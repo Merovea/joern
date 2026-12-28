@@ -374,8 +374,8 @@ test('checkContract and conformance bundle wiring include new validators contrac
   assert.deepEqual(result.serializationCoverage, { covered: 8, total: 8, uncovered: [] });
   assert.deepEqual(result.consoleCoverage, { covered: 8, total: 8, uncovered: [] });
   const portConfig = readJson(ROOT, 'guardrails/contracts/port/config.json');
-  assert.equal(portConfig.layers.length, 11);
-  assert.deepEqual(portConfig.layers.map((layer) => layer.id), ['schema', 'behavior', 'cli', 'serialization', 'console', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model']);
+  assert.equal(portConfig.layers.length, 12);
+  assert.deepEqual(portConfig.layers.map((layer) => layer.id), ['schema', 'behavior', 'cli', 'serialization', 'console', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model', 'lean']);
   assert.deepEqual(portConfig.layers.find((layer) => layer.id === 'serialization').floors, { minFormats: 9, minInterchangeFormats: 8, minRoundTrips: 7 });
   assert.deepEqual(portConfig.layers.find((layer) => layer.id === 'console').floors, { minContracts: 8 });
   assert.deepEqual(portConfig.conformance.cli.counts, { probes: 21, commands: 25, workflows: 3 });

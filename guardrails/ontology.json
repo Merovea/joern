@@ -113,14 +113,14 @@
     },
     {
       "id": "chaos",
-      "unit": "dependency fault scenarios",
+      "unit": "dependency fault scenarios and runtime markers",
       "owner": "guardrails/chaos/scenarios.json",
       "mechanism": {
         "type": "test",
         "path": "guardrails/chaos/scenarios.json",
         "check": "guardrails/scripts/check-chaos.mjs"
       },
-      "invariant": "Workspace, loader, CPG, and network scenarios run their handlers and match expected degradation."
+      "invariant": "Workspace, loader, CPG, and network scenarios run their handlers, write fresh runtime markers, and satisfy suite and coverage floors."
     },
     {
       "id": "inventory",
@@ -209,7 +209,7 @@
     },
     {
       "id": "port-oracle",
-      "unit": "eleven local contract layers and provider-neutral bundle artifacts",
+      "unit": "twelve local contract layers and provider-neutral bundle artifacts",
       "owner": "guardrails/contracts/port/config.json",
       "mechanism": {
         "type": "script",
@@ -294,6 +294,17 @@
         "check": "guardrails/scripts/check-cli-serialization.mjs"
       },
       "invariant": "API, config, frontend server, plugin, REPL, script, server config and workspace expectations match committed contracts and local Scala markers."
+    },
+    {
+      "id": "lean-invariants",
+      "unit": "formal schema, snapshot and serialization invariants with observations and conformance corpus",
+      "owner": "guardrails/contracts/lean/invariants.json",
+      "mechanism": {
+        "type": "script",
+        "path": "guardrails/contracts/lean/invariants.json",
+        "check": "guardrails/scripts/check-lean.mjs"
+      },
+      "invariant": "Three shared invariants and four named theorems are kernel-checked, finite manifests from both producers and the conformance corpus pass the compiled checker, and proof statements, sources and corpus cases are base-ratcheted."
     }
   ]
 }

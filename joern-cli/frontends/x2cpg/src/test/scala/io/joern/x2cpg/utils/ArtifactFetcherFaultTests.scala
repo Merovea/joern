@@ -181,6 +181,14 @@ class ArtifactFetcherFaultTests extends AnyWordSpec with Matchers {
         testName should not be empty
         scenario("dependency").str shouldBe "network"
         handlers.getOrElse(handlerId, fail(s"missing network handler $handlerId"))()
+        GuardrailRuntimeReport.writeChaos(
+          root,
+          scenario("id").str,
+          scenario("dependency").str,
+          handlerId,
+          scenario("providers")("scala")("testClass").str,
+          testName
+        )
       }
       val mode = if (sys.env.get("GUARDRAILS_DST_NIGHTLY").contains("1")) "nightly" else "smoke"
       GuardrailRuntimeReport.writeDst(root, scenarioId, mode, Nil, executedRules.sorted, executedFaults.sorted)

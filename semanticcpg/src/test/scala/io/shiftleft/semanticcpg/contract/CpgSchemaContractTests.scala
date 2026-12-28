@@ -1,6 +1,7 @@
 package io.shiftleft.semanticcpg.contract
 
 import io.shiftleft.codepropertygraph.generated.{EdgeTypes, GraphSchema, Languages, NodeTypes, Operators, PropertyNames}
+import io.shiftleft.semanticcpg.guardrails.LeanObservationSupport
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -344,6 +345,35 @@ class CpgSchemaContractTests extends AnyWordSpec with Matchers {
       actual("propertyDefaults")("INDEX").num shouldBe -2
       actual("propertyDefaults")("ARGUMENT_INDEX").num shouldBe -1
       actual("propertyDefaults")("IS_EXTERNAL").bool shouldBe false
+      if (LeanObservationSupport.observeEnabled) {
+        LeanObservationSupport.writeContractManifest(
+          root,
+          "graph-schema.json",
+          "graph-schema",
+          "schema",
+          "contract",
+          "guardrails/contracts/cpg-schema.json",
+          ujson.read(Files.readString(contractPath, StandardCharsets.UTF_8))
+        )
+        val behaviorConfig = ujson.read(
+          Files.readString(root.resolve("guardrails/contracts/behavior/config.json"), StandardCharsets.UTF_8)
+        )
+        val fixtures = behaviorConfig("fixtures").arr.toList.sortBy(fixture => fixture("snapshot").str)
+        fixtures.foreach { fixture =>
+          val snapshotId   = fixture("id").str
+          val snapshotPath = fixture("snapshot").str
+          val snapshotData = ujson.read(Files.readString(root.resolve(snapshotPath), StandardCharsets.UTF_8))
+          LeanObservationSupport.writeContractManifest(
+            root,
+            s"behavior-snapshot-$snapshotId.json",
+            "behavior-snapshot",
+            s"behavior-snapshot/$snapshotId",
+            "contract",
+            snapshotPath,
+            snapshotData
+          )
+        }
+      }
     }
   }
 }

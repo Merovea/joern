@@ -68,11 +68,11 @@ function assertLayerFailure(result, layerId, messagePart, extraUncovered = []) {
   assert.equal(result.layers.find((layer) => layer.id === layerId).covered, false);
 }
 
-test('checkPortOracle passes repository manifest and reports eleven layers', () => {
+test('checkPortOracle passes repository manifest and reports twelve layers', () => {
   withPortTree((directory) => {
     const result = checkPortOracle(directory);
     assert.deepEqual(result.violations, []);
-    assert.equal(REQUIRED_PORT_LAYERS.length, 11);
+    assert.equal(REQUIRED_PORT_LAYERS.length, 12);
     assert.deepEqual(result.coverage, { covered: REQUIRED_PORT_LAYERS.length, total: REQUIRED_PORT_LAYERS.length, uncovered: [] });
     assert.deepEqual(result.layers, REQUIRED_PORT_LAYERS.map((id) => ({ id, covered: true })));
   });
@@ -105,6 +105,9 @@ test('checkPortOracle rejects malformed manifest, layer order, lowered floors an
       config.layers.find((layer) => layer.id === 'console').floors.minContracts = 7;
     }, 'port config layer console floor minContracts below absolute minimum 8');
     mutate((config) => {
+      config.layers.find((layer) => layer.id === 'lean').floors.minInvariants = 2;
+    }, 'port config layer lean floor minInvariants below absolute minimum 3');
+    mutate((config) => {
       config.layers = config.layers.filter((layer) => layer.id !== 'model');
     }, 'port config missing layer model');
     mutate((config) => {
@@ -133,7 +136,7 @@ test('checkPortOracle rejects malformed manifest, layer order, lowered floors an
   });
 });
 
-test('checkPortOracle rejects tampered schema, behavior, CLI, serialization, console, querydb, fuzz, mutation, dst, chaos and model artifact layers', () => {
+test('checkPortOracle rejects tampered schema, behavior, CLI, serialization, console, querydb, fuzz, mutation, dst, chaos, model and lean artifact layers', () => {
   withPortTree((directory) => {
     const runTamper = (rel, kind, mutate, layerId, messagePart, extraUncovered = []) => {
       const path = join(directory, ...rel.split('/'));
@@ -154,10 +157,10 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, serialization, con
     };
     runTamper('guardrails/contracts/cpg-schema.json', 'json', (value) => {
       value.cpgVersion = '0.0.0';
-    }, 'schema', 'cpg-schema cpgVersion 0.0.0 differs from build.sbt');
+    }, 'schema', 'cpg-schema cpgVersion 0.0.0 differs from build.sbt', ['lean']);
     runTamper('guardrails/contracts/behavior/snapshots/c2cpg.json', 'json', (value) => {
       value.version = 1;
-    }, 'behavior', 'snapshot c2cpg version must be 3', []);
+    }, 'behavior', 'snapshot c2cpg version must be 3', ['lean']);
     runTamper('guardrails/contracts/behavior/cli.json', 'json', (value) => {
       value.entries = value.entries.filter((entry) => entry.binary !== 'joern');
     }, 'cli', 'cli.json missing probe for inventory binary joern');
@@ -183,6 +186,9 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, serialization, con
       value.handlers.pop();
     }, 'chaos', 'unknown handler');
     runTamper('guardrails/model/WorkspaceLifecycle.tla', 'text', (value) => `${value}\nEXTRA\n`, 'model', 'differs from model-template generated text');
+    runTamper('guardrails/contracts/lean/invariants.json', 'json', (value) => {
+      value.invariants[0].theorems = [];
+    }, 'lean', 'lean invariant graph-schema mismatch');
     const schemaPath = join(directory, 'guardrails/contracts/cpg-schema.json');
     const originalSchema = readFileSync(schemaPath);
     try {
@@ -190,7 +196,7 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, serialization, con
       schema.nodeProperties.CALL = [];
       writeJson(schemaPath, schema);
       const structural = checkPortOracle(directory);
-      assert.deepEqual(structural.coverage.uncovered, ['behavior', 'querydb', 'schema']);
+      assert.deepEqual(structural.coverage.uncovered, ['behavior', 'lean', 'querydb', 'schema']);
       assert.equal(structural.violations.some((item) => item.includes('cpg-schema propertyTypes keys must equal nodeProperties property union')), true);
       assert.equal(structural.violations.some((item) => item.includes('node properties invalid')), true);
     } finally {
@@ -211,7 +217,8 @@ test('checkPortOracle rejects tampered schema, behavior, CLI, serialization, con
         mutation: { minMutants: 12, minScore: 80, minCoverage: 100 },
         dst: { minScenarios: 2, minSeeds: 4, minNightlySeeds: 8 },
         chaos: { minHandlers: 14, minScenarios: 14 },
-        model: { minFiles: 3 }
+        model: { minFiles: 3 },
+        lean: { minInvariants: 3, minTheorems: 4 }
       };
       for (const layer of config.layers) {
         for (const key of Object.keys(layer.floors)) layer.floors[key] = actuals[layer.id][key] + 1;

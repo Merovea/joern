@@ -44,6 +44,29 @@ object GuardrailRuntimeReport {
       )
     )
 
+  def writeChaos(
+    root: Path,
+    scenario: String,
+    dependency: String,
+    handler: String,
+    testClass: String,
+    testName: String
+  ): Unit =
+    write(
+      root,
+      "chaos",
+      scenario,
+      ujson.Obj(
+        "version"    -> 1,
+        "lane"       -> "chaos",
+        "scenario"   -> scenario,
+        "dependency" -> dependency,
+        "handler"    -> handler,
+        "testClass"  -> testClass,
+        "testName"   -> testName
+      )
+    )
+
   def writeDst(
     root: Path,
     scenario: String,
