@@ -248,6 +248,41 @@ function readChaosConfigFile(root, relativePath, label, violations) {
   }
 }
 
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validChaosConfig(config) {
+  if (!isPlainObject(config) || config.version !== 1 || !Array.isArray(config.handlers) || !Array.isArray(config.scenarios)) return false;
+  const handlerIds = new Set();
+  for (const handler of config.handlers) {
+    if (!isPlainObject(handler) || typeof handler.id !== 'string' || handler.id === '' ||
+      typeof handler.description !== 'string' || handler.description === '' || handlerIds.has(handler.id)) return false;
+    handlerIds.add(handler.id);
+  }
+  const scenarioIds = new Set();
+  for (const scenario of config.scenarios) {
+    if (!isPlainObject(scenario) || typeof scenario.id !== 'string' || scenario.id === '' || scenarioIds.has(scenario.id)) return false;
+    scenarioIds.add(scenario.id);
+    if (typeof scenario.dependency !== 'string' || scenario.dependency === '' ||
+      typeof scenario.handler !== 'string' || !handlerIds.has(scenario.handler)) return false;
+    const scala = isPlainObject(scenario.providers) && isPlainObject(scenario.providers.scala) ? scenario.providers.scala : null;
+    if (scala === null) return false;
+    if (['module', 'suiteClass', 'testClass', 'testName'].some((field) => typeof scala[field] !== 'string' || scala[field] === '')) return false;
+  }
+  return true;
+}
+
+function validChaosThresholds(thresholds) {
+  if (!isPlainObject(thresholds) || !isPlainObject(thresholds.chaos)) return false;
+  const requiredChaosKeys = Object.keys(CHAOS_ABSOLUTE_FLOORS);
+  if (requiredChaosKeys.some((key) => !Number.isInteger(thresholds.chaos[key]) || thresholds.chaos[key] < CHAOS_ABSOLUTE_FLOORS[key])) return false;
+  if (!isPlainObject(thresholds.testExecuted) || !isPlainObject(thresholds.testExecuted.suites)) return false;
+  return Object.values(thresholds.testExecuted.suites).every((entry) =>
+    isPlainObject(entry) && Number.isInteger(entry.minTests) && entry.minTests >= 0 &&
+    Number.isInteger(entry.maxSkipped) && entry.maxSkipped >= 0);
+}
+
 function failedChaosRun(root, config, thresholds, violations) {
   const uniqueViolations = [...new Set(violations)].sort();
   const configuredFloor = thresholds?.chaos?.minCoverage;
@@ -272,14 +307,17 @@ export function runChaos(root = ROOT, options = {}) {
   const violations = [];
   const config = readChaosConfigFile(root, 'guardrails/chaos/scenarios.json', 'config', violations);
   const thresholds = readChaosConfigFile(root, 'guardrails/thresholds.json', 'thresholds', violations);
-  const configValid = config !== null && typeof config === 'object' && !Array.isArray(config) &&
-    config.version === 1 && Array.isArray(config.handlers) && Array.isArray(config.scenarios);
+  const configValid = config !== null && validChaosConfig(config);
   if (config !== null && !configValid) violations.push('chaos config invalid');
-  const thresholdsValid = thresholds !== null && typeof thresholds === 'object' && !Array.isArray(thresholds) &&
-    thresholds.chaos !== null && typeof thresholds.chaos === 'object' && !Array.isArray(thresholds.chaos);
+  const thresholdsValid = thresholds !== null && validChaosThresholds(thresholds);
   if (thresholds !== null && !thresholdsValid) violations.push('chaos thresholds invalid');
   if (!configValid || !thresholdsValid) return failedChaosRun(root, config, thresholds, violations);
-  return evaluateChaos(root, config, thresholds, options);
+  try {
+    return evaluateChaos(root, config, thresholds, options);
+  } catch {
+    violations.push('chaos runtime evaluation failed');
+    return failedChaosRun(root, config, thresholds, violations);
+  }
 }
 
 cliMain(import.meta.url, () => {

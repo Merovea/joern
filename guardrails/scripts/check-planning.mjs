@@ -216,6 +216,7 @@ const PLANS = [
       '05a_implementation_readiness.md',
       '06_revision_review.md',
       '07_pr_readiness_review.md',
+      '08_confirmation_review.md',
       '00_consolidated_review_report.md'
     ]
   }

@@ -286,4 +286,48 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     assert.equal(result.summary.violations.includes('chaos thresholds invalid'), true);
     assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
   });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const summaryPath = join(directory, 'guardrails/reports/chaos/summary.json');
+    mkdirSync(join(directory, 'guardrails/reports/chaos/runtime'), { recursive: true });
+    writeFileSync(summaryPath, '{"version":1,"lane":"chaos","status":"passed","stale":true}\n', 'utf8');
+    const runtimeMarker = join(directory, 'guardrails/reports/chaos/runtime/sentinel.json');
+    writeFileSync(runtimeMarker, '{}\n', 'utf8');
+    writeFileSync(join(directory, 'guardrails/chaos/scenarios.json'), '{"version":1,"handlers":[],"scenarios":[null]}\n', 'utf8');
+    const result = runChaos(directory);
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('chaos config invalid'), true);
+    const writtenSummary = JSON.parse(readFileSync(summaryPath, 'utf8'));
+    assert.equal(writtenSummary.status, 'failed');
+    assert.equal(Object.hasOwn(writtenSummary, 'stale'), false);
+    assert.equal(existsSync(runtimeMarker), true);
+  });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const summaryPath = join(directory, 'guardrails/reports/chaos/summary.json');
+    mkdirSync(join(directory, 'guardrails/reports/chaos'), { recursive: true });
+    writeFileSync(summaryPath, '{"version":1,"lane":"chaos","status":"passed","stale":true}\n', 'utf8');
+    const configPath = join(directory, 'guardrails/chaos/scenarios.json');
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    config.handlers[0] = null;
+    writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+    const result = runChaos(directory);
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('chaos config invalid'), true);
+    assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
+  });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const summaryPath = join(directory, 'guardrails/reports/chaos/summary.json');
+    mkdirSync(join(directory, 'guardrails/reports/chaos'), { recursive: true });
+    writeFileSync(summaryPath, '{"version":1,"lane":"chaos","status":"passed","stale":true}\n', 'utf8');
+    const thresholdsPath = join(directory, 'guardrails/thresholds.json');
+    const thresholds = JSON.parse(readFileSync(thresholdsPath, 'utf8'));
+    thresholds.testExecuted.suites['io.joern.console.FaultInjectionTests'] = null;
+    writeFileSync(thresholdsPath, `${JSON.stringify(thresholds, null, 2)}\n`, 'utf8');
+    const result = runChaos(directory);
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('chaos thresholds invalid'), true);
+    assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
+  });
 });
