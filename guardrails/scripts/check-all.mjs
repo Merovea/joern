@@ -17,6 +17,7 @@ import { checkDifferentialContract } from './check-differential-lanes.mjs';
 import { checkDebt } from './check-debt.mjs';
 import { checkInventory } from './check-inventory.mjs';
 import { checkModelStatic } from './check-model.mjs';
+import { checkLean } from './check-lean.mjs';
 import { evaluateCoverageScore, writeCoverageSummary } from './check-coverage-score.mjs';
 
 export function checkEvidence(root) {
@@ -60,6 +61,7 @@ export function runFastChecks(root = ROOT, options = {}) {
     ['fuzz', () => checkFuzz(root)],
     ['dst', () => checkDst(root)],
     ['chaos', () => checkChaos(root)],
+    ['lean', () => checkLean(root, { baseRef })],
     ['mutation', () => checkMutation(root)],
     ['debt', () => checkDebt(root, { baseRef })],
     ['inventory', () => checkInventory(root, { baseRef })],

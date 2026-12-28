@@ -246,8 +246,13 @@ impl<'a> Parser<'a> {
             self.position += 1;
         }
         match self.bytes.get(self.position) {
-            Some(b'0') => self.position += 1,
-            Some(byte) if byte.is_ascii_digit() => {
+            Some(b'0') => {
+                self.position += 1;
+                if matches!(self.bytes.get(self.position), Some(b'0'..=b'9')) {
+                    return Err(self.error());
+                }
+            }
+            Some(b'1'..=b'9') => {
                 while self.position < self.bytes.len() && self.bytes[self.position].is_ascii_digit()
                 {
                     self.position += 1;
@@ -256,14 +261,6 @@ impl<'a> Parser<'a> {
             _ => return Err(self.error()),
         }
         if matches!(self.bytes.get(self.position), Some(b'.' | b'e' | b'E')) {
-            return Err(self.error());
-        }
-        if self.position == start
-            || self.text[start..self.position].starts_with("-0") && self.position - start > 2
-        {
-            return Err(self.error());
-        }
-        if self.text[start..self.position] == *"-0" {
             return Err(self.error());
         }
         let number = self.text[start..self.position]
@@ -375,4 +372,27 @@ pub fn parse_ordered_json(text: &str, relative: &str) -> Result<OrderedJson, Str
         return Err(format!("rust provider contract invalid JSON {relative}"));
     }
     Ok(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_ordered_json, OrderedJson};
+
+    #[test]
+    fn strict_integer_grammar_matches_shared_json_rules() {
+        assert!(parse_ordered_json("01", "leading-zero").is_err());
+        assert!(parse_ordered_json("-01", "negative-leading-zero").is_err());
+        assert!(parse_ordered_json("00", "double-zero").is_err());
+        assert!(parse_ordered_json("1.5", "float").is_err());
+        assert!(parse_ordered_json("-0", "negative-zero").is_ok());
+        assert_eq!(
+            parse_ordered_json("-0", "negative-zero").unwrap(),
+            OrderedJson::Number(0)
+        );
+        assert_eq!(
+            parse_ordered_json("9007199254740991", "safe-max").unwrap(),
+            OrderedJson::Number(9_007_199_254_740_991)
+        );
+        assert!(parse_ordered_json("9007199254740992", "unsafe-max").is_err());
+    }
 }

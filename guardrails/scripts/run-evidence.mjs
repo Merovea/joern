@@ -1,7 +1,7 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import process from 'node:process';
-import { cliMain, findJUnitReports, parseJUnitXml, readJson, ROOT, violationsToError } from './lib.mjs';
+import { cliMain, findJUnitReports, parseJUnitXml, readJson, ROOT, runProcess, violationsToError } from './lib.mjs';
 import { runSbtCommands } from './sbt-test.mjs';
 
 export function evaluateEvidence(reports, expected) {
@@ -29,14 +29,61 @@ export function evaluateEvidence(reports, expected) {
   return { violations, suites };
 }
 
-export function runEvidence(root = ROOT) {
+export function evidenceCommands(manifest) {
+  return (manifest.suites ?? []).map((suite) => `${suite.module}/testOnly ${suite.class}`);
+}
+
+export function targetJUnitReports(root, manifest) {
+  const targetClasses = new Set((manifest.suites ?? []).map((suite) => suite.class));
+  return findJUnitReports(root).filter((report) =>
+    parseJUnitXml(report.xml).some((suite) => targetClasses.has(suite.name))
+  );
+}
+
+export function clearEvidenceTargets(root, manifest) {
+  const targetClasses = new Set((manifest.suites ?? []).map((suite) => suite.class));
+  const removed = [];
+  for (const report of findJUnitReports(root)) {
+    if (parseJUnitXml(report.xml).some((suite) => targetClasses.has(suite.name))) {
+      rmSync(join(root, report.rel), { force: true });
+      removed.push(report.rel);
+    }
+  }
+  const observationDirectory = join(root, 'guardrails/reports/lean/observations/scala-oracle');
+  rmSync(observationDirectory, { recursive: true, force: true });
+  return removed;
+}
+
+export function resolveEvidenceCommit(root, options = {}) {
+  if (typeof options.commit === 'string') return /^[0-9a-f]{40}$/.test(options.commit) ? options.commit : '';
+  const runner = options.runProcess ?? runProcess;
+  const result = runner('git', ['rev-parse', 'HEAD'], { cwd: root, timeoutMs: options.timeoutMs ?? 30000 });
+  if (result.missing || result.timedOut || result.status !== 0) return '';
+  const commit = (result.stdout ?? '').trim();
+  return /^[0-9a-f]{40}$/.test(commit) ? commit : '';
+}
+
+export function runEvidence(root = ROOT, options = {}) {
   const manifest = readJson(root, 'guardrails/evidence.json');
-  const commands = (manifest.suites ?? []).map((suite) => `${suite.module}/testOnly ${suite.providers.scala.testOnly}`);
-  const result = runSbtCommands(root, commands, { timeoutMs: 1800000 });
-  const evidenceDir = join(root, 'guardrails', 'reports', 'evidence');
-  mkdirSync(evidenceDir, { recursive: true });
-  writeFileSync(join(evidenceDir, 'run.log'), `${result.stdout}\n${result.stderr}`, 'utf8');
   const violations = [];
+  const evidenceDir = join(root, 'guardrails/reports/evidence');
+  mkdirSync(evidenceDir, { recursive: true });
+  const commit = resolveEvidenceCommit(root, options);
+  if (commit === '') violations.push('evidence implementation commit unavailable');
+  clearEvidenceTargets(root, manifest);
+  const commands = evidenceCommands(manifest);
+  const env = {
+    ...(options.env ?? process.env),
+    GUARDRAILS_LEAN_OBSERVE: '1',
+    GUARDRAILS_IMPLEMENTATION_COMMIT: commit
+  };
+  const runner = options.runSbtCommands ?? runSbtCommands;
+  const result = runner(root, commands, {
+    uncached: true,
+    timeoutMs: options.timeoutMs ?? 900000,
+    env
+  });
+  writeFileSync(join(evidenceDir, 'run.log'), `${result.stdout ?? ''}\n${result.stderr ?? ''}`, 'utf8');
   if (result.missing) violations.push('sbt command not found');
   else if (result.timedOut) violations.push('sbt evidence run timed out');
   else if (result.status !== 0) violations.push(`sbt evidence run exited ${result.status}`);
@@ -49,7 +96,7 @@ export function runEvidence(root = ROOT) {
       if (xml !== undefined) writeFileSync(join(evidenceDir, basename(rel)), xml.xml, 'utf8');
     }
   }
-  return { violations, status: result.status };
+  return { violations: [...new Set(violations)].sort(), status: result.status, commit };
 }
 
 cliMain(import.meta.url, () => {

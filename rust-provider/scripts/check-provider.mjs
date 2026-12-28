@@ -1,8 +1,9 @@
 import process from 'node:process';
-import { cliMain, fileExists, readJson, readText, ROOT, violationsToError, writeJson } from '../../guardrails/scripts/lib.mjs';
+import { cliMain, fileExists, matchesAny, readJson, readText, ROOT, violationsToError, writeJson } from '../../guardrails/scripts/lib.mjs';
 import { parseWorkflowJobs, permissionsAreContentsReadOnly, validateWorkflowPins } from '../../guardrails/scripts/check-tooling.mjs';
 import { fieldKeysEqual, isPlainObject, isSafeRelativePath } from './provider-lib.mjs';
 import { validateLanes } from './provider-lanes.mjs';
+import { validateProviderChaosConfig } from './run-provider-chaos.mjs';
 
 const CONFIG_FIELDS = ['checkNamePrefix', 'checks', 'lanes', 'mergeGate', 'provider', 'version', 'workspace'];
 const CHECK_FIELDS = ['displayName', 'job', 'name', 'partition', 'workflow'];
@@ -10,32 +11,60 @@ const WORKFLOW_PATHS = { neutral: '.github/workflows/rust-provider.yml', deep: '
 export const REQUIRED_PATH_FILTERS = [
   'rust-provider/**',
   '.github/workflows/rust-provider*.yml',
-  'guardrails/contracts/cpg-schema.json',
-  'guardrails/contracts/behavior/**',
-  'guardrails/contracts/querydb/**',
-  'guardrails/contracts/serialization/**',
-  'guardrails/contracts/console/**',
-  'guardrails/contracts/cli/**',
-  'guardrails/contracts/port/config.json',
-  'guardrails/contracts/differential/**',
-  'guardrails/fuzz/**',
-  'guardrails/model/**',
-  'guardrails/statecharts/**',
-  'guardrails/ontology.json',
-  'guardrails/port-bar.json',
-  'guardrails/scripts/check-port-oracle.mjs',
-  'guardrails/scripts/check-port-parity.mjs',
-  'guardrails/scripts/check-cli-contract.mjs',
-  'guardrails/scripts/check-cli-serialization.mjs',
-  'guardrails/scripts/check_cli_contract.py',
-  'guardrails/scripts/check-querydb-oracle.mjs',
-  'guardrails/scripts/querydb-oracle-*.mjs',
-  'guardrails/scripts/check-behavior.mjs',
-  'guardrails/scripts/check-contract.mjs',
-  'guardrails/scripts/check-tooling.mjs',
-  'guardrails/scripts/lib.mjs',
-  'guardrails/scripts/mutation.mjs',
-  'guardrails/scripts/artifact-provenance.mjs'
+  'guardrails/**',
+  'build.sbt',
+  'project/**',
+  'testDistro.py',
+  'semanticcpg/**',
+  'console/**',
+  'macros/**',
+  'dataflowengineoss/**',
+  'joern-cli/**',
+  'querydb/**',
+  'linter-rules/**',
+  'integration-tests/**',
+  'docs/guardrails/**',
+  'package.json',
+  'package-lock.json',
+  'slopbuster.config.json',
+  'slopbuster.baseline.json'
+];
+const CLOSURE_PATHS = [
+  'joern-cli/src/test/scala/io/joern/joerncli/JoernExportTests.scala',
+  'joern-cli/frontends/c2cpg/src/test/scala/io/joern/c2cpg/guardrails/GuardrailBehaviorContractTests.scala',
+  'joern-cli/frontends/c2cpg/src/test/scala/io/joern/c2cpg/guardrails/GuardrailHostileSourceFuzzTests.scala',
+  'guardrails/fuzz/config.json',
+  'guardrails/mutation/config.json',
+  'guardrails/lean/JoernGuardrails/Serialization.lean',
+  'rust-provider/crates/joern-provider/src/lean.rs',
+  'guardrails/scripts/check-lean.mjs',
+  'docs/guardrails/README.md',
+  'package.json',
+  'slopbuster.config.json',
+  'semanticcpg/src/test/scala/io/shiftleft/semanticcpg/contract/CpgSchemaContractTests.scala',
+  'console/src/test/scala/io/joern/console/FaultInjectionTests.scala',
+  'build.sbt',
+  'project/Projects.scala',
+  'querydb/src/main/scala/io/joern/scanners/c/CopyLoops.scala',
+  'integration-tests/src/test/scala/io/joern/integrationtests/ExampleTests.scala'
+];
+const EXPECTED_EVIDENCE_REQUIRED_TESTS = [
+  'direct_json_bytes_match_node_oracle',
+  'evidence_manifest_conformance_hashes',
+  'exports_deterministic_candidate_bundle',
+  'ignores_decoy_oracle_bundle',
+  'lean_observations_match_shared_contract',
+  'rejects_dirty_or_unsafe_provenance',
+  'rejects_missing_extra_partial_artifacts_and_manifest_fields',
+  'rejects_unsupported_bundle_definitions_and_contract_versions',
+  'renders_behavior_config_transform',
+  'renders_behavior_fixture_expansion',
+  'renders_behavior_snapshot_expansion',
+  'renders_cli_fixture_expansion',
+  'renders_fuzz_config_transform',
+  'renders_identity_transform',
+  'renders_querydb_expected_expansion',
+  'renders_querydb_fixture_expansion'
 ];
 const ALLOWED_ACTIONS = new Set([
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
@@ -70,10 +99,18 @@ const JOB_SNIPPETS = [
     job: 'guardrails-evidence',
     runner: 'ubuntu-latest',
     snippets: [
+      'timeout-minutes: 120',
       'node rust-provider/scripts/run-provider-evidence.mjs',
+      'node rust-provider/scripts/run-provider-chaos.mjs',
+      'node guardrails/scripts/run-lean.mjs --scope rust-provider --observe-rust-provider --observations rust-provider/target/reports/lean/observations --report rust-provider/target/reports/lean/summary.json',
       'name: rust-provider-evidence-report',
       'path: rust-provider/target/reports/evidence/summary.json',
+      'name: rust-provider-chaos-report',
+      'path: rust-provider/target/reports/chaos/summary.json',
+      'name: rust-provider-lean-report',
+      'path: rust-provider/target/reports/lean/summary.json',
       'if-no-files-found: error',
+      'if: always()',
       'toolchain: 1.96.0'
     ]
   },
@@ -246,6 +283,22 @@ function workflowViolations(workflowKey, relative, root, violations) {
   for (const filter of REQUIRED_PATH_FILTERS) {
     if (!text.includes(`      - "${filter}"`)) pushUnique(violations, `provider workflow ${relative} missing path filter ${filter}`);
   }
+  const lines = text.split(/\r?\n/);
+  const pathsStart = lines.findIndex((line) => /^\s{4}paths:\s*$/.test(line));
+  const actualFilters = [];
+  if (pathsStart >= 0) {
+    for (let index = pathsStart + 1; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (line.trim() === '') continue;
+      const indent = line.length - line.trimStart().length;
+      if (indent <= 4) break;
+      const match = /^\s{6}- "([^"]+)"\s*$/.exec(line);
+      if (match !== null) actualFilters.push(match[1]);
+    }
+  }
+  if (JSON.stringify(actualFilters) !== JSON.stringify(REQUIRED_PATH_FILTERS)) {
+    pushUnique(violations, `provider workflow ${relative} path filters mismatch`);
+  }
   if (workflowKey === 'neutral') {
     if (!text.includes('group: rust-provider-${{ github.head_ref || github.ref }}') || !text.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}")) pushUnique(violations, `provider workflow ${relative} concurrency invalid`);
   } else {
@@ -288,13 +341,131 @@ function validateWorkflows(root, config, violations) {
       if (job.display !== check.displayName) pushUnique(violations, `provider workflow job ${check.job} display name mismatch`);
       if (expectedJobSnippets(workflowKey, check.job) === null) pushUnique(violations, `provider workflow job ${check.job} lacks validation contract`);
     }
+    if (workflowKey === 'neutral') {
+      const evidenceJob = parsedWorkflow.parsed.jobs.find((entry) => entry.key === 'guardrails-evidence');
+      if (evidenceJob !== undefined) {
+        const body = evidenceJob.body;
+        const orderedSteps = [
+          'node rust-provider/scripts/run-provider-evidence.mjs',
+          'node rust-provider/scripts/run-provider-chaos.mjs',
+          'node guardrails/scripts/run-lean.mjs --scope rust-provider --observe-rust-provider --observations rust-provider/target/reports/lean/observations --report rust-provider/target/reports/lean/summary.json'
+        ];
+        let previous = -1;
+        for (const step of orderedSteps) {
+          const position = body.indexOf(step);
+          if (position <= previous) pushUnique(violations, `provider workflow evidence step order invalid ${step}`);
+          previous = position;
+        }
+        for (const step of orderedSteps.slice(1)) {
+          const marker = `run: ${step}`;
+          const index = body.indexOf(marker);
+          if (index >= 0 && !body.slice(0, index).endsWith('if: always()\n        ')) {
+            pushUnique(violations, `provider workflow evidence step missing always condition: ${marker}`);
+          }
+        }
+        if (body.includes('if: always()\n        run: node rust-provider/scripts/run-provider-evidence.mjs')) {
+          pushUnique(violations, 'provider workflow evidence run-evidence must not be conditional');
+        }
+        const lines = body.split('\n');
+        for (let index = 0; index < lines.length; index += 1) {
+          if (!lines[index].includes('uses: actions/upload-artifact@')) continue;
+          if (index === 0 || lines[index - 1].trim() !== '- if: always()') {
+            pushUnique(violations, `provider workflow evidence upload missing always condition at step ${index}`);
+          }
+          const uploadBlock = lines.slice(index, Math.min(lines.length, index + 10)).join('\n');
+          if (!uploadBlock.includes('if-no-files-found: error')) {
+            pushUnique(violations, `provider workflow evidence upload may be skipped at step ${index}`);
+          }
+        }
+        if (!/timeout-minutes:\s*120\b/.test(body)) pushUnique(violations, 'provider workflow evidence timeout must be 120');
+      }
+    }
+  }
+}
+
+function validateEvidenceRequiredTests(root, violations) {
+  const relative = 'rust-provider/guardrails/evidence-lane.json';
+  if (!fileExists(root, relative)) return;
+  let evidence;
+  try {
+    evidence = readJson(root, relative);
+  } catch {
+    pushUnique(violations, 'provider evidence config invalid');
+    return;
+  }
+  const contractSuite = evidence.suites?.find((suite) => suite.id === 'provider-contract');
+  const tests = contractSuite?.requiredTests;
+  if (!Array.isArray(tests)) {
+    pushUnique(violations, 'provider evidence required test count invalid');
+    return;
+  }
+  if (tests.length !== 16) {
+    pushUnique(violations, 'provider evidence required test count invalid');
+  }
+  if (JSON.stringify(tests) !== JSON.stringify([...tests].sort())) {
+    pushUnique(violations, 'provider evidence required tests must be sorted');
+  }
+  if (!tests.includes('lean_observations_match_shared_contract')) {
+    pushUnique(violations, 'provider evidence required test missing lean_observations_match_shared_contract');
+  }
+  if (JSON.stringify(tests) !== JSON.stringify(EXPECTED_EVIDENCE_REQUIRED_TESTS)) {
+    pushUnique(violations, 'provider evidence required tests mismatch');
+  }
+  for (const expectedTest of EXPECTED_EVIDENCE_REQUIRED_TESTS) {
+    if (!tests.includes(expectedTest)) pushUnique(violations, `provider evidence required test missing ${expectedTest}`);
+  }
+  for (const actualTest of tests) {
+    if (!EXPECTED_EVIDENCE_REQUIRED_TESTS.includes(actualTest)) pushUnique(violations, `provider evidence required test unexpected ${actualTest}`);
+  }
+  if (tests.indexOf('lean_observations_match_shared_contract') !== 4) {
+    pushUnique(violations, 'provider evidence required test lean_observations_match_shared_contract position invalid');
+  }
+}
+
+function validateChaosConfig(root, violations) {
+  const relative = 'rust-provider/guardrails/chaos/scenarios.json';
+  if (!fileExists(root, relative)) {
+    pushUnique(violations, 'provider chaos config missing');
+    return;
+  }
+  let config;
+  try {
+    config = readJson(root, relative);
+  } catch {
+    pushUnique(violations, 'provider chaos config invalid');
+    return;
+  }
+  for (const violation of validateProviderChaosConfig(config)) pushUnique(violations, violation);
+  const testsPath = 'rust-provider/crates/joern-provider/tests/chaos.rs';
+  if (!fileExists(root, testsPath)) {
+    pushUnique(violations, 'provider chaos tests missing');
+    return;
+  }
+  const source = readText(root, testsPath);
+  for (const scenario of Array.isArray(config.scenarios) ? config.scenarios : []) {
+    const testName = scenario?.providers?.rust?.testName;
+    if (typeof testName === 'string' && !new RegExp(`fn\\s+${testName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\(`).test(source)) {
+      pushUnique(violations, `provider chaos test missing ${testName}`);
+    }
+  }
+  const runnerPath = 'rust-provider/scripts/run-provider-chaos.mjs';
+  if (fileExists(root, runnerPath)) {
+    const runner = readText(root, runnerPath);
+    for (const snippet of ['runProviderChaos', 'rust-provider/target/reports/chaos/summary.json', '--test-threads=1', '600000', '480000']) {
+      if (!runner.includes(snippet)) pushUnique(violations, `provider chaos runner missing snippet ${snippet}`);
+    }
+  }
+  for (const relativePath of CLOSURE_PATHS) {
+    if (!matchesAny(relativePath, REQUIRED_PATH_FILTERS)) pushUnique(violations, `provider path filter closure missing ${relativePath}`);
   }
 }
 
 function validateScripts(root, config, violations) {
-  for (const relative of ['rust-provider/scripts/check-provider.mjs', 'rust-provider/scripts/provider-lib.mjs', 'rust-provider/scripts/provider-lanes.mjs', 'rust-provider/scripts/run-provider-evidence.mjs', 'rust-provider/scripts/run-mutation.mjs', 'rust-provider/scripts/run-model.mjs', 'rust-provider/scripts/merge-gate.mjs']) {
+  for (const relative of ['rust-provider/scripts/check-provider.mjs', 'rust-provider/scripts/provider-lib.mjs', 'rust-provider/scripts/provider-lanes.mjs', 'rust-provider/scripts/run-provider-evidence.mjs', 'rust-provider/scripts/run-provider-chaos.mjs', 'rust-provider/scripts/run-mutation.mjs', 'rust-provider/scripts/run-model.mjs', 'rust-provider/scripts/merge-gate.mjs']) {
     if (!fileExists(root, relative)) pushUnique(violations, `provider script missing ${relative}`);
   }
+  validateEvidenceRequiredTests(root, violations);
+  validateChaosConfig(root, violations);
   const evidenceScript = fileExists(root, 'rust-provider/scripts/run-provider-evidence.mjs') ? readText(root, 'rust-provider/scripts/run-provider-evidence.mjs') : '';
   const comparator = config.lanes?.parity?.comparator;
   if (comparator !== 'guardrails/scripts/check-port-parity.mjs' || config.lanes?.parity?.oracleContract !== 'guardrails/contracts/port/config.json' || !evidenceScript.includes("'parity'") || !evidenceScript.includes("'comparator'") || !evidenceScript.includes('--candidate') || !evidenceScript.includes('--candidate-repo')) {

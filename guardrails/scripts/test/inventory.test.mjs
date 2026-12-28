@@ -266,7 +266,7 @@ test('nodeTestCoverage enforces exact per-file counts and aggregate sum', () => 
   withTemp((directory) => {
     const files = {};
     const names = [];
-    for (let index = 0; index < 24; index += 1) {
+    for (let index = 0; index < 25; index += 1) {
       const rel = `guardrails/scripts/test/sample-${index}.test.mjs`;
       const path = join(directory, rel);
       mkdirSync(join(path, '..'), { recursive: true });
@@ -274,10 +274,12 @@ test('nodeTestCoverage enforces exact per-file counts and aggregate sum', () => 
       files[rel] = { minCases: 6 };
       names.push(rel);
     }
-    const thresholds = { guardrailTests: { minFiles: 24, minCases: 144, files } };
+    const thresholds = { guardrailTests: { minFiles: 25, minCases: 150, files } };
     const passing = nodeTestCoverage(directory, names, thresholds);
     assert.deepEqual(passing.violations, []);
-    assert.equal(passing.covered, 24);
+    assert.equal(passing.covered, 25);
+    const lowered = nodeTestCoverage(directory, names, { guardrailTests: { minFiles: 24, minCases: 150, files } });
+    assert.equal(lowered.violations.some((item) => item.includes('minFiles must be integer >= 25')), true);
     writeFileSync(join(directory, names[0]), `${Array.from({ length: 7 }, (_, caseIndex) => `test('case ${caseIndex}', () => {});`).join('\n')}\n`, 'utf8');
     const changed = nodeTestCoverage(directory, names, thresholds);
     assert.equal(changed.violations.some((item) => item.includes('cases 7 differ from floor 6')), true);
@@ -294,8 +296,8 @@ test('closureCoverage rejects duplicate identities and missing checks', () => {
     writeFileSync(join(directory, 'artifact.txt'), 'artifact', 'utf8');
     writeFileSync(join(directory, 'check.mjs'), 'check', 'utf8');
     const closure = { artifact: 'artifact.txt', check: 'check.mjs' };
-    const thresholds = { inventory: { minClosures: 35 } };
-    const result = closureCoverage(directory, { closures: Array(35).fill(closure) }, thresholds);
+    const thresholds = { inventory: { minClosures: 39 } };
+    const result = closureCoverage(directory, { closures: Array(39).fill(closure) }, thresholds);
     assert.equal(result.violations.includes('duplicate closure identity artifact.txt::check.mjs'), true);
     assert.equal(result.covered, 1);
   });
@@ -408,5 +410,25 @@ test('checkInventory rejects frontend category downgrade against base and unknow
     assert.equal(result.violations.includes('frontend c2cpg cannot use binary category'), true);
     assert.equal(result.violations.includes('frontend php2cpg unknown category mystery'), true);
     assert.equal(result.violations.includes('guardrails/inventory.json changed frontends.c2cpg.category from source to binary against base'), true);
+  });
+});
+
+test('checkInventory ratchets lean and chaos thresholds', () => {
+  withTemp((directory) => {
+    copyRel(directory, ['guardrails/inventory.json', 'guardrails/thresholds.json', 'guardrails/ontology.json', 'project/Projects.scala']);
+    const git = (args) => runProcess('git', ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', ...args], { cwd: directory });
+    assert.equal(git(['init']).status, 0);
+    assert.equal(git(['add', '.']).status, 0);
+    assert.equal(git(['commit', '-m', 'base']).status, 0);
+    const thresholdsPath = join(directory, 'guardrails/thresholds.json');
+    const thresholds = JSON.parse(readFileSync(thresholdsPath, 'utf8'));
+    thresholds.lean.minTheorems = 3;
+    thresholds.chaos.minCoverage = 90;
+    thresholds.guardrailTests.minFiles = 24;
+    writeFileSync(thresholdsPath, JSON.stringify(thresholds, null, 2) + '\n', 'utf8');
+    const result = checkInventory(directory, { baseRef: 'HEAD' });
+    assert.equal(result.violations.includes('thresholds.lean.minTheorems lowered from 4 to 3'), true);
+    assert.equal(result.violations.includes('thresholds.chaos.minCoverage lowered from 100 to 90'), true);
+    assert.equal(result.violations.includes('thresholds.guardrailTests.minFiles lowered from 25 to 24'), true);
   });
 });

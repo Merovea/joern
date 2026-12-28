@@ -24,7 +24,7 @@ test('validateLiveDifferentialContract passes repository contract and ledger', (
   assert.deepEqual(readJsonFile(join(ROOT, 'guardrails/contracts/live-differential/divergences.json')), { version: 1, entries: [] });
   assertLiveLedgerIsolation();
   const checks = runFastChecks(ROOT);
-  assert.equal(checks.length, 19);
+  assert.equal(checks.length, 20);
   assert.deepEqual(checks.find((entry) => entry.name === 'live-differential').violations, []);
   const cli = runProcess(process.execPath, ['guardrails/scripts/check-live-differential.mjs', '--contract'], { cwd: ROOT });
   assert.equal(cli.status, 0, cli.stderr);

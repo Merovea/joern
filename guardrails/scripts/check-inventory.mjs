@@ -24,8 +24,8 @@ const FRAMEWORK_SCANNERS = new Set(['Crew.scala', 'QueryTags.scala', 'QueryLangE
 const FRONTEND_CATEGORIES = new Set(['source', 'bytecode', 'binary', 'framework']);
 const BINARY_FRONTENDS = new Set(['ghidra2cpg']);
 const FRAMEWORK_FRONTENDS = new Set(['x2cpg']);
-const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 35, minConcepts: 26, minBinaries: 21 };
-const NODE_TEST_FILES_MIN = 24;
+const ABSOLUTE_INVENTORY_FLOORS = { minProjects: 24, minClosures: 39, minConcepts: 27, minBinaries: 21 };
+const NODE_TEST_FILES_MIN = 25;
 const NODE_TEST_CASES_ABSOLUTE_MIN = 102;
 const NODE_TEST_PATTERN = /^\s*test\s*\(/gm;
 
@@ -470,7 +470,7 @@ function checkRatchet(root, baseRef, thresholds, inventory, violations) {
       violations.push('base thresholds.json is not valid JSON');
     }
     if (previous !== undefined) {
-      for (const key of ['testProjects', 'testFiles', 'guardrailTests', 'ontology', 'inventory', 'querydb', 'cli', 'coverage', 'fuzz', 'dst', 'model', 'coverageScore']) {
+      for (const key of ['testProjects', 'testFiles', 'guardrailTests', 'ontology', 'inventory', 'querydb', 'cli', 'coverage', 'fuzz', 'dst', 'model', 'coverageScore', 'lean', 'chaos']) {
         if (previous[key] !== undefined && thresholds[key] !== undefined) compareNumericFloors(previous[key], thresholds[key], `thresholds.${key}`, violations);
       }
       compareExecutedSuites(previous.testExecuted?.suites ?? {}, thresholds.testExecuted?.suites ?? {}, violations);

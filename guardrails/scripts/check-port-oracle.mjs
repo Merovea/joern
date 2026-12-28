@@ -11,13 +11,12 @@ import { checkDst } from './check-dst.mjs';
 import { checkChaos } from './check-chaos.mjs';
 import { checkMutation } from './check-mutation.mjs';
 import { checkModelStatic } from './check-model.mjs';
+import { checkLean } from './check-lean.mjs';
 
-export const REQUIRED_PORT_LAYERS = ['schema', 'behavior', 'cli', 'serialization', 'console', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model'];
+export const REQUIRED_PORT_LAYERS = ['schema', 'behavior', 'cli', 'serialization', 'console', 'querydb', 'fuzz', 'mutation', 'dst', 'chaos', 'model', 'lean'];
 
 export const PORT_ABSOLUTE_FLOORS = {
-  schema: {
-    minArtifacts: 1
-  },
+  schema: { minArtifacts: 1 },
   behavior: {
     minFixtures: 13,
     minDataflowFixtures: 13
@@ -64,7 +63,8 @@ export const PORT_ABSOLUTE_FLOORS = {
   },
   model: {
     minFiles: 3
-  }
+  },
+  lean: { minInvariants: 3, minTheorems: 4 }
 };
 
 const EXPECTED_LAYER_DEFINITIONS = {
@@ -78,7 +78,8 @@ const EXPECTED_LAYER_DEFINITIONS = {
   mutation: { validator: "mutation", files: ["guardrails/mutation/config.json"], floorKeys: ["minMutants","minScore","minCoverage"] },
   dst: { validator: "dst", files: ["guardrails/dst/config.json"], floorKeys: ["minScenarios","minSeeds","minNightlySeeds"] },
   chaos: { validator: "chaos", files: ["guardrails/chaos/scenarios.json"], floorKeys: ["minHandlers","minScenarios"] },
-  model: { validator: "model", files: ["guardrails/model/WorkspaceLifecycle.cfg","guardrails/model/WorkspaceLifecycle.tla","guardrails/statecharts/workspace-project.json"], floorKeys: ["minFiles"] }
+  model: { validator: "model", files: ["guardrails/model/WorkspaceLifecycle.cfg","guardrails/model/WorkspaceLifecycle.tla","guardrails/statecharts/workspace-project.json"], floorKeys: ["minFiles"] },
+  lean: { validator: "lean", files: ["guardrails/contracts/lean/invariants.json","guardrails/contracts/lean/conformance.json","guardrails/lean/lean-toolchain","guardrails/lean/pin.json","guardrails/lean/lakefile.lean","guardrails/lean/JoernGuardrails.lean"], floorKeys: ["minInvariants","minTheorems"] }
 };
 const EXPECTED_BUNDLE_ARTIFACTS = [
   {"id":"schema","oracle":"guardrails/contracts/cpg-schema.json","candidate":"cpg-schema.json","media":"json","transform":"identity"},
@@ -165,7 +166,8 @@ const LAYER_VALIDATORS = {
   mutation: (root) => checkMutation(root).violations,
   dst: (root) => checkDst(root).violations,
   chaos: (root) => checkChaos(root).violations,
-  model: (root) => checkModelStatic(root).violations
+  model: (root) => checkModelStatic(root).violations,
+  lean: (root) => checkLean(root).violations
 };
 
 const LAYER_ACTUAL_COUNTS = {
@@ -214,7 +216,12 @@ const LAYER_ACTUAL_COUNTS = {
     const config = readJson(root, 'guardrails/chaos/scenarios.json');
     return { minHandlers: (config.handlers ?? []).length, minScenarios: (config.scenarios ?? []).length };
   },
-  model: (root, layer) => ({ minFiles: layer.files.filter((file) => fileExists(root, file)).length })
+  model: (root, layer) => ({ minFiles: layer.files.filter((file) => fileExists(root, file)).length }),
+  lean: (root) => {
+    const registry = readJson(root, 'guardrails/contracts/lean/invariants.json');
+    const invariants = Array.isArray(registry.invariants) ? registry.invariants : [];
+    return { minInvariants: invariants.length, minTheorems: new Set(invariants.flatMap((entry) => (Array.isArray(entry.theorems) ? entry.theorems : []))).size };
+  }
 };
 
 function isPlainObject(value) {

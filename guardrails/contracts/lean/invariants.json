@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "observationManifestVersion": 1,
+  "toolchain": "leanprover/lean4:v4.37.1",
+  "invariants": [
+    {
+      "id": "graph-schema",
+      "theorems": [
+        "JoernGuardrails.Schema.checkSchema_iff"
+      ],
+      "producers": [
+        "scala-oracle",
+        "rust-provider"
+      ],
+      "runtimeProducers": []
+    },
+    {
+      "id": "behavior-snapshot",
+      "theorems": [
+        "JoernGuardrails.Snapshot.checkSnapshot_iff"
+      ],
+      "producers": [
+        "scala-oracle",
+        "rust-provider"
+      ],
+      "runtimeProducers": []
+    },
+    {
+      "id": "serialization-graph",
+      "theorems": [
+        "JoernGuardrails.Serialization.canonical_roundtrip_preserves_graph",
+        "JoernGuardrails.Serialization.projection_preserves_endpoints"
+      ],
+      "producers": [
+        "scala-oracle",
+        "rust-provider"
+      ],
+      "runtimeProducers": [
+        "scala-oracle"
+      ]
+    }
+  ],
+  "theoremSignatures": [
+    {
+      "name": "JoernGuardrails.Schema.checkSchema_iff",
+      "type": "(graphSchema : GraphSchema) -> checkSchema graphSchema = true <-> SchemaInvariant graphSchema"
+    },
+    {
+      "name": "JoernGuardrails.Snapshot.checkSnapshot_iff",
+      "type": "(graphSchema : GraphSchema) -> (snapshot : Snapshot) -> checkSnapshot graphSchema snapshot = true <-> SnapshotWellFormed graphSchema snapshot"
+    },
+    {
+      "name": "JoernGuardrails.Serialization.canonical_roundtrip_preserves_graph",
+      "type": "(graphRecord : GraphRecord) -> GraphRecordCanonical graphRecord -> decodeGraph (encodeGraph graphRecord) = some graphRecord"
+    },
+    {
+      "name": "JoernGuardrails.Serialization.projection_preserves_endpoints",
+      "type": "(normalization : Normalization) -> (graphRecord : GraphRecord) -> GraphEndpointClosed graphRecord -> Exists (fun projectedGraph : ProjectedGraph => projectGraph normalization graphRecord = some projectedGraph /\\ projectedGraph.nodeCount = graphRecord.nodes.length /\\ projectedGraph.edgeCount = graphRecord.edges.length /\\ projectedGraph.labelCounts = labelCounts graphRecord /\\ projectedGraph.edges.all (fun edge => decide (Membership.mem projectedGraph.nodePayloads edge.srcPayload) && decide (Membership.mem projectedGraph.nodePayloads edge.dstPayload)) = true)"
+    }
+  ],
+  "sources": [
+    {
+      "path": "guardrails/lean/lean-toolchain",
+      "sha256": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205"
+    },
+    {
+      "path": "guardrails/lean/pin.json",
+      "sha256": "4e1e237e9cd19b377b12d06df383cc26792e73e3cef38fbc0416ab70008059b9"
+    },
+    {
+      "path": "guardrails/lean/lakefile.lean",
+      "sha256": "a9adf351d8c6b3cb26c169c2a314b1f76c8585eaf81f8b41b3ef4e049f0d1d5a"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails.lean",
+      "sha256": "77ba9d97bd8f66fe55383aa650458cc1461d1a4426ecab17fe18972fc4f13659"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/Basic.lean",
+      "sha256": "a4c44574046e0c7be1cf8be19c51e2442e33bfc82ccbbb50c9a6b5d639b5ab3c"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/Schema.lean",
+      "sha256": "015aa8d0b1da213c083aba7bcca634025c76d76a8980879439d16820a0a2a5e2"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/Snapshot.lean",
+      "sha256": "570de6c38b82fe3c2fe63a03eb0dacc44e70c3b330f0c70399f0d4286006e25d"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/Serialization.lean",
+      "sha256": "4117489096db0988d906f20e648c1829edd2a758cd763eaa2888826ad59ed234"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/Main.lean",
+      "sha256": "f5bba2988f6790008410a56037dea76d57d406c97b11caa3139f75162615c512"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/Examples.lean",
+      "sha256": "69c3d3a1ea78d5bfc34c82507c238b13cc145fe515e389e7b72d0430aead8e52"
+    },
+    {
+      "path": "guardrails/lean/JoernGuardrails/CheckTheorems.lean",
+      "sha256": "55b1ca31e93e8403f11d9a8c255214fb7412c24066813830d7458678bc56941b"
+    }
+  ]
+}

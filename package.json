@@ -20,7 +20,9 @@
     "guardrails:model": "node guardrails/scripts/check-model.mjs",
     "guardrails:coverage-score": "node guardrails/scripts/check-coverage-score.mjs",
     "guardrails:coverage": "node guardrails/scripts/coverage.mjs --run",
-    "merge:check": "node guardrails/scripts/merge-gate.mjs"
+    "merge:check": "node guardrails/scripts/merge-gate.mjs",
+    "guardrails:chaos": "node guardrails/scripts/run-chaos.mjs",
+    "guardrails:lean": "node guardrails/scripts/run-lean.mjs"
   },
   "devDependencies": {
     "slopbuster": "0.2.0"

@@ -823,6 +823,22 @@
     {
       "artifact": "docs/plans/joern-rust-guardrails-integration.md",
       "check": "guardrails/scripts/check-planning.mjs"
+    },
+    {
+      "artifact": "guardrails/contracts/lean/invariants.json",
+      "check": "guardrails/scripts/check-lean.mjs"
+    },
+    {
+      "artifact": "guardrails/lean/JoernGuardrails.lean",
+      "check": "guardrails/scripts/run-lean.mjs"
+    },
+    {
+      "artifact": "guardrails/chaos/scenarios.json",
+      "check": "guardrails/scripts/run-chaos.mjs"
+    },
+    {
+      "artifact": "docs/plans/joern-rust-lean-chaos.md",
+      "check": "guardrails/scripts/check-planning.mjs"
     }
   ]
 }

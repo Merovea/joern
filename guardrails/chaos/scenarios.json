@@ -1,20 +1,62 @@
 {
   "version": 1,
   "handlers": [
-    { "id": "workspace-missing-input", "description": "Create a project from a missing input path and assert no workspace record appears." },
-    { "id": "workspace-delete-absent", "description": "Delete a project that is not present and assert a reported None without workspace mutation." },
-    { "id": "loader-returns-none", "description": "Open a project whose loader returns None and assert no open CPG remains." },
-    { "id": "loader-throws-open", "description": "Open a project whose loader throws a RuntimeException and assert the project stays closed." },
-    { "id": "loader-deletes-project-during-open", "description": "Let the loader delete the project being opened and assert openProject returns None with no record left." },
-    { "id": "cpg-bin-removed-before-open", "description": "Remove cpg.bin before openProject and assert it refuses to open with no active CPG." },
-    { "id": "corrupt-cpg", "description": "Write corrupt bytes to cpg.bin and assert opening the project reports failure rather than an active CPG." },
-    { "id": "http-404", "description": "Loopback artifact server returns 404 and ArtifactFetcher returns None." },
-    { "id": "http-429", "description": "Loopback artifact server returns 429 and ArtifactFetcher throws RetryableDownloadException." },
-    { "id": "http-500", "description": "Loopback artifact server returns 500 and ArtifactFetcher throws RetryableDownloadException." },
-    { "id": "http-503", "description": "Loopback artifact server returns 503 and ArtifactFetcher throws RetryableDownloadException." },
-    { "id": "wrong-hash", "description": "Loopback artifact server returns bytes with a wrong hash and ArtifactFetcher returns None without writing the target." },
-    { "id": "dropped-connection", "description": "Loopback server closes the connection mid-response and ArtifactFetcher reports an IOException." },
-    { "id": "refused-port", "description": "Connect to a closed loopback port and ArtifactFetcher reports an IOException or an ExecutionException wrapping IOException." }
+    {
+      "id": "workspace-missing-input",
+      "description": "Create a project from a missing input path and assert no workspace record appears."
+    },
+    {
+      "id": "workspace-delete-absent",
+      "description": "Delete a project that is not present and assert a reported None without workspace mutation."
+    },
+    {
+      "id": "loader-returns-none",
+      "description": "Open a project whose loader returns None and assert no open CPG remains."
+    },
+    {
+      "id": "loader-throws-open",
+      "description": "Open a project whose loader throws a RuntimeException and assert the project stays closed."
+    },
+    {
+      "id": "loader-deletes-project-during-open",
+      "description": "Let the loader delete the project being opened and assert openProject returns None with no record left."
+    },
+    {
+      "id": "cpg-bin-removed-before-open",
+      "description": "Remove cpg.bin before openProject and assert it refuses to open with no active CPG."
+    },
+    {
+      "id": "corrupt-cpg",
+      "description": "Write corrupt bytes to cpg.bin and assert opening the project reports failure rather than an active CPG."
+    },
+    {
+      "id": "http-404",
+      "description": "Loopback artifact server returns 404 and ArtifactFetcher returns None."
+    },
+    {
+      "id": "http-429",
+      "description": "Loopback artifact server returns 429 and ArtifactFetcher throws RetryableDownloadException."
+    },
+    {
+      "id": "http-500",
+      "description": "Loopback artifact server returns 500 and ArtifactFetcher throws RetryableDownloadException."
+    },
+    {
+      "id": "http-503",
+      "description": "Loopback artifact server returns 503 and ArtifactFetcher throws RetryableDownloadException."
+    },
+    {
+      "id": "wrong-hash",
+      "description": "Loopback artifact server returns bytes with a wrong hash and ArtifactFetcher returns None without writing the target."
+    },
+    {
+      "id": "dropped-connection",
+      "description": "Loopback server closes the connection mid-response and ArtifactFetcher reports an IOException."
+    },
+    {
+      "id": "refused-port",
+      "description": "Connect to a closed loopback port and ArtifactFetcher reports an IOException or an ExecutionException wrapping IOException."
+    }
   ],
   "scenarios": [
     {
@@ -27,7 +69,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "workspace-missing-input"
+          "testName": "workspace-missing-input",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -41,7 +85,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "workspace-delete-absent"
+          "testName": "workspace-delete-absent",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -55,7 +101,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "loader-returns-none"
+          "testName": "loader-returns-none",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -69,7 +117,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "loader-throws-open"
+          "testName": "loader-throws-open",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -83,7 +133,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "loader-deletes-project-during-open"
+          "testName": "loader-deletes-project-during-open",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -97,7 +149,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "cpg-bin-removed-before-open"
+          "testName": "cpg-bin-removed-before-open",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -111,7 +165,9 @@
         "scala": {
           "testClass": "FaultInjectionTests",
           "testPath": "console/src/test/scala/io/joern/console/FaultInjectionTests.scala",
-          "testName": "corrupt-cpg"
+          "testName": "corrupt-cpg",
+          "module": "console",
+          "suiteClass": "io.joern.console.FaultInjectionTests"
         }
       }
     },
@@ -125,7 +181,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "http-404"
+          "testName": "http-404",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     },
@@ -139,7 +197,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "http-429"
+          "testName": "http-429",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     },
@@ -153,7 +213,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "http-500"
+          "testName": "http-500",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     },
@@ -167,7 +229,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "http-503"
+          "testName": "http-503",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     },
@@ -181,7 +245,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "wrong-hash"
+          "testName": "wrong-hash",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     },
@@ -195,7 +261,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "dropped-connection"
+          "testName": "dropped-connection",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     },
@@ -209,7 +277,9 @@
         "scala": {
           "testClass": "ArtifactFetcherFaultTests",
           "testPath": "joern-cli/frontends/x2cpg/src/test/scala/io/joern/x2cpg/utils/ArtifactFetcherFaultTests.scala",
-          "testName": "refused-port"
+          "testName": "refused-port",
+          "module": "x2cpg",
+          "suiteClass": "io.joern.x2cpg.utils.ArtifactFetcherFaultTests"
         }
       }
     }

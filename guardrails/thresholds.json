@@ -6616,11 +6616,11 @@
     }
   },
   "guardrailTests": {
-    "minFiles": 24,
-    "minCases": 260,
+    "minFiles": 25,
+    "minCases": 288,
     "files": {
       "guardrails/scripts/test/chaos.test.mjs": {
-        "minCases": 3
+        "minCases": 10
       },
       "guardrails/scripts/test/cli-contract.test.mjs": {
         "minCases": 8
@@ -6653,7 +6653,10 @@
         "minCases": 12
       },
       "guardrails/scripts/test/inventory.test.mjs": {
-        "minCases": 19
+        "minCases": 20
+      },
+      "guardrails/scripts/test/lean.test.mjs": {
+        "minCases": 16
       },
       "guardrails/scripts/test/lib.test.mjs": {
         "minCases": 12
@@ -6674,7 +6677,7 @@
         "minCases": 4
       },
       "guardrails/scripts/test/planning.test.mjs": {
-        "minCases": 16
+        "minCases": 17
       },
       "guardrails/scripts/test/policy.test.mjs": {
         "minCases": 5
@@ -6689,16 +6692,16 @@
         "minCases": 7
       },
       "guardrails/scripts/test/tooling.test.mjs": {
-        "minCases": 12
+        "minCases": 15
       }
     }
   },
   "ontology": {
-    "minConcepts": 26
+    "minConcepts": 27
   },
   "inventory": {
     "minProjects": 24,
-    "minClosures": 35
+    "minClosures": 39
   },
   "querydb": {
     "minScanners": 37,
@@ -6838,5 +6841,19 @@
   },
   "debt": {
     "maxOpenDebt": 2
+  },
+  "lean": {
+    "minInvariants": 3,
+    "minTheorems": 4,
+    "minObservations": 31,
+    "minProviderObservations": 15,
+    "minConformanceCases": 24,
+    "minConformanceFamilies": 18
+  },
+  "chaos": {
+    "minHandlers": 14,
+    "minScenarios": 14,
+    "minRuntimeScenarios": 14,
+    "minCoverage": 100
   }
 }

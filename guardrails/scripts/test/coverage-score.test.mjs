@@ -33,16 +33,16 @@ test('guardrail coverage score passes with measured repository floors', () => {
   const expected = {
     projects: [24, 24],
     testFiles: [891, 892],
-    guardrailTests: [24, 24],
+    guardrailTests: [25, 25],
     behaviorFrontends: [13, 13],
-    portOracle: [11, 11],
+    portOracle: [12, 12],
     serializationFormats: [8, 8],
     consoleContracts: [8, 8],
     fuzzFrontends: [13, 13],
     cliProbes: [21, 22],
     querydbScanners: [37, 37],
-    closures: [35, 35],
-    ontology: [26, 26],
+    closures: [39, 39],
+    ontology: [27, 27],
     requiredDeepChecks: [6, 6]
   };
   for (const [id, [covered, total]] of Object.entries(expected)) {
@@ -125,12 +125,12 @@ test('standalone coverage-score CLI prints headline and canonical category lines
   assert.equal(result.stdout.includes('  querydbScanners: 37/37 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  testFiles: 891/892 99.8 / floor 99.8'), true);
   assert.equal(result.stdout.includes('  cliProbes: 21/22 95.4 / floor 95.4'), true);
-  assert.equal(result.stdout.includes('  portOracle: 11/11 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  portOracle: 12/12 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  serializationFormats: 8/8 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  consoleContracts: 8/8 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  guardrailTests: 24/24 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  closures: 35/35 100.0 / floor 100.0'), true);
-  assert.equal(result.stdout.includes('  ontology: 26/26 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  guardrailTests: 25/25 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  closures: 39/39 100.0 / floor 100.0'), true);
+  assert.equal(result.stdout.includes('  ontology: 27/27 100.0 / floor 100.0'), true);
   assert.equal(result.stdout.includes('  projects: 24/24 100.0 / floor 100.0'), true);
 });
 
@@ -154,7 +154,8 @@ test('category floor invariant requires every absolute and configured floor at l
 
 test('runFastChecks evaluates coverage-score and writes the summary artifact', () => {
   const results = runFastChecks(ROOT);
-  assert.equal(results.length, 19);
+  assert.equal(results.length, 20);
+  assert.equal(results.some((entry) => entry.name === 'lean'), true);
   const coverage = results.find((entry) => entry.name === 'coverage-score');
   assert.deepEqual(coverage.violations, []);
   assert.equal(coverage.summary.status, 'passed');

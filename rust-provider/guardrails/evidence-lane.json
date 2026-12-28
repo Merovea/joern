@@ -10,6 +10,7 @@
         "evidence_manifest_conformance_hashes",
         "exports_deterministic_candidate_bundle",
         "ignores_decoy_oracle_bundle",
+        "lean_observations_match_shared_contract",
         "rejects_dirty_or_unsafe_provenance",
         "rejects_missing_extra_partial_artifacts_and_manifest_fields",
         "rejects_unsupported_bundle_definitions_and_contract_versions",

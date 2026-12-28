@@ -3,14 +3,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
+  canonicalJson,
   compareNumericFloors,
   countTestCases,
   evaluateJUnit,
   fetchPinned,
   globToRegExp,
   matchesAny,
+  materializeConformanceCase,
   normalizeLf,
   parseJUnitXml,
+  parseStrictJson,
   quoteCmd,
   sha256Bytes,
   toPosix,
@@ -90,6 +93,22 @@ test('parseJUnitXml reports failures and errors', () => {
 test('sha256Bytes and normalizeLf are deterministic', () => {
   assert.equal(sha256Bytes(Buffer.from('abc')), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   assert.equal(normalizeLf('a\r\nb\r\n'), 'a\nb\n');
+  assert.equal(normalizeLf('a\r\nb\r\n'), 'a\nb\n');
+  assert.equal(normalizeLf('a\rb\r'), 'a\nb\n');
+  assert.equal(normalizeLf('a\nb'), 'a\nb');
+  assert.equal(normalizeLf('a\n\n\n'), 'a\n\n\n');
+  assert.equal(sha256Bytes(Buffer.from(normalizeLf('a\r\nb\r\n'), 'utf8')), sha256Bytes(Buffer.from('a\nb\n', 'utf8')));
+  assert.equal(sha256Bytes(Buffer.from(normalizeLf('a\rb\r'), 'utf8')), sha256Bytes(Buffer.from('a\nb\n', 'utf8')));
+  assert.equal(sha256Bytes(Buffer.from(normalizeLf('a\nb'), 'utf8')), sha256Bytes(Buffer.from('a\nb', 'utf8')));
+  assert.equal(sha256Bytes(Buffer.from(normalizeLf('a\n\n\n'), 'utf8')), sha256Bytes(Buffer.from('a\n\n\n', 'utf8')));
+  const schemaBase = 'guardrails/contracts/cpg-schema.json';
+  assert.equal(materializeConformanceCase(schemaBase, null), materializeConformanceCase(schemaBase, null));
+  const schemaText = materializeConformanceCase(schemaBase, 'schema-version-2');
+  assert.equal(parseStrictJson(schemaText).version, 2);
+  assert.equal(materializeConformanceCase(null, 'canonical-sorted-keys'), '{"b":2,"a":1}');
+  assert.equal(canonicalJson(parseStrictJson(materializeConformanceCase(null, 'canonical-sorted-keys'))), '{"a":1,"b":2}');
+  assert.throws(() => materializeConformanceCase('guardrails/contracts/cpg-schema.json', 'missing-mutation'));
+  assert.throws(() => materializeConformanceCase(null, 'schema-version-2'));
 });
 
 test('quoteCmd quotes spaces and quotes', () => {

@@ -1,9 +1,9 @@
-use crate::{bundle, dst, fuzz, model};
+use crate::{bundle, dst, fuzz, lean, model};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-const USAGE: &str = "usage: joern-provider export --source-root <dir> --output <dir> --candidate-repo <dir> --oracle-commit <40hex> | model-nightly --source-root <dir> --tlc-jar <file> --report <file> --tlc-log <file> | fuzz-nightly --config <file> --corpus <file> --report <file> --mode smoke|nightly | dst-nightly --config <file> --source-root <dir> --report <file> --mode smoke|nightly";
+const USAGE: &str = "usage: joern-provider export --source-root <dir> --output <dir> --candidate-repo <dir> --oracle-commit <40hex> | lean-observe --source-root <dir> --output <dir> --implementation-commit <40hex> | model-nightly --source-root <dir> --tlc-jar <file> --report <file> --tlc-log <file> | fuzz-nightly --config <file> --corpus <file> --report <file> --mode smoke|nightly | dst-nightly --config <file> --source-root <dir> --report <file> --mode smoke|nightly";
 
 fn parse_options(args: &[String], allowed: &[&str]) -> Result<BTreeMap<String, String>, String> {
     if !args.len().is_multiple_of(2) {
@@ -231,6 +231,32 @@ fn run_dst(args: &[String]) -> i32 {
     }
 }
 
+fn run_lean_observe(args: &[String]) -> i32 {
+    let allowed = ["--source-root", "--output", "--implementation-commit"];
+    let options = match parse_options(args, &allowed) {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("{error}");
+            return 2;
+        }
+    };
+    if let Err(error) = require(&options, &allowed) {
+        eprintln!("{error}");
+        return 2;
+    }
+    match lean::observe_lean(
+        Path::new(flag(&options, "--source-root")),
+        Path::new(flag(&options, "--output")),
+        flag(&options, "--implementation-commit"),
+    ) {
+        Ok(count) => {
+            println!("rust provider lean observations: {count} manifests");
+            0
+        }
+        Err(error) => print_error(&error),
+    }
+}
+
 pub fn run(args: &[String]) -> i32 {
     if args.is_empty() {
         eprintln!("{USAGE}");
@@ -238,6 +264,7 @@ pub fn run(args: &[String]) -> i32 {
     }
     match args[0].as_str() {
         "export" => run_export(&args[1..]),
+        "lean-observe" => run_lean_observe(&args[1..]),
         "model-nightly" => run_model(&args[1..]),
         "fuzz-nightly" => run_fuzz(&args[1..]),
         "dst-nightly" => run_dst(&args[1..]),
