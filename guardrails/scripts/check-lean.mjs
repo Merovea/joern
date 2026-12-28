@@ -24,8 +24,10 @@ import {
   EXPECTED_INVARIANTS,
   EXPECTED_LEAN_FILES,
   EXPECTED_PIN,
+  EXPECTED_ROOT_IMPORTS,
   EXPECTED_SCRIPTS,
   EXPECTED_SOURCE_PATHS,
+  EXPECTED_THEOREM_DECLARATIONS,
   EXPECTED_THEOREM_SIGNATURES,
   FORBIDDEN_LEAN_TOKENS,
   LAKEFILE_SNIPPETS,
@@ -146,14 +148,70 @@ function scanLeanSource(rel, source, violations) {
     }
     if (/[A-Za-z_]/.test(character)) {
       let token = '';
-      while (index < source.length && /[A-Za-z0-9_.']/ .test(source[index])) {
+      while (index < source.length && /[A-Za-z0-9_.']/.test(source[index])) {
         token += source[index];
         advance(source[index]);
       }
-      if (FORBIDDEN_LEAN_TOKENS.has(token)) violations.push(`${rel} contains forbidden Lean token ${token}`);
+      const forbidden = FORBIDDEN_LEAN_TOKENS.has(token) ||
+        token.split('.').some((segment) => FORBIDDEN_LEAN_TOKENS.has(segment));
+      if (forbidden) violations.push(`${rel} contains forbidden Lean token ${token}`);
       continue;
     }
     advance(character);
+  }
+}
+
+function declaredTheorems(source) {
+  const scopeStack = [];
+  const declarations = [];
+  const currentNamespace = () => scopeStack.filter((entry) => entry !== null).join('.');
+  for (const rawLine of source.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    const namespaceMatch = /^namespace\s+([A-Za-z_][\w.']*)$/.exec(line);
+    if (namespaceMatch !== null) { scopeStack.push(namespaceMatch[1]); continue; }
+    if (/^(?:mutual|section)(?:\s+[A-Za-z_][\w.']*)?$/.test(line)) {
+      scopeStack.push(null);
+      continue;
+    }
+    const endMatch = /^end(?:\s+([A-Za-z_][\w.']*))?$/.exec(line);
+    if (endMatch !== null) {
+      if (endMatch[1] !== undefined) {
+        const matchIndex = scopeStack.lastIndexOf(endMatch[1]);
+        if (matchIndex >= 0) scopeStack.splice(matchIndex);
+      } else if (scopeStack.length > 0) scopeStack.pop();
+      continue;
+    }
+    const theoremMatch = /^(?:private\s+|protected\s+)?theorem\s+([A-Za-z_][\w']*)\b/.exec(line);
+    if (theoremMatch !== null) declarations.push({ name: theoremMatch[1], namespace: currentNamespace() });
+  }
+  return declarations;
+}
+
+function validateTheoremNamespaces(root, violations) {
+  const declarationsByFile = new Map();
+  for (const expected of EXPECTED_THEOREM_DECLARATIONS) {
+    if (!fileExists(root, expected.rel)) continue;
+    if (!declarationsByFile.has(expected.rel)) declarationsByFile.set(expected.rel, declaredTheorems(readText(root, expected.rel)));
+    const matches = declarationsByFile.get(expected.rel).filter((entry) => entry.name === expected.name);
+    if (matches.length === 0) {
+      violations.push(`missing theorem ${expected.name} in ${expected.rel}`);
+      continue;
+    }
+    if (matches.length > 1) violations.push(`duplicate theorem ${expected.name} in ${expected.rel}`);
+    if (matches.some((entry) => entry.namespace !== expected.namespace)) {
+      violations.push(`theorem ${expected.name} in ${expected.rel} namespace mismatch`);
+    }
+  }
+}
+
+function validateRootImports(root, violations) {
+  const relativePath = 'guardrails/lean/JoernGuardrails.lean';
+  if (!fileExists(root, relativePath)) return;
+  const lines = normalizeLf(readText(root, relativePath)).split('\n').map((line) => line.trim()).filter((line) => line !== '');
+  const actualImports = lines.filter((line) => line.startsWith('import '));
+  if (JSON.stringify(actualImports) !== JSON.stringify(EXPECTED_ROOT_IMPORTS)) violations.push('root module imports mismatch');
+  for (const expectedImport of EXPECTED_ROOT_IMPORTS) {
+    if (!actualImports.includes(expectedImport)) violations.push(`root module missing ${expectedImport}`);
   }
 }
 
@@ -200,17 +258,8 @@ function validateLeanTree(root, violations) {
   for (const rel of EXPECTED_LEAN_FILES.filter((entry) => entry.endsWith('.lean'))) {
     if (fileExists(root, rel)) scanLeanSource(rel, readText(root, rel), violations);
   }
-  const theoremDeclarations = [
-    ['guardrails/lean/JoernGuardrails/Schema.lean', 'checkSchema_iff'],
-    ['guardrails/lean/JoernGuardrails/Snapshot.lean', 'checkSnapshot_iff'],
-    ['guardrails/lean/JoernGuardrails/Serialization.lean', 'canonical_roundtrip_preserves_graph'],
-    ['guardrails/lean/JoernGuardrails/Serialization.lean', 'projection_preserves_endpoints']
-  ];
-  for (const [rel, shortName] of theoremDeclarations) {
-    if (!fileExists(root, rel)) continue;
-    const source = readText(root, rel);
-    if (!new RegExp(`\\btheorem\\s+${shortName}\\b`).test(source)) violations.push(`missing theorem ${shortName} in ${rel}`);
-  }
+  validateTheoremNamespaces(root, violations);
+  validateRootImports(root, violations);
   if (fileExists(root, 'guardrails/lean/JoernGuardrails/CheckTheorems.lean')) {
     const source = readText(root, 'guardrails/lean/JoernGuardrails/CheckTheorems.lean');
     const assertions = [...source.matchAll(/example\s*:\s*([\s\S]*?)\s*:=/g)].map((match) => normalizeWhitespace(match[1]));
@@ -248,7 +297,7 @@ function validateThresholds(root, violations) {
 
 function validateInvariants(root, violations) {
   const invariants = readStrictContract(root, 'guardrails/contracts/lean/invariants.json', violations);
-  if (invariants === null) return { checks: 0, theoremCount: 0 };
+  if (invariants === null) return { checks: 0, theoremCount: 0, invariants: null };
   if (!keysExact(invariants, ['version', 'observationManifestVersion', 'toolchain', 'invariants', 'theoremSignatures', 'sources'])) {
     violations.push('lean invariants schema mismatch');
   }
@@ -351,9 +400,9 @@ function validateConformanceIdentity(entry, ids, previousId, families, violation
   else families.add(entry.family);
   if (!REQUIRED_KINDS.has(entry.kind)) violations.push(`conformance case ${entry.id} unknown kind ${entry.kind}`);
   if (entry.agreement !== 'shared' && entry.agreement !== 'lean-only') violations.push(`conformance case ${entry.id} invalid agreement ${String(entry.agreement)}`);
-  if (entry.agreement === 'shared' && (NORMALIZATION_FAMILIES.has(entry.family) || LEAN_ONLY_MUTATIONS.has(entry.mutation) || entry.kind === 'serialization-runtime')) {
-    violations.push(`conformance case ${entry.id} lean-only clause marked shared`);
-  }
+  const leanOnlyClause = NORMALIZATION_FAMILIES.has(entry.family) || LEAN_ONLY_MUTATIONS.has(entry.mutation) || entry.kind === 'serialization-runtime';
+  if (entry.agreement === 'shared' && leanOnlyClause) violations.push(`conformance case ${entry.id} lean-only clause marked shared`);
+  if (entry.agreement === 'lean-only' && !leanOnlyClause) violations.push(`conformance case ${entry.id} shared clause marked lean-only`);
   return previousId;
 }
 
@@ -441,29 +490,32 @@ function validateConformance(root, thresholds, violations) {
 
 function validateBaseRatchet(root, baseRef, invariants, conformance, violations) {
   if (typeof baseRef !== 'string' || baseRef === '') return;
-  if (!gitRefExists(root, baseRef)) {
-    violations.push(`base ref ${baseRef} is not available`);
-    return;
-  }
+  if (!gitRefExists(root, baseRef)) { violations.push(`base ref ${baseRef} is not available`); return; }
   const baseInvariantsText = gitFileAt(root, baseRef, 'guardrails/contracts/lean/invariants.json');
   if (baseInvariantsText !== null) {
     try {
       const previous = parseStrictJson(normalizeLf(baseInvariantsText), 'base invariants.json', { errorLabel: 'base lean invariants invalid JSON' });
-      if (invariants !== null) {
-        for (const previousInvariant of previous.invariants ?? []) {
-          const current = (invariants.invariants ?? []).find((entry) => entry.id === previousInvariant.id);
-          if (current === undefined) violations.push(`lean invariant ${previousInvariant.id} removed against base`);
-          else if (!deepEqual(current, previousInvariant)) violations.push(`lean invariant ${previousInvariant.id} changed against base`);
+      if (invariants !== null && typeof invariants === 'object' && !Array.isArray(invariants)) {
+        if (Array.isArray(invariants.invariants)) {
+          for (const previousInvariant of previous.invariants ?? []) {
+            const current = invariants.invariants.find((entry) => entry.id === previousInvariant.id);
+            if (current === undefined) violations.push(`lean invariant ${previousInvariant.id} removed against base`);
+            else if (!deepEqual(current, previousInvariant)) violations.push(`lean invariant ${previousInvariant.id} changed against base`);
+          }
         }
-        for (const previousSignature of previous.theoremSignatures ?? []) {
-          const current = (invariants.theoremSignatures ?? []).find((entry) => entry.name === previousSignature.name);
-          if (current === undefined) violations.push(`lean theoremSignature ${previousSignature.name} removed against base`);
-          else if (current.type !== previousSignature.type) violations.push(`lean theoremSignature ${previousSignature.name} changed against base`);
+        if (Array.isArray(invariants.theoremSignatures)) {
+          for (const previousSignature of previous.theoremSignatures ?? []) {
+            const current = invariants.theoremSignatures.find((entry) => entry.name === previousSignature.name);
+            if (current === undefined) violations.push(`lean theoremSignature ${previousSignature.name} removed against base`);
+            else if (current.type !== previousSignature.type) violations.push(`lean theoremSignature ${previousSignature.name} changed against base`);
+          }
         }
-        for (const previousSource of previous.sources ?? []) {
-          const current = (invariants.sources ?? []).find((entry) => entry.path === previousSource.path);
-          if (current === undefined) violations.push(`lean source ${previousSource.path} removed against base`);
-          else if (current.sha256 !== previousSource.sha256) violations.push(`lean source ${previousSource.path} hash changed against base`);
+        if (Array.isArray(invariants.sources)) {
+          for (const previousSource of previous.sources ?? []) {
+            const current = invariants.sources.find((entry) => entry.path === previousSource.path);
+            if (current === undefined) violations.push(`lean source ${previousSource.path} removed against base`);
+            else if (current.sha256 !== previousSource.sha256) violations.push(`lean source ${previousSource.path} hash changed against base`);
+          }
         }
       }
     } catch {

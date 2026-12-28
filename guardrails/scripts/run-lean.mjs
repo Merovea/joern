@@ -32,6 +32,7 @@ import {
   runConformanceExecutable,
   writeCheckInput
 } from './lean-checker.mjs';
+import { ABSOLUTE_THRESHOLDS, REQUIRED_FAMILIES, THRESHOLD_KEYS } from './lean-schema.mjs';
 
 export { DEFAULT_TIMEOUTS, evaluateSharedNodeAgreement, extractZipArchive };
 
@@ -60,18 +61,18 @@ function computeSpecSha256(root, violations) {
   const conformanceRelative = 'guardrails/contracts/lean/conformance.json';
   if (!fileExists(root, invariantsRelative) || !fileExists(root, conformanceRelative)) {
     violations.push('lean spec unreadable');
-    return '';
+    return { specSha256: '', invariants: null };
   }
   let invariants;
   try {
     invariants = parseStrictJson(readText(root, invariantsRelative), invariantsRelative, { errorLabel: 'lean spec invalid JSON' });
   } catch {
     violations.push('lean spec unreadable');
-    return '';
+    return { specSha256: '', invariants: null };
   }
   if (!Array.isArray(invariants.sources)) {
     violations.push('lean spec unreadable');
-    return '';
+    return { specSha256: '', invariants: null };
   }
   const paths = [
     invariantsRelative,
@@ -80,23 +81,76 @@ function computeSpecSha256(root, violations) {
   ];
   if (paths.length !== 13) {
     violations.push('lean spec unreadable');
-    return '';
+    return { specSha256: '', invariants: null };
   }
   const lines = [];
   for (const relativePath of paths) {
     if (!fileExists(root, relativePath)) {
       violations.push(`lean spec file unreadable ${relativePath}`);
-      return '';
+      return { specSha256: '', invariants: null };
     }
     try {
       lines.push(`${fileLfSha256(root, relativePath)} ${relativePath}`);
     } catch {
       violations.push(`lean spec file unreadable ${relativePath}`);
-      return '';
+      return { specSha256: '', invariants: null };
     }
   }
   lines.sort();
-  return sha256Bytes(Buffer.from(`${lines.join('\n')}\n`, 'utf8'));
+  return { specSha256: sha256Bytes(Buffer.from(`${lines.join('\n')}\n`, 'utf8')), invariants };
+}
+
+function readLeanThresholds(root, violations) {
+  const relativePath = 'guardrails/thresholds.json';
+  if (!fileExists(root, relativePath)) {
+    violations.push('lean thresholds missing');
+    return null;
+  }
+  let parsed;
+  try {
+    parsed = parseStrictJson(readText(root, relativePath), relativePath, {
+      allowFloats: true,
+      errorLabel: 'lean thresholds invalid JSON'
+    });
+  } catch {
+    violations.push('lean thresholds invalid JSON');
+    return null;
+  }
+  const leanThresholds = parsed?.lean;
+  if (leanThresholds === null || typeof leanThresholds !== 'object' || Array.isArray(leanThresholds)) {
+    violations.push('lean thresholds invalid');
+    return null;
+  }
+  const keys = Object.keys(leanThresholds).sort();
+  if (JSON.stringify(keys) !== JSON.stringify([...THRESHOLD_KEYS].sort()) ||
+    THRESHOLD_KEYS.some((key) => !Number.isInteger(leanThresholds[key]) || leanThresholds[key] < ABSOLUTE_THRESHOLDS[key])) {
+    violations.push('lean thresholds invalid');
+    return null;
+  }
+  return leanThresholds;
+}
+
+function contractCounts(invariants) {
+  const entries = Array.isArray(invariants?.invariants) ? invariants.invariants : [];
+  const theoremNames = new Set(entries.flatMap((entry) => (Array.isArray(entry.theorems) ? entry.theorems : [])));
+  return { invariants: entries.length, theorems: theoremNames.size };
+}
+
+function enforceLeanFloors(scope, thresholds, invariants, manifests, materialized, violations) {
+  if (thresholds === null) return;
+  const counts = contractCounts(invariants);
+  if (counts.invariants < thresholds.minInvariants) violations.push(`lean invariants ${counts.invariants} below floor ${thresholds.minInvariants}`);
+  if (counts.theorems < thresholds.minTheorems) violations.push(`lean theorems ${counts.theorems} below floor ${thresholds.minTheorems}`);
+  const observationFloor = scope === 'rust-provider' ? thresholds.minProviderObservations : thresholds.minObservations;
+  if (manifests.length < observationFloor) violations.push(`lean observations ${manifests.length} below floor ${observationFloor}`);
+  if (materialized === null) return;
+  const cases = Array.isArray(materialized.conformance?.cases) ? materialized.conformance.cases : [];
+  const families = new Set(cases.map((entry) => entry.family).filter((family) => typeof family === 'string'));
+  if (cases.length < thresholds.minConformanceCases) violations.push(`lean conformance cases ${cases.length} below floor ${thresholds.minConformanceCases}`);
+  if (families.size < thresholds.minConformanceFamilies) violations.push(`lean conformance families ${families.size} below floor ${thresholds.minConformanceFamilies}`);
+  for (const family of REQUIRED_FAMILIES) {
+    if (!families.has(family)) violations.push(`lean conformance missing required family ${family}`);
+  }
 }
 
 async function resolveCommit(root, options, runner, violations) {
@@ -120,27 +174,34 @@ async function resolveCommit(root, options, runner, violations) {
 
 function parseAxiomOutput(output, violations) {
   const found = new Map();
+  const recordTheorem = (theoremName, axioms) => {
+    if (found.has(theoremName)) {
+      violations.push(`lean theorem axiom check duplicate ${theoremName}`);
+      return;
+    }
+    found.set(theoremName, axioms);
+  };
   const blockPattern = /'([^']+)'\s+depends on axioms:\s*\[([\s\S]*?)\]/g;
   let match = blockPattern.exec(output);
   while (match !== null) {
     const axioms = match[2].split(',').map((entry) => entry.trim()).filter((entry) => entry !== '');
-    found.set(match[1], axioms);
+    recordTheorem(match[1], axioms);
     match = blockPattern.exec(output);
   }
   const noAxiomPattern = /'([^']+)'\s+does not depend on any axioms/g;
   let noAxiomMatch = noAxiomPattern.exec(output);
   while (noAxiomMatch !== null) {
-    found.set(noAxiomMatch[1], []);
+    recordTheorem(noAxiomMatch[1], []);
     noAxiomMatch = noAxiomPattern.exec(output);
   }
-  for (const theoremName of THEOREM_NAMES) {
-    if (!found.has(theoremName)) {
-      violations.push(`lean theorem axiom check missing ${theoremName}`);
-      continue;
-    }
-    for (const axiomName of found.get(theoremName)) {
+  for (const [theoremName, axioms] of found) {
+    if (!THEOREM_NAMES.includes(theoremName)) violations.push(`lean theorem axiom check unexpected ${theoremName}`);
+    for (const axiomName of axioms) {
       if (!ALLOWED_AXIOMS.has(axiomName)) violations.push(`lean theorem axiom disallowed ${theoremName} ${axiomName}`);
     }
+  }
+  for (const theoremName of THEOREM_NAMES) {
+    if (!found.has(theoremName)) violations.push(`lean theorem axiom check missing ${theoremName}`);
   }
   if (output.includes('sorryAx') || output.includes('Lean.ofReduceBool') || output.includes('trustCompiler')) {
     violations.push('lean theorem axioms contain forbidden trust axiom');
@@ -239,7 +300,9 @@ export async function runLean(root = ROOT, options = {}) {
   const reportPath = resolve(root, options.report ?? defaultReportRelative(scope));
   const runner = options.runProcess ?? defaultRunProcess;
   const observationsRoot = resolve(root, options.observations ?? defaultObservationsRelative(scope));
-  const specSha256 = computeSpecSha256(root, violations);
+  const thresholds = readLeanThresholds(root, violations);
+  const spec = computeSpecSha256(root, violations);
+  const specSha256 = spec.specSha256;
   const commit = await resolveCommit(root, options, runner, violations);
   const counters = { observationsChecked: 0, conformanceCases: 0, conformancePassed: 0 };
   const buildSummary = () => {
@@ -293,6 +356,7 @@ export async function runLean(root = ROOT, options = {}) {
     counters.conformanceCases = conformanceResult.cases;
     counters.conformancePassed = conformanceResult.passed;
   }
+  enforceLeanFloors(scope, thresholds, spec.invariants, manifests, materialized, violations);
   return buildSummary();
 }
 

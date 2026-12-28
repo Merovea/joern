@@ -319,20 +319,14 @@ def graphEdgePropertyAllowedBool (graphSchema : GraphSchema) (edge : GraphEdge) 
       | none => false
       | some value => isScalarJ value
 
-def endpointMetadataUsableBool (graphSchema : GraphSchema) : Bool :=
-  graphSchema.edgeEndpoints.source == "GraphSchema neighboraccessors" &&
-    graphSchema.edgeEndpoints.edges.all (fun entry => !entry.2.pairs.isEmpty)
-
 def graphEdgeEndpointAllowedBool (graphSchema : GraphSchema) (nodes : List GraphNode) (edge : GraphEdge) : Bool :=
-  if !endpointMetadataUsableBool graphSchema then true
-  else
-    match lookupEdgeEndpointEntry graphSchema edge.label with
-    | none => true
-    | some metadata =>
-        match lookupGraphNodeByKey nodes edge.src, lookupGraphNodeByKey nodes edge.dst with
-        | some sourceNode, some targetNode =>
-            metadata.pairs.any (fun pair => pair.source == sourceNode.label && pair.target == targetNode.label)
-        | _, _ => true
+  match lookupEdgeEndpointEntry graphSchema edge.label with
+  | none => true
+  | some metadata =>
+      match lookupGraphNodeByKey nodes edge.src, lookupGraphNodeByKey nodes edge.dst with
+      | some sourceNode, some targetNode =>
+          metadata.pairs.any (fun pair => pair.source == sourceNode.label && pair.target == targetNode.label)
+      | _, _ => true
 
 def graphEdgeWellFormedBool (graphSchema : GraphSchema) (graphRecord : GraphRecord) (edge : GraphEdge) : Bool :=
   graphEdgePropertyAllowedBool graphSchema edge &&

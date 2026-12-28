@@ -30,6 +30,40 @@ function reverseKeys(value) {
   return result;
 }
 
+function countsOfRecords(records) {
+  const counts = {};
+  for (const record of records) {
+    const label = typeof record?.label === 'string' ? record.label : '';
+    counts[label] = (counts[label] ?? 0) + 1;
+  }
+  return sortedObject(counts);
+}
+function compareCanonical(leftValue, rightValue) {
+  const leftText = canonicalJson(leftValue);
+  const rightText = canonicalJson(rightValue);
+  return leftText < rightText ? -1 : leftText > rightText ? 1 : 0;
+}
+function sortGraphNodes(graph) {
+  graph.nodes.sort((leftNode, rightNode) => compareCanonical(
+    { label: leftNode.label, properties: leftNode.properties },
+    { label: rightNode.label, properties: rightNode.properties }
+  ));
+}
+
+function sortGraphEdges(graph) {
+  graph.edges.sort((leftEdge, rightEdge) => compareCanonical(leftEdge, rightEdge));
+}
+
+function refreshSerializationDerived(contract) {
+  const graph = contract.graph;
+  graph.nodeCounts = countsOfRecords(graph.nodes);
+  graph.edgeCounts = countsOfRecords(graph.edges);
+  contract.graphDigest = sha256Bytes(Buffer.from(canonicalJson({ nodes: graph.nodes, edges: graph.edges }), 'utf8'));
+  contract.nodeCount = graph.nodes.length; contract.edgeCount = graph.edges.length;
+  contract.nodeLabelCounts = cloneJson(graph.nodeCounts); contract.edgeLabelCounts = cloneJson(graph.edgeCounts);
+  return contract;
+}
+
 function runtimeGraph(graph) {
   return { nodes: cloneJson(graph.nodes), edges: cloneJson(graph.edges) };
 }
@@ -391,6 +425,10 @@ export const CONFORMANCE_MUTATIONS = {
     value.edgeEndpoints.edges[label].pairs[0].cardinalityIn = 'invalid';
     return value;
   },
+  'schema-edge-endpoints-malformed': (base) => {
+    const value = cloneJson(base); const label = Object.keys(value.edgeEndpoints.edges)[0]; value.edgeEndpoints.edges[label] = { pairs: [] };
+    return value;
+  },
   'schema-tag-node-pair-valid': (base) => {
     const value = cloneJson(base);
     value.nodeProperties.TAG_NODE_PAIR = ['NAME'];
@@ -461,7 +499,35 @@ export const CONFORMANCE_MUTATIONS = {
         break;
       }
     }
-    return value;
+    return refreshSerializationDerived(value);
+  },
+  'serialization-unsorted-edges': (base) => {
+    const value = cloneJson(base);
+    for (let index = 0; index + 1 < value.graph.edges.length; index += 1) {
+      if (canonicalJson(value.graph.edges[index]) !== canonicalJson(value.graph.edges[index + 1])) {
+        const temporary = value.graph.edges[index];
+        value.graph.edges[index] = value.graph.edges[index + 1];
+        value.graph.edges[index + 1] = temporary;
+        break;
+      }
+    }
+    return refreshSerializationDerived(value);
+  },
+  'serialization-disallowed-endpoint-pair': (base) => {
+    const value = cloneJson(base);
+    const labelByKey = new Map(value.graph.nodes.map((node) => [node.key, node.label]));
+    const candidate = value.graph.nodes.find((node) => node.label === 'BINDING');
+    const edge = value.graph.edges.find((entry) => entry.label === 'AST' && labelByKey.get(entry.src) === 'METHOD' && labelByKey.get(entry.dst) === 'BLOCK');
+    if (candidate !== undefined && edge !== undefined) edge.dst = candidate.key;
+    sortGraphEdges(value.graph);
+    return refreshSerializationDerived(value);
+  },
+  'serialization-empty-node-label': (base) => {
+    const value = cloneJson(base);
+    const node = value.graph.nodes.find((entry) => entry.label === 'META_DATA');
+    if (node !== undefined) { node.label = ''; node.key = sha256Bytes(Buffer.from(canonicalJson({ label: node.label, properties: node.properties }), 'utf8')); }
+    sortGraphNodes(value.graph);
+    return refreshSerializationDerived(value);
   },
   'serialization-missing-endpoint': (base) => {
     const value = cloneJson(base);
@@ -525,6 +591,9 @@ export const CONFORMANCE_CANONICAL_MUTATIONS = {
   'canonical-float': () => '{"n":1.5}',
   'canonical-unsafe-integer': () => '{"n":9007199254740992}',
   'canonical-invalid-escape': () => '{"a":"\\x"}',
+  'canonical-trailing-comma': () => '{"a":1,}',
+  'canonical-lone-surrogate': () => '{"a":"\\ud800"}',
+  'canonical-lone-low-surrogate': () => '{"a":"\\udc00"}',
   'canonical-duplicate-key': () => '{"a":1,"a":2}',
   'canonical-trailing-text': () => '{"a":1} 2'
 };

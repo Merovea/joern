@@ -11,10 +11,10 @@ import {
   normalizeLf,
   parseStrictJson,
   runProcess,
-  sha256Bytes,
-  walkFiles
+  sha256Bytes
 } from '../lib.mjs';
 import { checkLean } from '../check-lean.mjs';
+import { executableName } from '../lean-toolchain.mjs';
 import {
   DEFAULT_TIMEOUTS,
   evaluateSharedNodeAgreement,
@@ -84,7 +84,11 @@ function withLeanTree(callback) {
 }
 
 function writeFixtureChecker(directory) {
-  const checker = join(directory, 'guardrails/lean/.lake/build/bin/joern-guardrails-lean.exe');
+  const checker = join(
+    directory,
+    'guardrails/lean/.lake/build/bin',
+    executableName('joern-guardrails-lean', process.platform)
+  );
   mkdirSync(dirname(checker), { recursive: true });
   writeFileSync(checker, '', 'utf8');
 }
@@ -231,12 +235,16 @@ function fakeLeanChecker(options, args) {
     if (options.checkFailure === 'exit') return { status: 1, stdout: '{"bad":true}', stderr: '' };
     if (options.checkRaw !== undefined) return { status: options.checkStatus ?? 0, stdout: options.checkRaw, stderr: '' };
     const input = JSON.parse(readFileSync(args[args.indexOf('--input') + 1], 'utf8'));
-    return { status: 0, stdout: JSON.stringify(fakeCheckReport(input)), stderr: '' };
+    const report = fakeCheckReport(input);
+    if (options.mutateCheckReport !== undefined) options.mutateCheckReport(report);
+    return { status: 0, stdout: JSON.stringify(report), stderr: '' };
   }
   if (options.conformanceFailure === 'timedOut') return { status: null, timedOut: true, stdout: '', stderr: '' };
   if (options.conformanceRaw !== undefined) return { status: options.conformanceStatus ?? 0, stdout: options.conformanceRaw, stderr: '' };
   const input = JSON.parse(readFileSync(args[args.indexOf('--input') + 1], 'utf8'));
-  return { status: 0, stdout: JSON.stringify(fakeConformanceReport(input)), stderr: '' };
+  const conformanceReport = fakeConformanceReport(input);
+  if (options.mutateConformanceReport !== undefined) options.mutateConformanceReport(conformanceReport);
+  return { status: 0, stdout: JSON.stringify(conformanceReport), stderr: '' };
 }
 
 function fakeCargo(options, args) {
@@ -338,6 +346,7 @@ test('checkLean passes repository and validates thresholds pin and registry sche
   assert.deepEqual(result.violations, []);
   assert.equal(result.invariants, 3);
   assert.equal(result.theorems, 4);
+  assert.equal(DEFAULT_TIMEOUTS.extraction, 120000);
   assert.equal(DEFAULT_TIMEOUTS.lakeBuild, 600000);
   assert.equal(DEFAULT_TIMEOUTS.checkTheorems, 120000);
   assert.equal(DEFAULT_TIMEOUTS.check, 120000);
@@ -365,6 +374,10 @@ test('checkLean passes repository and validates thresholds pin and registry sche
     assert.equal(violations.includes('lean invariants toolchain mismatch'), true);
     assert.equal(violations.includes('lean theoremSignature JoernGuardrails.Schema.checkSchema_iff mismatch'), true);
   });
+  withLeanTree((directory) => {
+    writeFileSync(join(directory, 'guardrails/lean/lake-manifest.json'), '{}\n', 'utf8');
+    assert.deepEqual(checkLean(directory).violations, []);
+  });
 });
 
 test('checkLean lexer allows #print axioms and rejects comments and forbidden Lean tokens', () => {
@@ -372,7 +385,19 @@ test('checkLean lexer allows #print axioms and rejects comments and forbidden Le
     assert.deepEqual(checkLean(directory).violations, []);
     const schemaPath = join(directory, 'guardrails/lean/JoernGuardrails/Schema.lean');
     const original = readFileSync(schemaPath, 'utf8');
-    for (const token of ['-- line comment', '/- block comment -/', 'sorry', 'axiom fakeTheorem : True', 'native_decide', 'partial def fake', 'unsafe def fake']) {
+    for (const token of [
+      '-- line comment',
+      '/- block comment -/',
+      'sorry',
+      'Lean.sorryAx',
+      'axiom fakeTheorem : True',
+      'native_decide',
+      'Lean.ofReduceBool',
+      'Lean.trustCompiler',
+      '_root_.Lean.ofReduceBool',
+      'partial def fake',
+      'unsafe def fake'
+    ]) {
       writeFileSync(schemaPath, `${original}\n${token}\n`, 'utf8');
       const violations = checkLean(directory).violations;
       assert.equal(violations.some((item) => item.includes('comment') || item.includes('forbidden Lean token')), true, token);
@@ -397,6 +422,19 @@ test('checkLean verifies theorem declarations and source allowlist hashes', () =
     assert.equal(violations.includes('lean source guardrails/lean/JoernGuardrails/Schema.lean sha256 mismatch'), true);
     assert.equal(violations.includes('unexpected lean file guardrails/lean/Extra.lean'), true);
   });
+  withLeanTree((directory) => {
+    const schemaPath = join(directory, 'guardrails/lean/JoernGuardrails/Schema.lean');
+    writeFileSync(schemaPath, readFileSync(schemaPath, 'utf8').replace('namespace Schema', 'namespace Wrong'), 'utf8');
+    const namespaceViolations = checkLean(directory).violations;
+    assert.equal(namespaceViolations.includes('theorem checkSchema_iff in guardrails/lean/JoernGuardrails/Schema.lean namespace mismatch'), true);
+  });
+  withLeanTree((directory) => {
+    const rootPath = join(directory, 'guardrails/lean/JoernGuardrails.lean');
+    writeFileSync(rootPath, readFileSync(rootPath, 'utf8').replace('import JoernGuardrails.CheckTheorems\n', ''), 'utf8');
+    const importViolations = checkLean(directory).violations;
+    assert.equal(importViolations.includes('root module missing import JoernGuardrails.CheckTheorems'), true);
+    assert.equal(importViolations.includes('root module imports mismatch'), true);
+  });
 });
 
 test('checkLean base-ratchets weakened theorem signatures and source hashes', async () => {
@@ -417,6 +455,18 @@ test('checkLean base-ratchets weakened theorem signatures and source hashes', as
     const violations = checkLean(directory, { baseRef: 'HEAD' }).violations;
     assert.equal(violations.some((item) => item.includes('theoremSignature JoernGuardrails.Schema.checkSchema_iff changed against base')), true);
     assert.equal(violations.some((item) => item.includes('lean source guardrails/lean/JoernGuardrails/Schema.lean hash changed against base')), true);
+  });
+  await withTemp(async (directory) => {
+    copyRel(directory, LEAN_FIXTURES);
+    await initBaseRepo(directory);
+    rmSync(join(directory, 'guardrails/contracts/lean/invariants.json'));
+    const missingViolations = checkLean(directory, { baseRef: 'HEAD' }).violations;
+    assert.equal(missingViolations.includes('missing guardrails/contracts/lean/invariants.json'), true);
+    assert.equal(missingViolations.some((item) => item.includes('removed against base')), false);
+    writeFileSync(join(directory, 'guardrails/contracts/lean/invariants.json'), '{broken', 'utf8');
+    const invalidViolations = checkLean(directory, { baseRef: 'HEAD' }).violations;
+    assert.equal(invalidViolations.some((item) => item.includes('invalid JSON guardrails/contracts/lean/invariants.json')), true);
+    assert.equal(invalidViolations.some((item) => item.includes('removed against base')), false);
   });
 });
 
@@ -458,9 +508,11 @@ test('checkLean rejects shared agreement on lean-only node-only and normalizatio
       value.cases.find((entry) => entry.id === 'serialization-contract-version').agreement = 'shared';
       value.cases.find((entry) => entry.id === 'serialization-runtime-version').agreement = 'shared';
       value.cases.find((entry) => entry.id === 'schema-base-valid').agreement = 'node-only';
+      value.cases.find((entry) => entry.id === 'schema-vocabulary-version').agreement = 'lean-only';
     });
     const violations = checkLean(directory).violations;
     assert.equal(violations.filter((item) => item.includes('lean-only clause marked shared')).length, 9);
+    assert.equal(violations.includes('conformance case schema-vocabulary-version shared clause marked lean-only'), true);
     assert.equal(violations.some((item) => item.includes('invalid agreement node-only')), true);
   });
 });
@@ -529,6 +581,28 @@ test('runLean extracts safe ZIP archives and rejects unsafe CRC and symlink entr
     const symlinkPath = join(directory, 'symlink.zip');
     writeFileSync(symlinkPath, buildStoredZip([{ name: 'link', content: 'target', externalAttributes: (0o120777 << 16) >>> 0 }]), 'utf8');
     assert.throws(() => extractZipArchive(symlinkPath, join(directory, 'symlink-out')));
+    const posixPath = join(directory, 'posix.zip');
+    writeFileSync(posixPath, buildStoredZip([
+      { name: 'lean/bin/lean', content: 'lean\n', externalAttributes: (0o100644 << 16) >>> 0 },
+      { name: 'lean/bin/lake', content: 'lake\n' },
+      { name: 'lean/bin/helper.sh', content: 'script\n', externalAttributes: (0o100755 << 16) >>> 0 },
+      { name: 'lean/lib/data.txt', content: 'data\n' }
+    ]), 'utf8');
+    const modes = new Map();
+    const posixOut = join(directory, 'posix-out');
+    extractZipArchive(posixPath, posixOut, { platform: 'linux', chmod: (target, mode) => modes.set(target, mode) });
+    assert.equal(modes.get(join(posixOut, 'lean/bin/lean')), 0o755);
+    assert.equal(modes.get(join(posixOut, 'lean/bin/lake')), 0o755);
+    assert.equal(modes.get(join(posixOut, 'lean/bin/helper.sh')), 0o755);
+    assert.equal(modes.get(join(posixOut, 'lean/lib/data.txt')), 0o644);
+    let clockCalls = 0;
+    assert.throws(() => extractZipArchive(archivePath, join(directory, 'timeout-out'), {
+      timeoutMs: 1,
+      now: () => {
+        clockCalls += 1;
+        return clockCalls === 1 ? 0 : 10;
+      }
+    }), /timed out/);
   });
 });
 
@@ -570,6 +644,8 @@ test('runLean acquires cached toolchain downloads retries and reports checksum m
     assert.equal(result.summary.observationsChecked, 0);
     assert.equal(result.summary.conformanceCases, 0);
     assert.equal(JSON.parse(readFileSync(reportPath, 'utf8')).status, 'failed');
+    const cacheDirectory = join(directory, 'guardrails/.cache/lean/4.37.1/windows-x86_64');
+    assert.equal(readdirSync(cacheDirectory).some((name) => name.startsWith('.staging-')), false);
   });
   await withTemp(async (directory) => {
     copyRel(directory, LEAN_FIXTURES);
@@ -584,6 +660,32 @@ test('runLean acquires cached toolchain downloads retries and reports checksum m
       runProcess: fakeLeanProcess()
     });
     assert.equal(result.summary.violations.some((item) => item.startsWith('lean toolchain archive sha256 mismatch windows-x86_64')), true);
+  });
+  await withTemp(async (directory) => {
+    const partialZip = buildStoredZip([
+      { name: 'lean-4.37.1-windows/bin/lean.exe', content: 'lean\n' },
+      { name: 'lean-4.37.1-windows/bin/lake.exe', content: 'lake\n', crcOverride: 1 }
+    ]);
+    const partialSha = createHash('sha256').update(partialZip).digest('hex');
+    copyRel(directory, LEAN_FIXTURES);
+    mutateJson(directory, 'guardrails/lean/pin.json', (value) => {
+      value.archives['windows-x86_64'].sha256 = partialSha;
+    });
+    const result = await runLean(directory, {
+      report: join(directory, 'summary.json'),
+      platform: 'win32',
+      arch: 'x64',
+      commit: COMMIT,
+      sleep: async () => {},
+      fetchImpl: async () => ({ ok: true, arrayBuffer: async () => partialZip }),
+      runProcess: fakeLeanProcess()
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('lean toolchain extraction failed windows-x86_64'), true);
+    const cacheDirectory = join(directory, 'guardrails/.cache/lean/4.37.1/windows-x86_64');
+    const cacheEntries = readdirSync(cacheDirectory);
+    assert.equal(cacheEntries.some((name) => name.startsWith('.staging-')), false);
+    assert.equal(cacheEntries.includes('lean-4.37.1-windows'), false);
   });
 });
 
@@ -608,8 +710,8 @@ test('runLean validates both producers observations with provenance and sorted c
     assert.equal(result.summary.status, 'passed');
     assert.equal(result.summary.observationsExpected, 31);
     assert.equal(result.summary.observationsChecked, 31);
-    assert.equal(result.summary.conformanceCases, 74);
-    assert.equal(result.summary.conformancePassed, 74);
+    assert.equal(result.summary.conformanceCases, 81);
+    assert.equal(result.summary.conformancePassed, 81);
     assert.deepEqual(result.summary.implementations, ['rust-provider', 'scala-oracle']);
     const checkInput = JSON.parse(readFileSync(join(directory, 'check-input.json'), 'utf8'));
     assert.equal(checkInput.version, 1);
@@ -843,6 +945,100 @@ test('runLean fails on malformed or pruned conformance materialization and check
     assert.equal(result.summary.status, 'failed');
     assert.equal(result.summary.violations.includes('lean conformance report cases mismatch'), true);
   });
+  await withTemp(async (directory) => {
+    copyRel(directory, LEAN_FIXTURES);
+    writeFixtureChecker(directory);
+    mutateJson(directory, 'guardrails/contracts/lean/conformance.json', (value) => {
+      value.cases = [];
+    });
+    const result = await runLean(directory, {
+      report: join(directory, 'summary.json'),
+      commit: COMMIT,
+      toolchainRoot: join(directory, 'fake-toolchain'),
+      runProcess: fakeLeanProcess()
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('lean conformance cases 0 below floor 24'), true);
+    assert.equal(result.summary.violations.includes('lean conformance families 0 below floor 18'), true);
+    assert.equal(result.summary.violations.includes('lean conformance missing required family canonical-json'), true);
+  });
+  await withTemp(async (directory) => {
+    copyRel(directory, LEAN_FIXTURES);
+    writeFixtureChecker(directory);
+    mutateJson(directory, 'guardrails/thresholds.json', (value) => {
+      value.lean.minInvariants = 9;
+      value.lean.minTheorems = 9;
+      value.lean.minObservations = 99;
+      value.lean.minConformanceCases = 999;
+      value.lean.minConformanceFamilies = 99;
+    });
+    const result = await runLean(directory, {
+      report: join(directory, 'summary.json'),
+      commit: COMMIT,
+      toolchainRoot: join(directory, 'fake-toolchain'),
+      runProcess: fakeLeanProcess()
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('lean invariants 3 below floor 9'), true);
+    assert.equal(result.summary.violations.includes('lean theorems 4 below floor 9'), true);
+    assert.equal(result.summary.violations.includes('lean observations 0 below floor 99'), true);
+    assert.equal(result.summary.violations.includes('lean conformance cases 81 below floor 999'), true);
+    assert.equal(result.summary.violations.includes('lean conformance families 18 below floor 99'), true);
+  });
+  await withTemp(async (directory) => {
+    copyRel(directory, LEAN_FIXTURES);
+    writeFixtureChecker(directory);
+    rmSync(join(directory, 'guardrails/thresholds.json'));
+    const result = await runLean(directory, {
+      report: join(directory, 'summary.json'),
+      commit: COMMIT,
+      toolchainRoot: join(directory, 'fake-toolchain'),
+      runProcess: fakeLeanProcess()
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('lean thresholds missing'), true);
+  });
+  await withTemp(async (directory) => {
+    copyRel(directory, LEAN_FIXTURES);
+    writeFixtureChecker(directory);
+    const result = await runLean(directory, {
+      report: join(directory, 'summary.json'),
+      commit: COMMIT,
+      toolchainRoot: join(directory, 'fake-toolchain'),
+      runProcess: fakeLeanProcess({
+        mutateConformanceReport: (report) => {
+          report.cases.reverse();
+          report.cases[0].code = 'bogus-code';
+        }
+      })
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('lean conformance report cases unsorted'), true);
+    assert.equal(result.summary.violations.includes('lean conformance report case code invalid'), true);
+  });
+  await withTemp(async (directory) => {
+    const observations = join(directory, 'observations');
+    writeProducerObservations(ROOT, observations, 'scala-oracle', COMMIT);
+    writeProducerObservations(ROOT, observations, 'rust-provider', COMMIT);
+    copyRel(directory, LEAN_FIXTURES);
+    writeFixtureChecker(directory);
+    const result = await runLean(directory, {
+      report: join(directory, 'summary.json'),
+      observations,
+      commit: COMMIT,
+      toolchainRoot: join(directory, 'fake-toolchain'),
+      runProcess: fakeLeanProcess({
+        mutateCheckReport: (report) => {
+          report.invariants[0].status = 'failed';
+          report.observations[0].violations = ['schema-invariant', 'invalid-data'];
+        }
+      })
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('lean checker report invariant status inconsistent'), true);
+    assert.equal(result.summary.violations.includes('lean checker report observation violations invalid'), true);
+    assert.equal(result.summary.violations.includes('lean checker report observation status inconsistent'), true);
+  });
 });
 
 test('shared Node agreement applies only to shared rows and digest fixtures stay aligned', () => {
@@ -859,9 +1055,20 @@ test('shared Node agreement applies only to shared rows and digest fixtures stay
   const canonicalResult = evaluateSharedNodeAgreement(ROOT, canonicalCase);
   assert.equal(canonicalResult.accepted, true);
   assert.equal(canonicalResult.canonical, '{"a":1,"b":2}');
-  for (const id of ['schema-vocabulary-languages-unsorted', 'snapshot-nodes-unsorted', 'serialization-graph-unsorted-nodes']) {
+  for (const id of [
+    'schema-vocabulary-languages-unsorted',
+    'schema-endpoints-malformed',
+    'snapshot-nodes-unsorted',
+    'serialization-graph-unsorted-nodes',
+    'serialization-graph-unsorted-edges',
+    'serialization-graph-disallowed-endpoint-pair',
+    'canonical-json-trailing-comma',
+    'canonical-json-lone-surrogate',
+    'canonical-json-lone-low-surrogate'
+  ]) {
     assert.equal(evaluateSharedNodeAgreement(ROOT, byId.get(id)).accepted, false, id);
   }
+  assert.equal(evaluateSharedNodeAgreement(ROOT, byId.get('serialization-graph-empty-node-label')).accepted, true);
   const fixtures = [
     ['a\r\nb\r\n', 'a\nb\n'],
     ['a\rb\r', 'a\nb\n'],
@@ -882,5 +1089,7 @@ test('shared Node agreement applies only to shared rows and digest fixtures stay
     const text = materializeConformanceCase(null, mutation);
     assert.equal(canonicalJson(parseStrictJson(text)), expected, mutation);
   }
-  assert.equal(walkFiles(ROOT).some((rel) => rel === 'guardrails/lean/lake-manifest.json'), false);
+  for (const mutation of ['canonical-trailing-comma', 'canonical-lone-surrogate', 'canonical-lone-low-surrogate']) {
+    assert.throws(() => parseStrictJson(materializeConformanceCase(null, mutation)), mutation);
+  }
 });

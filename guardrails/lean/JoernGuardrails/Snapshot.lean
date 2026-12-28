@@ -271,8 +271,20 @@ def edgesValid (graphSchema : GraphSchema) (nodes : List NodeRecord) (edges : Li
     edges.all (edgeRecordValid graphSchema nodes) &&
     isNondecreasing (edges.map (fun edge => canonicalJson (edgeRecordJson edge)))
 
+def sortUniqueAll (items : List String) : List String :=
+  match sortStringsInsert items with
+  | [] => []
+  | head :: tail =>
+      let rec gather (previous : String) (remaining : List String) (acc : List String) : List String :=
+        match remaining with
+        | [] => acc.reverse
+        | current :: rest =>
+            if current == previous then gather current rest acc
+            else gather current rest (current :: acc)
+      gather head tail [head]
+
 def countsOfLabels (labels : List String) : List (String × Nat) :=
-  let uniqueLabels := sortUniqueNonEmpty labels
+  let uniqueLabels := sortUniqueAll labels
   uniqueLabels.map (fun label => (label, labels.count label))
 
 def countMapValid (mapEntries : List (String × Nat)) (expected : List (String × Nat)) : Bool :=

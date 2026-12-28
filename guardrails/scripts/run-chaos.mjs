@@ -7,13 +7,13 @@ import {
   findJUnitReports,
   parseJUnitXml,
   parseStrictJson,
-  readJson,
   toPosix,
   violationsToError
 } from './lib.mjs';
 import { runSbtCommands } from './sbt-test.mjs';
 
 const CHAOS_TIMEOUT_MS = 900000;
+const CHAOS_ABSOLUTE_FLOORS = { minHandlers: 14, minScenarios: 14, minRuntimeScenarios: 14, minCoverage: 100 };
 
 export function chaosCommands(config) {
   const unique = new Map();
@@ -100,13 +100,18 @@ function collectSuiteResults(reports, suites) {
 }
 
 function suiteRowFor(suiteClass, actual, floorEntry, violations) {
-  const minTests = Number.isInteger(floorEntry.minTests) ? floorEntry.minTests : 0;
-  const maxSkipped = Number.isInteger(floorEntry.maxSkipped) ? floorEntry.maxSkipped : 0;
+  const requiredMinTests = suiteClass.endsWith('FaultInjectionTests') ? 2 : 1;
+  const floorValid = floorEntry !== null && typeof floorEntry === 'object' && !Array.isArray(floorEntry) &&
+    Number.isInteger(floorEntry.minTests) && floorEntry.minTests >= requiredMinTests &&
+    floorEntry.maxSkipped === 0;
+  if (!floorValid) violations.push(`chaos suite floor missing ${suiteClass}`);
+  const minTests = floorValid ? floorEntry.minTests : 0;
+  const maxSkipped = floorValid ? floorEntry.maxSkipped : 0;
   if (actual === undefined) {
     violations.push(`missing JUnit suite ${suiteClass}`);
     return { suiteClass, tests: 0, skipped: 0, failures: 0, errors: 0, minTests, maxSkipped, status: 'missing' };
   }
-  let suitePassed = true;
+  let suitePassed = floorValid;
   if (actual.failures > 0 || actual.errors > 0) {
     violations.push(`chaos suite ${suiteClass} failures=${actual.failures} errors=${actual.errors}`);
     suitePassed = false;
@@ -133,10 +138,11 @@ function suiteRowFor(suiteClass, actual, floorEntry, violations) {
 
 function evaluateSuiteRows(root, suites, thresholds, violations) {
   const suiteByName = collectSuiteResults(findJUnitReports(root), suites);
-  const suiteFloors = thresholds.testExecuted?.suites ?? {};
+  const suiteFloors = thresholds?.testExecuted?.suites;
+  const validFloors = suiteFloors !== null && typeof suiteFloors === 'object' && !Array.isArray(suiteFloors) ? suiteFloors : {};
   return [...suites]
     .sort()
-    .map((suiteClass) => suiteRowFor(suiteClass, suiteByName.get(suiteClass), suiteFloors[suiteClass] ?? {}, violations));
+    .map((suiteClass) => suiteRowFor(suiteClass, suiteByName.get(suiteClass), validFloors[suiteClass], violations));
 }
 
 function evaluateScenarioRows(root, config, suiteStatus, violations) {
@@ -177,10 +183,26 @@ function runUncachedSuites(root, commands, options, violations) {
   return result;
 }
 
+function chaosThresholdFloor(thresholds, key, violations) {
+  const value = thresholds?.chaos?.[key];
+  if (!Number.isInteger(value) || value < CHAOS_ABSOLUTE_FLOORS[key]) {
+    violations.push(`thresholds.chaos.${key} invalid`);
+    return null;
+  }
+  return value;
+}
+
 export function evaluateChaos(root, config, thresholds, options = {}) {
   const violations = [];
-  const thresholdsChaos = thresholds.chaos ?? {};
-  const floor = Number.isInteger(thresholdsChaos.minCoverage) ? thresholdsChaos.minCoverage : 100;
+  const minHandlers = chaosThresholdFloor(thresholds, 'minHandlers', violations);
+  const minScenarios = chaosThresholdFloor(thresholds, 'minScenarios', violations);
+  const minRuntimeScenarios = chaosThresholdFloor(thresholds, 'minRuntimeScenarios', violations);
+  const configuredCoverageFloor = chaosThresholdFloor(thresholds, 'minCoverage', violations);
+  const floor = configuredCoverageFloor ?? 100;
+  const handlerCount = Array.isArray(config.handlers) ? config.handlers.length : 0;
+  const scenarioCount = Array.isArray(config.scenarios) ? config.scenarios.length : 0;
+  if (minHandlers !== null && handlerCount < minHandlers) violations.push(`chaos handlers ${handlerCount} below floor ${minHandlers}`);
+  if (minScenarios !== null && scenarioCount < minScenarios) violations.push(`chaos scenarios ${scenarioCount} below floor ${minScenarios}`);
   const suites = targetSuiteNames(config);
   const runtimeDir = join(root, 'guardrails/reports/chaos/runtime');
   rmSync(runtimeDir, { recursive: true, force: true });
@@ -195,6 +217,9 @@ export function evaluateChaos(root, config, thresholds, options = {}) {
   const totalScenarios = scenarioRows.length;
   const coveredScenarios = scenarioRows.filter((row) => row.status === 'passed').length;
   const coverage = totalScenarios === 0 ? 0 : truncateOne((coveredScenarios / totalScenarios) * 100);
+  if (minRuntimeScenarios !== null && coveredScenarios < minRuntimeScenarios) {
+    violations.push(`chaos runtime scenarios ${coveredScenarios} below floor ${minRuntimeScenarios}`);
+  }
   if (coverage < floor) violations.push(`chaos coverage ${coverage.toFixed(1)} below floor ${floor}`);
   const uniqueViolations = [...new Set(violations)].sort();
   const summary = {
@@ -203,7 +228,7 @@ export function evaluateChaos(root, config, thresholds, options = {}) {
     status: uniqueViolations.length === 0 ? 'passed' : 'failed',
     coverage,
     floor,
-    expectedScenarios: (config.scenarios ?? []).length,
+    expectedScenarios: scenarioCount,
     coveredScenarios,
     suites: suiteRows,
     scenarios: scenarioRows,
@@ -214,9 +239,46 @@ export function evaluateChaos(root, config, thresholds, options = {}) {
   return { summary, violations: uniqueViolations };
 }
 
+function readChaosConfigFile(root, relativePath, label, violations) {
+  try {
+    return parseStrictJson(readFileSync(join(root, relativePath), 'utf8'), relativePath, { errorLabel: `chaos ${label} invalid JSON` });
+  } catch {
+    violations.push(`chaos ${label} invalid`);
+    return null;
+  }
+}
+
+function failedChaosRun(root, config, thresholds, violations) {
+  const uniqueViolations = [...new Set(violations)].sort();
+  const configuredFloor = thresholds?.chaos?.minCoverage;
+  const summary = {
+    version: 1,
+    lane: 'chaos',
+    status: 'failed',
+    coverage: 0,
+    floor: Number.isInteger(configuredFloor) ? configuredFloor : 100,
+    expectedScenarios: Array.isArray(config?.scenarios) ? config.scenarios.length : 0,
+    coveredScenarios: 0,
+    suites: [],
+    scenarios: [],
+    junit: [],
+    violations: uniqueViolations
+  };
+  writeSummary(root, summary);
+  return { summary, violations: uniqueViolations };
+}
+
 export function runChaos(root = ROOT, options = {}) {
-  const config = readJson(root, 'guardrails/chaos/scenarios.json');
-  const thresholds = readJson(root, 'guardrails/thresholds.json');
+  const violations = [];
+  const config = readChaosConfigFile(root, 'guardrails/chaos/scenarios.json', 'config', violations);
+  const thresholds = readChaosConfigFile(root, 'guardrails/thresholds.json', 'thresholds', violations);
+  const configValid = config !== null && typeof config === 'object' && !Array.isArray(config) &&
+    config.version === 1 && Array.isArray(config.handlers) && Array.isArray(config.scenarios);
+  if (config !== null && !configValid) violations.push('chaos config invalid');
+  const thresholdsValid = thresholds !== null && typeof thresholds === 'object' && !Array.isArray(thresholds) &&
+    thresholds.chaos !== null && typeof thresholds.chaos === 'object' && !Array.isArray(thresholds.chaos);
+  if (thresholds !== null && !thresholdsValid) violations.push('chaos thresholds invalid');
+  if (!configValid || !thresholdsValid) return failedChaosRun(root, config, thresholds, violations);
   return evaluateChaos(root, config, thresholds, options);
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -11,6 +11,7 @@ import { validateCandidateManifest } from '../run-provider-evidence.mjs';
 import { checkProvider } from '../check-provider.mjs';
 import { evaluateProviderPullRequest } from '../merge-gate.mjs';
 import { providerRequiredChecks } from '../provider-lib.mjs';
+import { PROVIDER_CHAOS_CONFIG, runProviderChaos } from '../run-provider-chaos.mjs';
 
 function copyRelative(temp, relative) {
   cpSync(join(ROOT, relative), join(temp, relative), { recursive: true });
@@ -231,6 +232,120 @@ test('checkProvider validates chaos config tests runner and evidence lane closur
     const violations = checkProvider(temp).violations;
     assert.equal(violations.includes('provider evidence required test missing lean_observations_match_shared_contract'), true);
     assert.equal(violations.includes('provider evidence required test missing aaa_missing_test'), true);
+  });
+  withProviderTree((temp) => {
+    mutateJson(temp, 'rust-provider/guardrails/evidence-lane.json', (config) => {
+      const suite = config.suites.find((entry) => entry.id === 'provider-contract');
+      suite.requiredTests = suite.requiredTests
+        .map((name) => (name === 'renders_identity_transform' ? 'rejects_unsafe_paths_and_contract_drift_legacy' : name))
+        .sort();
+    });
+    const violations = checkProvider(temp).violations;
+    assert.equal(violations.includes('provider evidence required tests mismatch'), true);
+    assert.equal(violations.includes('provider evidence required test missing renders_identity_transform'), true);
+    assert.equal(violations.includes('provider evidence required test unexpected rejects_unsafe_paths_and_contract_drift_legacy'), true);
+  });
+});
+
+function writeChaosMarkers(root, options = {}) {
+  const runtimeDir = join(root, 'rust-provider/target/reports/chaos/runtime');
+  mkdirSync(runtimeDir, { recursive: true });
+  for (const scenario of PROVIDER_CHAOS_CONFIG.scenarios) {
+    if (scenario.id === options.omitScenario) continue;
+    const marker = {
+      version: 1,
+      lane: 'chaos',
+      scenario: scenario.id,
+      dependency: scenario.dependency,
+      handler: scenario.handler,
+      testName: scenario.providers.rust.testName,
+      suiteClass: 'rust-provider-chaos'
+    };
+    const text = scenario.id === options.corruptScenario ? '{broken' : `${JSON.stringify(marker, null, 2)}\n`;
+    writeFileSync(join(runtimeDir, `${scenario.id}.json`), text, 'utf8');
+  }
+}
+
+function fakeChaosRunner(root, options = {}) {
+  const names = PROVIDER_CHAOS_CONFIG.scenarios.map((scenario) => scenario.providers.rust.testName);
+  const listLines = options.listLines ?? names.slice().sort().map((name) => `${name}: test`).join('\n');
+  const testLines = options.testLines ?? names.map((name) => `test ${name} ... ok`).join('\n');
+  return (command, args, processOptions) => {
+    const isList = args.includes('--list');
+    if (options.observed !== undefined) {
+      if (isList) options.observed.list = processOptions;
+      else options.observed.test = processOptions;
+    }
+    if (isList) {
+      if (options.listFailure === 'missing') return { status: null, missing: true, stdout: '', stderr: '' };
+      if (options.listFailure === 'timedOut') return { status: null, timedOut: true, stdout: '', stderr: '' };
+      if (options.listFailure === 'exited') return { status: 1, stdout: '', stderr: '' };
+      return { status: 0, stdout: `${listLines}\n`, stderr: '' };
+    }
+    if (options.writeMarkers !== false) writeChaosMarkers(root, options);
+    if (options.testFailure === 'missing') return { status: null, missing: true, stdout: '', stderr: '' };
+    if (options.testFailure === 'timedOut') return { status: null, timedOut: true, stdout: '', stderr: '' };
+    return { status: options.testStatus ?? 0, stdout: `${testLines}\n`, stderr: '' };
+  };
+}
+
+test('provider chaos runner fails closed for malformed config markers lines timeouts and missing cargo', () => {
+  withProviderTree((temp) => {
+    const configPath = join(temp, 'rust-provider/guardrails/chaos/scenarios.json');
+    const originalConfig = readFileSync(configPath, 'utf8');
+    const observed = {};
+    const passing = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { observed }) });
+    assert.equal(passing.summary.status, 'passed');
+    assert.equal(passing.summary.coverage, 100);
+    assert.equal(observed.list.timeoutMs, 600000);
+    assert.equal(observed.test.timeoutMs, 480000);
+    writeFileSync(configPath, '{broken', 'utf8');
+    const malformed = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp) });
+    assert.equal(malformed.summary.status, 'failed');
+    assert.equal(malformed.violations.includes('provider chaos config invalid'), true);
+    writeFileSync(configPath, originalConfig, 'utf8');
+    const missingMarkers = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { writeMarkers: false }) });
+    assert.equal(missingMarkers.summary.status, 'failed');
+    assert.equal(missingMarkers.violations.includes('missing provider chaos runtime marker for rust-export-missing-source'), true);
+    const corruptMarker = runProviderChaos(temp, {
+      runProcess: fakeChaosRunner(temp, { corruptScenario: 'rust-export-unsafe-output' })
+    });
+    assert.equal(corruptMarker.summary.status, 'failed');
+    assert.equal(corruptMarker.violations.includes('invalid provider chaos runtime marker JSON for rust-export-unsafe-output'), true);
+    const names = PROVIDER_CHAOS_CONFIG.scenarios.map((scenario) => scenario.providers.rust.testName);
+    const failedLines = names.map((name) => `test ${name} ... ${name === 'chaos_missing_source' ? 'FAILED' : 'ok'}`).join('\n');
+    const failedTest = runProviderChaos(temp, {
+      runProcess: fakeChaosRunner(temp, { testLines: failedLines, testStatus: 1 })
+    });
+    assert.equal(failedTest.summary.status, 'failed');
+    assert.equal(failedTest.violations.includes('provider chaos test failed chaos_missing_source'), true);
+    const ignoredLines = names.map((name) => `test ${name} ... ${name === 'chaos_missing_source' ? 'ignored' : 'ok'}`).join('\n');
+    const ignored = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { testLines: ignoredLines }) });
+    assert.equal(ignored.summary.status, 'failed');
+    assert.equal(ignored.violations.includes('provider chaos test ignored chaos_missing_source'), true);
+    const missingLines = names.slice(1).map((name) => `test ${name} ... ok`).join('\n');
+    const missingLine = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { testLines: missingLines }) });
+    assert.equal(missingLine.summary.status, 'failed');
+    assert.equal(missingLine.violations.includes('provider chaos test line count mismatch'), true);
+    assert.equal(missingLine.violations.includes('provider chaos test missing chaos_missing_source'), true);
+    const extraLines = `${names.map((name) => `test ${name} ... ok`).join('\n')}\ntest chaos_extra ... ok`;
+    const extraLine = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { testLines: extraLines }) });
+    assert.equal(extraLine.summary.status, 'failed');
+    assert.equal(extraLine.violations.includes('provider chaos test line count mismatch'), true);
+    assert.equal(extraLine.violations.includes('provider chaos test unexpected chaos_extra'), true);
+    const missingListCargo = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { listFailure: 'missing' }) });
+    assert.equal(missingListCargo.summary.status, 'failed');
+    assert.equal(missingListCargo.violations.includes('provider chaos cargo command not found'), true);
+    const missingTestCargo = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { testFailure: 'missing' }) });
+    assert.equal(missingTestCargo.summary.status, 'failed');
+    assert.equal(missingTestCargo.violations.includes('provider chaos cargo command not found'), true);
+    const listTimeout = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { listFailure: 'timedOut' }) });
+    assert.equal(listTimeout.summary.status, 'failed');
+    assert.equal(listTimeout.violations.includes('provider chaos list timed out'), true);
+    const testTimeout = runProviderChaos(temp, { runProcess: fakeChaosRunner(temp, { testFailure: 'timedOut' }) });
+    assert.equal(testTimeout.summary.status, 'failed');
+    assert.equal(testTimeout.violations.includes('provider chaos test timed out'), true);
+    assert.equal(JSON.parse(readFileSync(join(temp, 'rust-provider/target/reports/chaos/summary.json'), 'utf8')).status, 'failed');
   });
 });
 

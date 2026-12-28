@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { ROOT, readJson } from '../lib.mjs';
 import { checkChaos } from '../check-chaos.mjs';
-import { chaosCommands, evaluateChaos } from '../run-chaos.mjs';
+import { chaosCommands, evaluateChaos, runChaos } from '../run-chaos.mjs';
 import { copyRel, withTemp } from './helpers.mjs';
 
 const files = [
@@ -226,5 +226,64 @@ test('evaluateChaos writes failed summary for missing markers and failed suites'
     assert.equal(result.summary.status, 'failed');
     assert.equal(result.summary.violations.includes('sbt command not found'), true);
     assert.equal(existsSync(join(directory, 'guardrails/reports/chaos/summary.json')), true);
+  });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const config = readJson(directory, 'guardrails/chaos/scenarios.json');
+    const thresholds = readJson(directory, 'guardrails/thresholds.json');
+    thresholds.chaos.minHandlers = 15;
+    thresholds.chaos.minScenarios = 15;
+    thresholds.chaos.minRuntimeScenarios = 15;
+    delete thresholds.testExecuted.suites['io.joern.console.FaultInjectionTests'];
+    delete thresholds.testExecuted.suites['io.joern.x2cpg.utils.ArtifactFetcherFaultTests'].minTests;
+    const result = evaluateChaos(directory, config, thresholds, {
+      runSbtCommands: (root) => {
+        writeChaosArtifacts(root, config);
+        return { status: 0, missing: false, timedOut: false, stdout: '', stderr: '' };
+      }
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('chaos handlers 14 below floor 15'), true);
+    assert.equal(result.summary.violations.includes('chaos scenarios 14 below floor 15'), true);
+    assert.equal(result.summary.violations.includes('chaos runtime scenarios 0 below floor 15'), true);
+    assert.equal(result.summary.violations.includes('chaos suite floor missing io.joern.console.FaultInjectionTests'), true);
+    assert.equal(result.summary.violations.includes('chaos suite floor missing io.joern.x2cpg.utils.ArtifactFetcherFaultTests'), true);
+    assert.equal(result.summary.suites.every((row) => row.status === 'failed'), true);
+  });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const config = readJson(directory, 'guardrails/chaos/scenarios.json');
+    const thresholds = readJson(directory, 'guardrails/thresholds.json');
+    delete thresholds.chaos;
+    const result = evaluateChaos(directory, config, thresholds, {
+      runSbtCommands: (root) => {
+        writeChaosArtifacts(root, config);
+        return { status: 0, missing: false, timedOut: false, stdout: '', stderr: '' };
+      }
+    });
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('thresholds.chaos.minCoverage invalid'), true);
+  });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const summaryPath = join(directory, 'guardrails/reports/chaos/summary.json');
+    mkdirSync(join(directory, 'guardrails/reports/chaos'), { recursive: true });
+    writeFileSync(summaryPath, '{"version":1,"lane":"chaos","status":"passed"}\n', 'utf8');
+    writeFileSync(join(directory, 'guardrails/chaos/scenarios.json'), '{broken', 'utf8');
+    const result = runChaos(directory);
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('chaos config invalid'), true);
+    assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
+  });
+  withTemp((directory) => {
+    copyRel(directory, files);
+    const summaryPath = join(directory, 'guardrails/reports/chaos/summary.json');
+    mkdirSync(join(directory, 'guardrails/reports/chaos'), { recursive: true });
+    writeFileSync(summaryPath, '{"version":1,"lane":"chaos","status":"passed"}\n', 'utf8');
+    writeFileSync(join(directory, 'guardrails/thresholds.json'), '{broken', 'utf8');
+    const result = runChaos(directory);
+    assert.equal(result.summary.status, 'failed');
+    assert.equal(result.summary.violations.includes('chaos thresholds invalid'), true);
+    assert.equal(JSON.parse(readFileSync(summaryPath, 'utf8')).status, 'failed');
   });
 });

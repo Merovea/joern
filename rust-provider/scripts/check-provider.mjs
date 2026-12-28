@@ -48,6 +48,24 @@ const CLOSURE_PATHS = [
   'querydb/src/main/scala/io/joern/scanners/c/CopyLoops.scala',
   'integration-tests/src/test/scala/io/joern/integrationtests/ExampleTests.scala'
 ];
+const EXPECTED_EVIDENCE_REQUIRED_TESTS = [
+  'direct_json_bytes_match_node_oracle',
+  'evidence_manifest_conformance_hashes',
+  'exports_deterministic_candidate_bundle',
+  'ignores_decoy_oracle_bundle',
+  'lean_observations_match_shared_contract',
+  'rejects_dirty_or_unsafe_provenance',
+  'rejects_missing_extra_partial_artifacts_and_manifest_fields',
+  'rejects_unsupported_bundle_definitions_and_contract_versions',
+  'renders_behavior_config_transform',
+  'renders_behavior_fixture_expansion',
+  'renders_behavior_snapshot_expansion',
+  'renders_cli_fixture_expansion',
+  'renders_fuzz_config_transform',
+  'renders_identity_transform',
+  'renders_querydb_expected_expansion',
+  'renders_querydb_fixture_expansion'
+];
 const ALLOWED_ACTIONS = new Set([
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
   'actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903',
@@ -389,6 +407,18 @@ function validateEvidenceRequiredTests(root, violations) {
   }
   if (!tests.includes('lean_observations_match_shared_contract')) {
     pushUnique(violations, 'provider evidence required test missing lean_observations_match_shared_contract');
+  }
+  if (JSON.stringify(tests) !== JSON.stringify(EXPECTED_EVIDENCE_REQUIRED_TESTS)) {
+    pushUnique(violations, 'provider evidence required tests mismatch');
+  }
+  for (const expectedTest of EXPECTED_EVIDENCE_REQUIRED_TESTS) {
+    if (!tests.includes(expectedTest)) pushUnique(violations, `provider evidence required test missing ${expectedTest}`);
+  }
+  for (const actualTest of tests) {
+    if (!EXPECTED_EVIDENCE_REQUIRED_TESTS.includes(actualTest)) pushUnique(violations, `provider evidence required test unexpected ${actualTest}`);
+  }
+  if (tests.indexOf('lean_observations_match_shared_contract') !== 4) {
+    pushUnique(violations, 'provider evidence required test lean_observations_match_shared_contract position invalid');
   }
 }
 

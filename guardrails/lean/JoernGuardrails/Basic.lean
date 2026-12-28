@@ -468,7 +468,10 @@ mutual
             | some (value, afterValue) =>
                 let separator := skipJsonWhitespace afterValue
                 match separator with
-                | ',' :: tail => parseJsonArrayFuel fuelNext tail (value :: acc)
+                | ',' :: tail =>
+                    match skipJsonWhitespace tail with
+                    | ']' :: _ => none
+                    | _ => parseJsonArrayFuel fuelNext tail (value :: acc)
                 | ']' :: tail => some (JValue.array (value :: acc).reverse, tail)
                 | _ => none
   termination_by fuel
@@ -495,7 +498,10 @@ mutual
                         else
                           let separator := skipJsonWhitespace afterValue
                           match separator with
-                          | ',' :: tail => parseJsonObjectFuel fuelNext tail ((key, value) :: acc)
+                          | ',' :: tail =>
+                              match skipJsonWhitespace tail with
+                              | '}' :: _ => none
+                              | _ => parseJsonObjectFuel fuelNext tail ((key, value) :: acc)
                           | '}' :: tail => some (JValue.object ((key, value) :: acc).reverse, tail)
                           | _ => none
                 | _ => none

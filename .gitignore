@@ -130,3 +130,4 @@ guardrails/private/
 guardrails/private-rules/
 guardrails/query-packs/
 guardrails/lean/.lake/
+guardrails/lean/lake-manifest.json

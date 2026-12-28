@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { inflateRawSync } from 'node:zlib';
@@ -89,7 +89,92 @@ function zipEntryNameValid(name) {
   return trimmed.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
 }
 
-export function extractZipArchive(archivePath, destination) {
+function extractionDeadline(options) {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUTS.extraction;
+  const currentTime = options.now ?? Date.now;
+  const startedAt = currentTime();
+  return () => {
+    if (currentTime() - startedAt >= timeoutMs) throw new Error('lean toolchain zip extraction timed out');
+  };
+}
+
+function zipEntryPermissions(name, externalAttributes, platformName) {
+  if (platformName === 'win32') return null;
+  const unixPermissions = (externalAttributes >>> 16) & 0o777;
+  const relativeName = name.replace(/\/$/, '');
+  const segments = relativeName.split('/');
+  if (segments.length >= 2) {
+    const parentName = segments[segments.length - 2];
+    const baseName = segments[segments.length - 1];
+    if (parentName === 'bin' && (baseName === 'lean' || baseName === 'lake')) return 0o755;
+  }
+  if (name.endsWith('/')) return unixPermissions !== 0 ? (unixPermissions | 0o700) : 0o755;
+  return unixPermissions !== 0 ? unixPermissions : 0o644;
+}
+
+function applyZipEntryPermissions(target, name, externalAttributes, platformName, chmod) {
+  const mode = zipEntryPermissions(name, externalAttributes, platformName);
+  if (mode !== null) chmod(target, mode);
+}
+
+function extractZipEntry(data, cursor, rootResolved, platformName, chmod, checkDeadline, remainingBytes) {
+  if (cursor + 46 > data.length || data.readUInt32LE(cursor) !== 0x02014b50) {
+    throw new Error('lean toolchain zip central directory invalid');
+  }
+  const flags = data.readUInt16LE(cursor + 8);
+  const method = data.readUInt16LE(cursor + 10);
+  const crcExpected = data.readUInt32LE(cursor + 16);
+  const compressedSize = data.readUInt32LE(cursor + 20);
+  const uncompressedSize = data.readUInt32LE(cursor + 24);
+  const nameLength = data.readUInt16LE(cursor + 28);
+  const extraLength = data.readUInt16LE(cursor + 30);
+  const commentLength = data.readUInt16LE(cursor + 32);
+  const externalAttributes = data.readUInt32LE(cursor + 38);
+  const localOffset = data.readUInt32LE(cursor + 42);
+  if ((flags & 0x1) !== 0) throw new Error('lean toolchain zip encrypted entry rejected');
+  if (method !== 0 && method !== 8) throw new Error('lean toolchain zip compression method rejected');
+  const unixMode = (externalAttributes >>> 16) & 0o170000;
+  if (unixMode === 0o120000) throw new Error('lean toolchain zip symlink rejected');
+  const name = data.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
+  cursor += 46 + nameLength + extraLength + commentLength;
+  if (!zipEntryNameValid(name)) throw new Error('lean toolchain zip unsafe path rejected');
+  if (localOffset + 30 > data.length || data.readUInt32LE(localOffset) !== 0x04034b50) {
+    throw new Error('lean toolchain zip local header invalid');
+  }
+  const localNameLength = data.readUInt16LE(localOffset + 26);
+  const localExtraLength = data.readUInt16LE(localOffset + 28);
+  const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+  if (dataOffset + compressedSize > data.length) throw new Error('lean toolchain zip data truncated');
+  const relativeTarget = name.replace(/\/$/, '');
+  const target = resolve(rootResolved, ...relativeTarget.split('/'));
+  if (target !== rootResolved && !target.startsWith(rootResolved + sep)) {
+    throw new Error('lean toolchain zip path escapes destination');
+  }
+  if (name.endsWith('/')) {
+    mkdirSync(target, { recursive: true });
+    applyZipEntryPermissions(target, name, externalAttributes, platformName, chmod);
+    checkDeadline();
+    return { cursor, uncompressedSize: 0 };
+  }
+  if (uncompressedSize > remainingBytes) throw new Error('lean toolchain zip size limit exceeded');
+  const compressed = data.subarray(dataOffset, dataOffset + compressedSize);
+  const content = method === 0
+    ? Buffer.from(compressed)
+    : inflateRawSync(compressed, uncompressedSize > 0 ? { maxOutputLength: uncompressedSize } : undefined);
+  if (content.length !== uncompressedSize) throw new Error('lean toolchain zip size mismatch');
+  if (crc32(content) !== crcExpected) throw new Error('lean toolchain zip crc mismatch');
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, content);
+  applyZipEntryPermissions(target, name, externalAttributes, platformName, chmod);
+  checkDeadline();
+  return { cursor, uncompressedSize };
+}
+
+export function extractZipArchive(archivePath, destination, options = {}) {
+  const checkDeadline = extractionDeadline(options);
+  checkDeadline();
+  const platformName = options.platform ?? process.platform;
+  const chmod = options.chmod ?? chmodSync;
   const data = readFileSync(archivePath);
   let endOffset = -1;
   const minimumOffset = Math.max(0, data.length - 65557);
@@ -101,61 +186,23 @@ export function extractZipArchive(archivePath, destination) {
   }
   if (endOffset < 0) throw new Error('lean toolchain zip end record missing');
   const totalEntries = data.readUInt16LE(endOffset + 10);
-  const centralOffset = data.readUInt32LE(endOffset + 16);
-  let cursor = centralOffset;
+  let cursor = data.readUInt32LE(endOffset + 16);
   const rootResolved = resolve(destination);
   mkdirSync(rootResolved, { recursive: true });
   let totalUncompressed = 0;
   for (let entryIndex = 0; entryIndex < totalEntries; entryIndex += 1) {
-    if (cursor + 46 > data.length || data.readUInt32LE(cursor) !== 0x02014b50) {
-      throw new Error('lean toolchain zip central directory invalid');
-    }
-    const flags = data.readUInt16LE(cursor + 8);
-    const method = data.readUInt16LE(cursor + 10);
-    const crcExpected = data.readUInt32LE(cursor + 16);
-    const compressedSize = data.readUInt32LE(cursor + 20);
-    const uncompressedSize = data.readUInt32LE(cursor + 24);
-    const nameLength = data.readUInt16LE(cursor + 28);
-    const extraLength = data.readUInt16LE(cursor + 30);
-    const commentLength = data.readUInt16LE(cursor + 32);
-    const externalAttributes = data.readUInt32LE(cursor + 38);
-    const localOffset = data.readUInt32LE(cursor + 42);
-    if ((flags & 0x1) !== 0) throw new Error('lean toolchain zip encrypted entry rejected');
-    if (method !== 0 && method !== 8) throw new Error('lean toolchain zip compression method rejected');
-    const unixMode = (externalAttributes >>> 16) & 0o170000;
-    if (unixMode === 0o120000) throw new Error('lean toolchain zip symlink rejected');
-    const name = data.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
-    cursor += 46 + nameLength + extraLength + commentLength;
-    if (!zipEntryNameValid(name)) throw new Error('lean toolchain zip unsafe path rejected');
-    if (localOffset + 30 > data.length || data.readUInt32LE(localOffset) !== 0x04034b50) {
-      throw new Error('lean toolchain zip local header invalid');
-    }
-    const localNameLength = data.readUInt16LE(localOffset + 26);
-    const localExtraLength = data.readUInt16LE(localOffset + 28);
-    const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
-    if (dataOffset + compressedSize > data.length) throw new Error('lean toolchain zip data truncated');
-    const relativeTarget = name.replace(/\/$/, '');
-    const target = resolve(rootResolved, ...relativeTarget.split('/'));
-    if (target !== rootResolved && !target.startsWith(rootResolved + sep)) {
-      throw new Error('lean toolchain zip path escapes destination');
-    }
-    if (name.endsWith('/')) {
-      mkdirSync(target, { recursive: true });
-      continue;
-    }
-    totalUncompressed += uncompressedSize;
-    if (totalUncompressed > 8 * 1024 * 1024 * 1024) throw new Error('lean toolchain zip size limit exceeded');
-    const compressed = data.subarray(dataOffset, dataOffset + compressedSize);
-    let content;
-    if (method === 0) {
-      content = Buffer.from(compressed);
-    } else {
-      content = inflateRawSync(compressed, uncompressedSize > 0 ? { maxOutputLength: uncompressedSize } : undefined);
-    }
-    if (content.length !== uncompressedSize) throw new Error('lean toolchain zip size mismatch');
-    if (crc32(content) !== crcExpected) throw new Error('lean toolchain zip crc mismatch');
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, content);
+    checkDeadline();
+    const entry = extractZipEntry(
+      data,
+      cursor,
+      rootResolved,
+      platformName,
+      chmod,
+      checkDeadline,
+      8 * 1024 * 1024 * 1024 - totalUncompressed
+    );
+    cursor = entry.cursor;
+    totalUncompressed += entry.uncompressedSize;
   }
 }
 
@@ -247,6 +294,38 @@ function layoutForBinDir(binDir, platformName, version) {
   };
 }
 
+function uniqueStagingDirectory(cacheDir) {
+  for (let attempt = 0; ; attempt += 1) {
+    const candidate = join(cacheDir, `.staging-${process.pid}-${Date.now()}-${attempt}`);
+    if (!existsSync(candidate)) return candidate;
+  }
+}
+
+function extractToolchainAtomically(options, cacheDir, archivePath, toolchainRoot, archiveName, platformKey, platformName, violations) {
+  const stagingDir = uniqueStagingDirectory(cacheDir);
+  try {
+    mkdirSync(stagingDir, { recursive: true });
+    extractZipArchive(archivePath, stagingDir, {
+      platform: platformName,
+      chmod: options.chmod,
+      now: options.now,
+      timeoutMs: timeoutFor(options, 'extraction')
+    });
+    const stagedRoot = join(stagingDir, archiveName.replace(/\.zip$/, ''));
+    const stagedLean = join(stagedRoot, 'bin', executableName('lean', platformName));
+    const stagedLake = join(stagedRoot, 'bin', executableName('lake', platformName));
+    if (!existsSync(stagedLean) || !existsSync(stagedLake)) throw new Error('lean toolchain staging incomplete');
+    if (existsSync(toolchainRoot)) rmSync(toolchainRoot, { recursive: true, force: true });
+    renameSync(stagedRoot, toolchainRoot);
+    return true;
+  } catch {
+    violations.push(`lean toolchain extraction failed ${platformKey}`);
+    return false;
+  } finally {
+    rmSync(stagingDir, { recursive: true, force: true });
+  }
+}
+
 async function prepareCachedToolchain(root, options, platformName, architecture, violations) {
   const pinRelative = 'guardrails/lean/pin.json';
   if (!fileExists(root, pinRelative)) {
@@ -302,11 +381,7 @@ async function prepareCachedToolchain(root, options, platformName, architecture,
       return null;
     }
   }
-  try {
-    if (existsSync(toolchainRoot)) rmSync(toolchainRoot, { recursive: true, force: true });
-    extractZipArchive(archivePath, cacheDir);
-  } catch {
-    violations.push(`lean toolchain extraction failed ${platformKey}`);
+  if (!extractToolchainAtomically(options, cacheDir, archivePath, toolchainRoot, archive.name, platformKey, platformName, violations)) {
     return null;
   }
   if (!existsSync(layout.leanBinary) || !existsSync(layout.lakeBinary)) {

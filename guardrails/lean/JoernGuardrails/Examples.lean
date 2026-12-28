@@ -215,6 +215,26 @@ def unsortedEdgesGraph : GraphRecord :=
     ]
   }
 
+def disallowedEndpointPairGraph : GraphRecord :=
+  {
+    nodes := [
+      exampleGraphNode,
+      {
+        key := exampleOtherHexKey,
+        label := "METHOD",
+        properties := []
+      }
+    ],
+    edges := [
+      {
+        dst := exampleOtherHexKey,
+        label := "AST",
+        property := none,
+        src := exampleHexKey
+      }
+    ]
+  }
+
 def missingEndpointGraph : GraphRecord :=
   {
     nodes := [exampleGraphNode],
@@ -461,9 +481,17 @@ example : graphWellFormedBool exampleSchema unsortedNodesGraph = false := by dec
 
 example : graphWellFormedBool exampleSchema unsortedEdgesGraph = false := by decide
 
+example : graphWellFormedBool exampleSchema disallowedEndpointPairGraph = false := by decide
+
+example : graphWellFormedBool
+    { exampleSchema with edgeEndpoints := { exampleSchema.edgeEndpoints with source := "wrong source" } }
+    disallowedEndpointPairGraph = false := by decide
+
 example : graphWellFormedBool exampleSchema missingEndpointGraph = false := by decide
 
 example : graphWellFormedBool exampleSchema badEdgePropertyGraph = false := by decide
+
+example : countsOfLabels ["", "FILE", ""] = [("", 2), ("FILE", 1)] := by decide
 
 example : graphEndpointClosedBool duplicateExampleGraph = true := by decide
 

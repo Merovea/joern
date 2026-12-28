@@ -48,8 +48,21 @@ function parseStrictJsonString(state) {
       else if (escape === 'u') {
         const hex = text.slice(state.index, state.index + 4);
         if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw strictJsonError(state);
-        chunks.push(String.fromCharCode(Number.parseInt(hex, 16)));
+        const unit = Number.parseInt(hex, 16);
         state.index += 4;
+        if (unit >= 0xd800 && unit <= 0xdbff) {
+          if (text[state.index] !== '\\' || text[state.index + 1] !== 'u') throw strictJsonError(state);
+          const lowHex = text.slice(state.index + 2, state.index + 6);
+          if (!/^[0-9a-fA-F]{4}$/.test(lowHex)) throw strictJsonError(state);
+          const lowUnit = Number.parseInt(lowHex, 16);
+          if (lowUnit < 0xdc00 || lowUnit > 0xdfff) throw strictJsonError(state);
+          chunks.push(String.fromCharCode(unit, lowUnit));
+          state.index += 6;
+        } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+          throw strictJsonError(state);
+        } else {
+          chunks.push(String.fromCharCode(unit));
+        }
       } else throw strictJsonError(state);
       chunkStart = state.index;
       continue;

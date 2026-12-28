@@ -66,7 +66,8 @@
     ".slopbuster/",
     "node_modules/",
     "rust-provider/target/",
-    "guardrails/lean/.lake/"
+    "guardrails/lean/.lake/",
+    "guardrails/lean/lake-manifest.json"
   ],
   "dialects": {
     ".scala": "c-like",

@@ -160,6 +160,7 @@ const LEAN_ONLY_MUTATIONS = new Set([
 ]);
 const FORBIDDEN_LEAN_TOKENS = new Set([
   'sorry',
+  'sorryAx',
   'admit',
   'axiom',
   'native_decide',
@@ -172,6 +173,31 @@ const FORBIDDEN_LEAN_TOKENS = new Set([
   'skipKernelTC',
   'trustCompiler'
 ]);
+
+const EXPECTED_THEOREM_DECLARATIONS = [
+  { rel: 'guardrails/lean/JoernGuardrails/Schema.lean', namespace: 'JoernGuardrails.Schema', name: 'checkSchema_iff' },
+  { rel: 'guardrails/lean/JoernGuardrails/Snapshot.lean', namespace: 'JoernGuardrails.Snapshot', name: 'checkSnapshot_iff' },
+  {
+    rel: 'guardrails/lean/JoernGuardrails/Serialization.lean',
+    namespace: 'JoernGuardrails.Serialization',
+    name: 'canonical_roundtrip_preserves_graph'
+  },
+  {
+    rel: 'guardrails/lean/JoernGuardrails/Serialization.lean',
+    namespace: 'JoernGuardrails.Serialization',
+    name: 'projection_preserves_endpoints'
+  }
+];
+
+const EXPECTED_ROOT_IMPORTS = [
+  'import JoernGuardrails.Basic',
+  'import JoernGuardrails.Schema',
+  'import JoernGuardrails.Snapshot',
+  'import JoernGuardrails.Serialization',
+  'import JoernGuardrails.Main',
+  'import JoernGuardrails.Examples',
+  'import JoernGuardrails.CheckTheorems'
+];
 
 const LAKEFILE_SNIPPETS = [
   'package «joern-guardrails» where',
@@ -188,8 +214,10 @@ export {
   EXPECTED_INVARIANTS,
   EXPECTED_LEAN_FILES,
   EXPECTED_PIN,
+  EXPECTED_ROOT_IMPORTS,
   EXPECTED_SCRIPTS,
   EXPECTED_SOURCE_PATHS,
+  EXPECTED_THEOREM_DECLARATIONS,
   EXPECTED_THEOREM_SIGNATURES,
   FORBIDDEN_LEAN_TOKENS,
   LEAN_ONLY_MUTATIONS,
